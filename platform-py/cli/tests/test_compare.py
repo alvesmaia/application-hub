@@ -240,3 +240,44 @@ def test_components_page_regions_follow_the_hub_frame_and_are_not_measured() -> 
     hub = {**region, "height": "831", "width": "1180"}
     a, b = {**SAME, "components": {"main.page|": region}}, {**SAME, "components": {"main.page|": hub}}
     assert compare.components(a, b) == (100.0, [])
+
+
+def test_results_are_saved_per_route_with_the_code_stamp(project_dir: Path) -> None:
+    from hub_cli import port
+
+    fake = FakeBrowser({"root": SAME, "veiculos": REWRITTEN})
+    assert _run(project_dir, fake) == 1
+    saved = json.loads((project_dir / port.RESULTS).read_text(encoding="utf-8"))
+    assert saved["/"]["ok"] and not saved["/veiculos"]["ok"]
+    assert saved["/"]["src"] == port.source_stamp(project_dir)
+    compare.run(
+        compare.Options(original="http://o", routes=["/x"], directory=project_dir),
+        _OriginalAs(FakeBrowser({"x": SAME}), SAME),
+    )
+    assert set(json.loads((project_dir / port.RESULTS).read_text(encoding="utf-8"))) == {
+        "/",
+        "/veiculos",
+        "/x",
+    }
+
+
+def test_pieces_the_hub_provides_are_ignored_when_declared_with_a_reason(
+    project_dir: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    original = _page(**{"button.sidebar-collapse-btn|": BTN, "span.ms|filter_alt#2": BTN})
+    cfg = {"original": ".", "css": [], "app_css": "a.css", "overrides": "o.css",
+           "compare_ignore": [{"key": "button.sidebar-collapse-btn|", "reason": "the hub's collapse button"},
+                              {"key": "span.ms|filter_alt*", "reason": "data-hub-colfilter funnel"}]}  # fmt: skip
+    (project_dir / "port.json").write_text(json.dumps(cfg), encoding="utf-8")
+    fake = _OriginalAs(FakeBrowser({"root": _page()}), original)
+    rc = compare.run(compare.Options(original="http://o", routes=["/"], directory=project_dir), fake)
+    out = capsys.readouterr().out
+    assert rc == 0 and "componentes 100.0%" in out and "2 ignorado(s)" in out
+
+
+def test_an_ignore_without_a_reason_is_refused(project_dir: Path) -> None:
+    cfg = {"original": ".", "css": [], "app_css": "a.css", "overrides": "o.css",
+           "compare_ignore": [{"key": "*"}]}  # fmt: skip
+    (project_dir / "port.json").write_text(json.dumps(cfg), encoding="utf-8")
+    with pytest.raises(CliError, match="reason"):
+        _run(project_dir, FakeBrowser({"root": SAME, "veiculos": SAME}))
