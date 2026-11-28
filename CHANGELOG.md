@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-11-28
+
 ### Changed
 - `hub check` (adapting an existing app): a route of `port-inventory.md` can no longer be a `- [~]` deviation
   (`- [x]`, or `- [h] … - reason` when the hub provides it); a deviation saying "not ported" is pending work; every
