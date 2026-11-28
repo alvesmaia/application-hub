@@ -238,7 +238,7 @@
   - ✅ 2 · filtro por coluna (`data-hub-colfilter`) disponível para os apps
   - ✅ 3 · `hub compare` checa estrutura (colunas, campos, botões, imagens quebradas)
   - ✅ 4 · lote de validação (8 telas) + kit: dropdown, arrastar com fantasma, classe lembrada; correções de staging
-  - ⬜ 5 · adequação completa por novo subagente, do zero, só com o "Copiar prompt" - medir o tempo do início ao deploy final
+  - ✅ 5 · adequação completa por novo subagente, só com o "Copiar prompt": 42min50s, incompleta (8 rotas, nenhuma passou no compare; RPA, Board e Admin como desvio)
 - ✅ 167 · Adequação fiel já no primeiro ciclo
   - ✅ 1 · CSS original intocável (`assets/original/` + `hub-overrides.css`), conferido pelo `hub check`
   - ✅ 2 · inventário obrigatório (`port-inventory.md`), conferido pelo `hub check`
@@ -268,3 +268,9 @@
   - ✅ 5 · `tr`: pular textos maiores que o maior padrão + cache de resultados
   - ✅ 6 · loader do app: pular quando o app já foi aberto na sessão e o conteúdo chegou (aprovado pelo dono: opção a)
   - ✅ 7 · medido no mesmo ambiente: 100 usuários p95 414 → 331 ms, p50 75 → 43 ms; E2E, ui-sweep e conformidade ok
+- ▶️ 171 · Adequação completa sem atalhos
+  - ✅ 1 · rota nunca é desvio (`[x]` ou `[h]` fornecida pelo hub); desvio "não portado" falha no `hub check`
+  - ✅ 2 · `hub check` exige `hub compare` aprovado do código atual em cada rota `[x]` (`.hub/compare/results.json`)
+  - ✅ 3 · `compare_ignore` no `port.json` para peças que o hub fornece (com motivo)
+  - ⬜ 4 · release + CLI na instância isolada
+  - ⬜ 5 · rodar de novo o subagente independente (só "Copiar prompt"), medindo o tempo

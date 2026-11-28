@@ -109,10 +109,14 @@ what they say; never lower a limit or tick an item you did not do.
 ### 1. Inventory - `port-inventory.md`
 
 At the project root, a checklist `hub check` reads: `- [x]` done, `- [~] … - reason` a deviation (the reason is
-required: what the hub lacks or what you chose), `- [ ]` still to do (`hub check` fails while one is left).
-List, from the running original:
+required: how the hub does it differently), `- [ ]` still to do (`hub check` fails while one is left).
+**The whole app is ported in one go** - there is no "first pass": a page or feature left out stays `- [ ]` and
+the work is not done. List, from the running original:
 
-- **Routes:** every page, including nested ones (`/tickets/{id}`, `/wiki/new`), with what it shows.
+- **Routes** (under a `## Routes` heading): every page, including nested ones (`/tickets/{id}`, `/wiki/new`), with
+  the path in backticks and what it shows. A route is never a deviation: `- [x]` (and it must pass `hub compare`),
+  or `- [h] … - reason` only when the hub itself provides it (sign-in, API, MCP, notifications, account).
+  A deviation that says "not ported" is pending work: `hub check` fails on it.
 - **Behaviors:** every piece of the original's JavaScript, with the hub equivalent you will use. Find them in
   the templates and static JS with
   `grep -rnE "addEventListener|onclick=|fetch\(|localStorage|draggable|classList|aria-expanded|showModal|new Chart"`.
@@ -198,7 +202,7 @@ No app JS by default. Each row has a full recipe (original → ported code, the 
 | markdown rendered in the browser | render it on the server |
 | dismissible flash message | keep it as it is: the app's own cookies pass through the hub both ways (any name except `hub_*`, no `Domain`), so a cookie flash set on the `303` shows on the next page; a close "×" can be a CSS checkbox (no JS) |
 | chart drawn with CSS/JS | keep the CSS bars, or `data-hub-chart` |
-| anything else | §25 attributes; only then the reviewed exception of §13.1; otherwise a `- [~]` deviation with the reason |
+| anything else | §25 attributes; only then the reviewed exception of §13.1; otherwise a `- [~]` deviation saying how it works in the hub (never "not ported") |
 
 ### 5. Keep Post/Redirect/Get
 
@@ -227,6 +231,20 @@ sidebar + content, without its top bar.) Per page it measures, and fails on any 
   `h2|lookups: weight 700 → 800` - fix it in the overrides (or the markup) and run again.
 
 `.hub/compare/index.html` shows each page side by side with what differs. Never lower a limit to pass.
+Each run is saved in `.hub/compare/results.json` with a stamp of the project's files: **`hub check` fails while a
+`- [x]` route has no passing compare, or the code changed after it** - run `hub compare` on every route again at
+the end.
+
+Pieces of the original the hub itself provides (its sidebar collapse button, the original's header filter icons
+replaced by the `data-hub-colfilter` funnel, an environment badge) are declared in `port.json`, each with its
+reason, and left out of the component match (the run prints how many):
+
+```json
+"compare_ignore": [{"key": "button.sidebar-collapse-btn|", "reason": "the hub's collapse button"},
+                   {"key": "span.ms|filter_alt*", "reason": "data-hub-colfilter funnel"}]
+```
+
+Only for those pieces - never for something you did not port.
 
 ### Traps seen in real ports
 
@@ -241,11 +259,13 @@ sidebar + content, without its top bar.) Per page it measures, and fails on any 
 - Dropping small things that need JS (a "+" in a column header, a caret, a kebab): they are in the inventory and
   have a kit equivalent.
 - Comparing only the first page: every route of the inventory goes through `hub compare`.
+- Stopping after the easy pages and marking the rest `- [~] not ported`: the work is the whole app; `hub check`
+  fails on it.
 
 ### Done
 
-- `hub check` green: `port-inventory.md` with no `- [ ]`, the original CSS untouched.
-- `hub compare` passes on every route of the inventory.
+- `hub check` green: every route `- [x]` (or `- [h]`), no `- [ ]`, the original CSS untouched, and a passing
+  `hub compare` of the current code on every `- [x]` route.
 - Every behavior tried on both sides; dark theme and phone layout checked.
 - Published to staging; the final report has: the routes with their `hub compare` numbers, every `- [~]` deviation
   with its reason, and what you could not verify.

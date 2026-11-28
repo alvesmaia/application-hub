@@ -13,6 +13,7 @@ differs more than `--max-diff` or changed its structure.
 
 from __future__ import annotations
 
+import fnmatch
 import html
 import importlib
 import json
@@ -23,6 +24,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Protocol
 
+from hub_cli import port
 from hub_cli.errors import CliError
 
 INSTALL = (
@@ -58,6 +60,7 @@ class Row:
     structure: list[str]
     match: float = 100.0
     component_diffs: list[str] | None = None
+    ignored: int = 0
 
     def failed(self, limit: float, min_components: float = 90.0) -> bool:
         return self.diff["total"] > limit or bool(self.structure) or self.match < min_components
@@ -189,20 +192,39 @@ def run(opts: Options, browser: Browser) -> int:
     out = opts.directory / ".hub" / "compare"
     out.mkdir(parents=True, exist_ok=True)
     hub_base = f"{opts.hub.rstrip('/')}/apps/{_app_id(opts.directory)}"
+    ignores = port.compare_ignores(opts.directory)
     _login(opts, browser)
-    rows = [_compare_route(opts, browser, out, hub_base, r) for r in opts.routes]
+    rows = [_compare_route(opts, browser, out, hub_base, r, ignores) for r in opts.routes]
     (out / "index.html").write_text(report(rows, opts.max_diff), encoding="utf-8")
+    _save(opts, rows)
     return _summary(rows, opts.max_diff, out, opts.min_components)
 
 
-def _compare_route(opts: Options, browser: Browser, out: Path, hub_base: str, route: str) -> Row:
+def _save(opts: Options, rows: list[Row]) -> None:
+    """Merges this run into `results.json` (one compare per route is fine): `hub check` reads it."""
+    f = opts.directory / port.RESULTS
+    saved = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    stamp = port.source_stamp(opts.directory)
+    for r in rows:
+        ok = not r.failed(opts.max_diff, opts.min_components)
+        saved[r.route] = {"ok": ok, "total": r.diff["total"], "match": r.match, "src": stamp}
+    f.write_text(json.dumps(saved, indent=2, sort_keys=True), encoding="utf-8")
+
+
+def _compare_route(
+    opts: Options, browser: Browser, out: Path, hub_base: str, route: str, ignores: list[str]
+) -> Row:
     name = slug(route)
     a = browser.shoot(
         opts.original.rstrip("/") + route, out / f"original--{name}.png", opts.original_selector, False
     )
     b = browser.shoot(hub_base + route, out / f"hub--{name}.png", "#app-root", True)
-    match, comp = components(a, b)
-    return Row(route, name, difference(a, b), explain(a, b), structure(a, b), match, comp)
+    comps = a.get("components") or {}
+    kept = {k: v for k, v in comps.items() if not any(fnmatch.fnmatchcase(k, g) for g in ignores)}
+    match, comp = components({**a, "components": kept}, b)
+    return Row(
+        route, name, difference(a, b), explain(a, b), structure(a, b), match, comp, len(comps) - len(kept)
+    )
 
 
 def _summary(rows: list[Row], limit: float, out: Path, min_components: float = 90.0) -> int:
@@ -210,6 +232,7 @@ def _summary(rows: list[Row], limit: float, out: Path, min_components: float = 9
     for r in rows:
         print(
             f"{'FALHOU' if r in worse else 'ok    '}  {r.diff['total']:5.1f}%  componentes {r.match:.1f}%  {r.route}"
+            + (f"  ({r.ignored} ignorado(s) pelo compare_ignore)" if r.ignored else "")
         )
         for ln in (r.structure + (r.component_diffs or [])[:15] + r.why) if r in worse else []:
             print(f"          - {ln}")

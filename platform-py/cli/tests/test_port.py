@@ -44,6 +44,7 @@ def project(tmp_path: Path) -> Path:
     (proj / "port.json").write_text(json.dumps(cfg), encoding="utf-8")
     (proj / "port-inventory.md").write_text(DONE, encoding="utf-8")
     port.write_css(proj)
+    _compared(proj, {"/tickets": True})
     return proj
 
 
@@ -56,7 +57,7 @@ def test_untouched_copies_built_css_and_done_inventory_pass(project: Path) -> No
     assert (project / "assets" / "app.css").read_text(
         encoding="utf-8"
     ) == ".a{color:red}\n:root{--x:1}\n.hub{x:y}"
-    assert port.step_port(project) == (True, "CSS original intacto; inventário concluído")
+    assert port.step_port(project) == (True, "CSS original intacto; inventário concluído; compare aprovado")
 
 
 def test_an_edited_copy_fails_and_points_to_the_overrides(project: Path) -> None:
@@ -104,3 +105,44 @@ def test_command_line_writes_the_css(project: Path, capsys: pytest.CaptureFixtur
     assert main(["port", "css", "--dir", str(project)]) == 0
     assert (project / "assets" / "app.css").read_text(encoding="utf-8").endswith(".hub{z:w}")
     assert "app.css" in capsys.readouterr().out
+
+
+def test_a_route_cannot_be_a_deviation_and_a_deviation_cannot_be_unported_work(project: Path) -> None:
+    (project / "port-inventory.md").write_text(
+        "## Rotas\n- [~] `/board` kanban - not ported\n- [h] `/auth/login` - the hub's sign-in\n"
+        "- [h] `/account`\n## Comportamentos\n- [~] ticket edit - not ported\n"
+        "- [~] combobox - native <select>\n",
+        encoding="utf-8",
+    )
+    ok, out = port.step_port(project)
+    assert not ok
+    assert "rota não pode ser desvio" in out and "`/board`" in out
+    assert "fornecida pelo hub sem motivo" in out and "`/account`" in out
+    assert "desvio que é trabalho pendente: ticket edit" in out
+    assert "combobox" not in out and "/auth/login" not in out
+
+
+def _compared(project: Path, results: dict[str, bool]) -> None:
+    out = project / ".hub" / "compare"
+    out.mkdir(parents=True, exist_ok=True)
+    stamp = port.source_stamp(project)
+    rows = {r: {"ok": ok, "total": 1.0, "match": 100.0, "src": stamp} for r, ok in results.items()}
+    (out / "results.json").write_text(json.dumps(rows), encoding="utf-8")
+
+
+def test_every_ported_route_needs_a_passing_compare_of_the_current_code(project: Path) -> None:
+    (project / "port-inventory.md").write_text(
+        "## Routes\n- [x] `/tickets`, `/tickets/{id}` list and detail\n- [x] `/wiki` home\n", encoding="utf-8"
+    )
+    (project / port.RESULTS).unlink()
+    ok, out = port.step_port(project)
+    assert not ok and "sem `hub compare` aprovado: `/tickets`" in out
+    _compared(project, {"/tickets": True, "/tickets/3": True, "/wiki": False})
+    ok, out = port.step_port(project)
+    assert not ok and "`/wiki`" in out and "/tickets" not in out
+    _compared(project, {"/tickets": True, "/tickets/3": True, "/wiki": True})
+    assert port.step_port(project)[0]
+    (project / "assets" / "hub-overrides.css").write_text(".hub{x:z}", encoding="utf-8")
+    port.write_css(project)
+    ok, out = port.step_port(project)
+    assert not ok and "código mudou depois do `hub compare`" in out

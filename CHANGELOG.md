@@ -7,6 +7,14 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Changed
+- `hub check` (adapting an existing app): a route of `port-inventory.md` can no longer be a `- [~]` deviation
+  (`- [x]`, or `- [h] … - reason` when the hub provides it); a deviation saying "not ported" is pending work; every
+  `- [x]` route needs a passing `hub compare` of the current code (`.hub/compare/results.json`, stamped with the
+  project's files).
+- `hub compare` saves each run per route and accepts `compare_ignore` in `port.json` (keys of the original's
+  components the hub itself provides, each with a reason).
+
 ## [0.14.0] - 2026-11-27
 
 ### Added
