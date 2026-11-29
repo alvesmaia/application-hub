@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-11-28
+
 ### Fixed
 - `data-hub-autosubmit` submitted its form 2 to 4 times (three listeners); now once (the kit inside an app, the
   shell on hub screens).
