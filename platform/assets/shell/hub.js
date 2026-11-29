@@ -265,6 +265,8 @@
     // the app redirected (e.g. `/` → `/painel`): the address bar follows, so a reload opens the same page
     const moved = res.redirected ? publicOfFrag(res.url) : null;
     if (res.ok && moved && moved !== location.pathname + location.search) history.replaceState({}, '', moved);
+    const note = res.ok && res.headers.get('x-hub-toast');
+    if (note && window.HubKit) { let msg = note; try { msg = decodeURIComponent(note); } catch (_) { /* raw text */ } setTimeout(() => window.HubKit.toast(msg), 0); }
     if (res.ok) return { ok: true, html };
     if (Policy.queued(res.status)) {
       const retryAfter = res.headers && res.headers.get ? res.headers.get('retry-after') : null;

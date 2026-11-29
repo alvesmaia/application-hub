@@ -24,6 +24,7 @@ from hub.gateway.proxy import (
     GwOptions,
     authorization_allowed,
     filter_request_cookies,
+    filter_response_headers,
     public_location,
     sanitize_set_cookie,
     targets_internal,
@@ -340,3 +341,14 @@ def test_csp_staging_page_allows_the_staging_urls() -> None:
     assert "http://h/staging/_frag/ativos/assets/a.js" in csp
     assert "form-action http://h/staging/apps/ativos http://h/staging/apps/ativos/ " in csp
     assert "/_frag/ativos " not in csp.replace("/staging/_frag/ativos ", "")
+
+
+def test_the_app_toast_header_reaches_the_browser_and_the_hubs_own_do_not() -> None:
+    raw = [
+        ("X-Hub-Toast", "Salvo"),
+        ("x-hub-user", "forjado"),
+        ("x-hub-env", "producao"),
+        ("content-type", "text/html"),
+    ]
+    out = dict(filter_response_headers(raw, "ativos"))
+    assert out == {b"x-hub-toast": b"Salvo", b"content-type": b"text/html"}

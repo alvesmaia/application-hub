@@ -76,7 +76,7 @@
     });
     function apply() {
       let shown = 0;
-      for (const r of rows) { const ok = pass(r); r.hidden = !ok; if (ok) shown++; }
+      for (const r of rows) { const ok = pass(r); r.hidden = !ok; r.toggleAttribute('data-hub-colfiltered', !ok); if (ok) shown++; }
       if (state.sort) {
         const c = cols.find((x) => x.key === state.sort.key);
         const k = (r) => { const v = value(r, c); const n = Number(v); return v !== '' && !isNaN(n) ? n : text(r, c).toLowerCase(); };
@@ -84,6 +84,7 @@
         sorted.forEach((r) => tbody.appendChild(r));
       }
       emptyRow.hidden = shown > 0 || rows.length === 0;
+      if (window.HubKit && table.hasAttribute('data-hub-page-size')) window.HubKit.paginate(table, 1); // data-hub-table
       for (const c of cols) {
         const on = !!state.f[c.key];
         c.btn.classList.toggle('on', on);

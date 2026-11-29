@@ -153,7 +153,8 @@
   // Language: applied right away (no "OK" button).
   document.addEventListener('change', (e) => {
     const sel = e.target.closest && e.target.closest('select[data-hub-autosubmit]');
-    if (sel && sel.form) sel.form.requestSubmit ? sel.form.requestSubmit() : sel.form.submit();
+    // on an app page the kit (hub-kit-mount.js) submits it: one submit per change (hub screens have no kit)
+    if (sel && sel.form && !(window.HubKit && sel.closest('#app-root, [data-hub-layer]'))) sel.form.requestSubmit ? sel.form.requestSubmit() : sel.form.submit();
   });
   // Theme (3 icons, role=radiogroup): applied right away and saved through the preferences API;
   // arrows move/select (radiogroup pattern). Without JS the form does a normal POST.

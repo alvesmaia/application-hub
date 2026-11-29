@@ -16,7 +16,7 @@ import httpx
 
 from hub_cli import net
 
-from . import check
+from . import check, port
 from .auth import Session, resolve, save_login
 from .errors import AUTH, FAIL, UNREACHABLE, VALIDATION, CliError
 from .pack import pack
@@ -116,12 +116,21 @@ def _valid_manifest(directory: Path) -> dict[str, Any]:
     return m
 
 
+def _port_done(directory: Path) -> None:
+    """Production takes a port only once `hub check` holds it done (staging is where it is still tried)."""
+    ok, why = port.step_port(directory)
+    if not ok:
+        raise CliError(f"adequação incompleta (etapa porte do `hub check`): {why}", VALIDATION)
+
+
 def deploy(directory: Path, env: str, hub: str | None, token: str | None, env_file: Path | None,
            tty: bool) -> dict[str, Any]:  # fmt: skip
     target = ENVS.get(env)
     if target is None:
         raise CliError("--env: use staging ou production", VALIDATION)
     m = _valid_manifest(directory)
+    if target == "producao":
+        _port_done(directory)
     s = resolve(hub, token)
     env_file = env_file or directory / f"deploy.{env}.env"
     values = collect_values(m, env_file, tty)

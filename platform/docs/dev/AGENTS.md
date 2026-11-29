@@ -224,7 +224,9 @@ hub compare <original-url> --routes / /tickets /tickets/60 … --login /auth/log
 sidebar + content, without its top bar.) Per page it measures, and fails on any of:
 
 - **style** (fonts, palette, radii, counts) above `--max-diff` (15%);
-- **structure:** a table column missing or added, a field the original does not have (or lost), a broken image;
+- **structure:** a table column missing or added, a field the original does not have (or lost), a broken image
+  (a field is known by what the reader sees - its label, `aria-label` or placeholder - so the `name` a
+  server-driven form needs is not a difference);
 - **components** below `--min-components` (90%): each element of the original, paired with the hub's by tag,
   classes and own text, must have the same computed style (color, background, font, size, weight, padding,
   border, radius; sizes within a few pixels). The report lists each one that differs, e.g.
@@ -276,3 +278,4 @@ A full example, with the code that changed: [Adapting an existing app: the Frota
 
 - Never commit secrets (`.env`, tokens, keys); never write the token to project files.
 - Production (`--env production`) only with approval in the hub - publish to staging and request the approval.
+  A port (`port.json`) goes to production only when the port step of `hub check` passes; staging takes it before.

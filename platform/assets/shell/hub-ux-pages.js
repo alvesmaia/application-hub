@@ -87,10 +87,6 @@
     }, 0);
   });
   window.addEventListener('pageshow', (e) => { if (e.persisted && saved) location.reload(); });
-  document.addEventListener('change', (e) => {
-    const s = e.target;
-    if (s && s.matches && s.matches('select[data-hub-autosubmit]') && s.form) s.form.submit();
-  });
 })();
 
 // ---- Page tabs, row details drawer and multi-select filter (Administration) ----

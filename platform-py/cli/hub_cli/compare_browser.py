@@ -47,7 +47,9 @@ _FINGERPRINT_JS = """(sel) => {
   for (const th of root.querySelectorAll('th')) if (shown(th)) add(headers, norm(words(th)) || null, 1);
   for (const f of root.querySelectorAll('input, select, textarea')) {
     if (!shown(f) || /^(hidden|submit|button|reset|image)$/i.test(f.type || '')) continue;
-    add(controls, norm(`${f.tagName} ${f.name || f.getAttribute('aria-label') || f.placeholder || f.id}`), 1);
+    // keyed by what the reader sees: a server-driven port needs a `name` the original's JS widget did not
+    const label = f.labels && f.labels[0] ? norm(words(f.labels[0]).replace(f.labels[0].contains(f) ? words(f) : '', '')) : '';
+    add(controls, norm(`${f.tagName} ${label || f.getAttribute('aria-label') || f.placeholder || f.name || f.id}`), 1);
   }
   for (const img of root.querySelectorAll('img')) if (img.complete && img.naturalWidth === 0) add(broken, 'img', 1);
   // Components: each visible element keyed by tag, classes (not the hub's own `hub-*`) and its own text (not
