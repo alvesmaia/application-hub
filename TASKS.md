@@ -268,9 +268,16 @@
   - ✅ 5 · `tr`: pular textos maiores que o maior padrão + cache de resultados
   - ✅ 6 · loader do app: pular quando o app já foi aberto na sessão e o conteúdo chegou (aprovado pelo dono: opção a)
   - ✅ 7 · medido no mesmo ambiente: 100 usuários p95 414 → 331 ms, p50 75 → 43 ms; E2E, ui-sweep e conformidade ok
-- ▶️ 171 · Adequação completa sem atalhos
+- ✅ 171 · Adequação completa sem atalhos
   - ✅ 1 · rota nunca é desvio (`[x]` ou `[h]` fornecida pelo hub); desvio "não portado" falha no `hub check`
   - ✅ 2 · `hub check` exige `hub compare` aprovado do código atual em cada rota `[x]` (`.hub/compare/results.json`)
   - ✅ 3 · `compare_ignore` no `port.json` para peças que o hub fornece (com motivo)
-  - ⬜ 4 · release + CLI na instância isolada
-  - ⬜ 5 · rodar de novo o subagente independente (só "Copiar prompt"), medindo o tempo
+  - ✅ 4 · release v0.15.0 + CLI na instância isolada
+  - ✅ 5 · subagente independente: ~3h10 de trabalho (sem as pausas por limite); app completo em staging (45 rotas, 41/47 compares ok); hub check vermelho só pelo seletor de tamanho da paginação (4 páginas)
+- ✅ 172 · Correções do hub achadas na adequação v3
+  - ✅ 1 · seletor "itens por página": o compare identifica o campo pelo rótulo (não pelo `name`); as 6 rotas passam
+  - ✅ 2 · `data-hub-autosubmit`: 3 listeners → 1 (E2E: 4 requisições antes, 1 agora)
+  - ✅ 3 · gateway repassa `X-Hub-Toast` (demais `x-hub-*` bloqueados); `hub.js` mostra o toast também na navegação
+  - ✅ 4 · `data-hub-colfilter` mantém a paginação do `data-hub-table` (`HubKit.paginate`)
+  - ✅ 5 · `hub deploy --env production` recusa adequação com a etapa porte vermelha
+  - ✅ 6 · app v3: 47/47 compares ok no código atual, etapa porte verde; hub-check --all, ui-sweep e E2E ok; release v0.16.0

@@ -7,6 +7,18 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+- `data-hub-autosubmit` submitted its form 2 to 4 times (three listeners); now once (the kit inside an app, the
+  shell on hub screens).
+- The gateway dropped the app's `X-Hub-Toast` response header; it passes now (no other `x-hub-*`), and `hub.js` shows
+  it on regular navigation too, not only on `data-hub-get/post`.
+- `data-hub-colfilter` undid the paging of `data-hub-table`: filtered rows now leave the pages (`HubKit.paginate`).
+- `hub compare` knew a field by its `name`: a server-driven form (the page-size `<select name="size">` of a pager the
+  original built in JS) failed as "a field the original does not have"; a field is now known by its label.
+
+### Changed
+- `hub deploy --env production` refuses a port (`port.json`) whose port step of `hub check` fails; staging takes it.
+
 ## [0.15.0] - 2026-11-28
 
 ### Changed

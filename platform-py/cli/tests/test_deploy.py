@@ -143,3 +143,20 @@ def test_deploy_shows_hub_reason(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
         deploy.deploy(d, "staging", "http://localhost:9", "t", None, False)
     assert msg in str(e.value)
     assert main(base) == 1
+
+
+def test_production_takes_a_port_only_when_hub_check_holds_it_done(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    d = app_dir(tmp_path)
+    (d / "deploy.production.env").write_text("API_URL=http://x\nAPI_KEY=k\n")
+    (d / "deploy.staging.env").write_text("API_URL=http://x\nAPI_KEY=k\n")
+    cfg = {"original": "../orig", "css": [], "app_css": "app.css", "overrides": "over.css"}
+    (d / "port.json").write_text(json.dumps(cfg))
+    (d / "app.css").write_text("")
+    (d / "port-inventory.md").write_text("## Routes\n- [ ] `/tickets`\n")
+    seen = fake_hub(monkeypatch, lambda r: httpx.Response(201, json={"ok": True}))
+    with pytest.raises(CliError, match=r"etapa porte.*pendente: `/tickets`"):
+        deploy.deploy(d, "production", "http://localhost:9", "t", None, False)
+    assert seen == []
+    assert deploy.deploy(d, "staging", "http://localhost:9", "t", None, False)["ok"]

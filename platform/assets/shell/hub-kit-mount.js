@@ -46,18 +46,21 @@
   function paginate(table, page) {
     const size = Number(table.getAttribute('data-hub-page-size')) || 0;
     if (!size) return;
-    const rows = rowsOf(table).filter((r) => !r.hasAttribute('data-hub-filtered'));
+    const out = (r) => r.hasAttribute('data-hub-filtered') || r.hasAttribute('data-hub-colfiltered');
+    const rows = rowsOf(table).filter((r) => !out(r));
     const pages = Pure.pages(rows.length, size);
     const cur = Math.min(Math.max(1, page || Number(table.dataset.hubPage) || 1), pages);
     table.dataset.hubPage = String(cur);
-    rowsOf(table).forEach((r) => { r.hidden = r.hasAttribute('data-hub-filtered'); });
+    rowsOf(table).forEach((r) => { r.hidden = out(r); });
     rows.forEach((r, i) => { r.hidden = i < (cur - 1) * size || i >= cur * size; });
-    let nav = table.nextElementSibling && table.nextElementSibling.matches('nav.hub-pager') ? table.nextElementSibling : null;
+    let next = table.nextElementSibling;
+    if (next && next.matches('.hub-cf-empty')) next = next.nextElementSibling;
+    let nav = next && next.matches('nav.hub-pager') ? next : null;
     if (!nav) {
       nav = document.createElement('nav');
       nav.className = 'hub-pager';
       nav.setAttribute('aria-label', t('js.kit_pages', 'Paginação'));
-      table.after(nav);
+      (table.nextElementSibling && table.nextElementSibling.matches('.hub-cf-empty') ? table.nextElementSibling : table).after(nav);
     }
     const mk = (label, p, disabled, current) => {
       const b = document.createElement('button');
@@ -431,6 +434,6 @@
   });
 
   P.mount = mount; // hub-kit.js (insert, modals) calls mount through P: it loads before this file
-  window.HubKit = Object.freeze({ mount, toast, insert, confirm: confirmDialog, pure: Pure });
+  window.HubKit = Object.freeze({ mount, toast, insert, paginate, confirm: confirmDialog, pure: Pure });
   delete window.__hubKitParts;
 })();

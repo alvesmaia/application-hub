@@ -21,6 +21,8 @@ from hub.gateway.registry import AppEntry, Registry
 from hub.httpclients import internal_client
 
 BASE_HEADER = "x-hub-base"
+# `x-hub-*` the app may answer with (the browser reads them); any other is the hub's and never comes from an app
+APP_RESPONSE_HEADERS = frozenset({"x-hub-toast"})
 HOP_BY_HOP = frozenset(
     (
         "connection",
@@ -212,7 +214,12 @@ def filter_response_headers(
     out: list[tuple[bytes, bytes]] = []
     for k, v in raw:
         lk = k.lower()
-        if lk in HOP_BY_HOP or lk in listed or lk in ("date", "server") or lk.startswith("x-hub-"):
+        if (
+            lk in HOP_BY_HOP
+            or lk in listed
+            or lk in ("date", "server")
+            or (lk.startswith("x-hub-") and lk not in APP_RESPONSE_HEADERS)
+        ):
             continue
         h = _response_header(lk, v, app_id, env, frag)
         if h is not None:
