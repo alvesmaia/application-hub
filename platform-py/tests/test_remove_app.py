@@ -351,31 +351,21 @@ def test_a_database_without_the_hub_marker_is_kept(hub: TestClient) -> None:
     assert any("não foi criado pelo hub" in s["detail"] for s in j["steps"])
 
 
-# ---- sample apps and the page ---------------------------------------------------------------------------------------
+# ---- the page ---------------------------------------------------------------------------------------------------
 def test_page_has_the_remove_actions(hub: TestClient) -> None:
     page = hub.get("/admin/runtime").text
     detail = page.split('data-ops-detail="inventory|producao"', 1)[1].split('class="ops-detail"', 1)[0]
     assert 'data-ops-remove="inventory"' in detail and 'data-name="App Inventory"' in detail
     assert "Remover aplicação" in detail and 'data-requires="editar_configuracoes"' in detail
-    assert "data-ops-remove-samples" in page and "Remover apps de exemplo" in page
     en = hub.get("/admin/runtime", headers={"accept-language": "en"}).text
-    assert "Remove application" in en and "Remove sample apps" in en
+    assert "Remove application" in en
 
 
-def test_removing_the_sample_apps_one_after_the_other(hub: TestClient, tmp_path: Path) -> None:
-    st = hub.app.state  # type: ignore[attr-defined]
-    assert newapp.register(tmp_path, st.gateway.registry, st.admin.cfg.apps, NOVO)  # deployed: not a sample
-    bad = hub.post("/api/ops/apps/remove-samples", json={"confirm": "novoapp"})
-    assert bad.status_code == 400
-    r = hub.post("/api/ops/apps/remove-samples", json={"confirm": " Apps de Exemplo ", "backup": False})
-    assert r.status_code == 202, r.text
-    assert wait_job(hub, r.json()["id"])["ok"]
-    assert st.gateway.registry.ids() == ["novoapp"]
-    assert newapp.removed_ids(tmp_path) == ["collector", "inventory", "servicedesk", "suppliers"]
-    titles = [e["title"] for e in hub.get("/api/admin/audit?limit=200").json()]
-    assert titles.count("Aplicação removida") == 4
+def test_there_is_no_bulk_removal_of_the_sample_apps(hub: TestClient) -> None:
+    """Removed on the owner's request: each app is removed on its own, from its details."""
     assert "data-ops-remove-samples" not in hub.get("/admin/runtime").text
-    assert hub.post("/api/ops/apps/remove-samples", json={"confirm": "sample apps"}).status_code == 404
+    assert hub.post("/api/ops/apps/remove-samples", json={"confirm": "sample apps"}).status_code in (404, 405)
+    assert hub.app.state.gateway.registry.get("inventory") is not None  # type: ignore[attr-defined]
 
 
 # ---- public API and MCP -----------------------------------------------------------------------------------------

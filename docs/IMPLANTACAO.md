@@ -186,8 +186,7 @@ It runs as a job (`GET /api/ops/jobs/{id}`), one log line per step (Logs, source
 With **Manter os dados**, steps 5 to 8 keep the database, the bucket (unbound), the volumes and the backups; deploying
 the same id again reuses them. Other replicas keep the app in memory until they restart (same as a new app).
 
-**Sample apps:** **Remover apps de exemplo** (Remove sample apps) in the page header (type `apps de exemplo`) removes
-each one in sequence. While the compose profile `demo-apps` is on, their containers and databases come back on the next
+**Sample apps** are removed one by one, like any app (no bulk removal). While the compose profile `demo-apps` is on, their containers and databases come back on the next
 `docker compose up`; the hub keeps hiding them (`apps.removed.json`). To stop them for good: `install.sh --no-demo-apps`
 on a new install, or remove `COMPOSE_PROFILES=demo-apps` (and set `HUB_APPS_JSON=./apps.empty.json`) in `.env`/`.prod.env`.
 
