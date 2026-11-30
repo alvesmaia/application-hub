@@ -7,6 +7,12 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Changed
+- Removing an application no longer asks for the user's password (users who sign in through Entra have none in the
+  hub): typing the app's name confirms it.
+- Containers › app details: the app's actions (check/provision the database, staging database, rotate token,
+  rotate database password, remove) live in one "Ações" menu instead of loose buttons.
+
 ## [0.16.0] - 2026-11-28
 
 ### Fixed

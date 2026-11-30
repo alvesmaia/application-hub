@@ -48,6 +48,7 @@ test('variáveis: criar, segredo nunca revelável, rotacionar e aplicar', async 
   // Rotate the suppliers' internal token (Containers › app details) → restart pending → Apply (blue/green).
   await page.goto('/admin/runtime');
   await page.click('tr[data-ops-row="suppliers|producao"]');
+  await page.locator('[data-ops-detail="suppliers|producao"] [data-ops-app-menu] summary').click();
   await page.locator('[data-ops-detail="suppliers|producao"] [data-ops-rotate="suppliers|token"]').click();
   await expect(toast(page)).toContainText('rotacionada');
   // After the reload, Apply lives in the row's ⋯ menu.

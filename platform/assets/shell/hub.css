@@ -885,6 +885,7 @@ body.in-app.rail-collapsed .workspace{left:56px}
 .hub-new-menu>summary.primary-button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:0;border-radius:var(--radius-md,8px);background:var(--color-accent);color:var(--color-on-accent);font-weight:600}
 .hub-new-menu>summary.primary-button:hover,.hub-new-menu[open]>summary.primary-button{background:var(--color-accent-hover,var(--color-accent));color:var(--color-on-accent)}
 .hub-new-menu>summary svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hub-new-menu>summary.secondary-button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;font-weight:600}
 .hub-new-menu .hub-row-menu-list{min-width:240px}
 .hub-new-menu .hub-row-menu-list button,.hub-new-menu .hub-row-menu-list a{gap:8px;text-decoration:none}
 .hub-new-menu .hub-row-menu-list svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--color-text-secondary)}

@@ -281,3 +281,6 @@
   - ✅ 4 · `data-hub-colfilter` mantém a paginação do `data-hub-table` (`HubKit.paginate`)
   - ✅ 5 · `hub deploy --env production` recusa adequação com a etapa porte vermelha
   - ✅ 6 · app v3: 47/47 compares ok no código atual, etapa porte verde; hub-check --all, ui-sweep e E2E ok; release v0.16.0
+- ✅ 173 · Ajustes: remover aplicação sem senha; ações do painel de admin/runtime em menu
+  - ✅ 1 · remover aplicação: sem pedir senha (usuários do Entra não têm senha no hub); confirmação só pelo nome
+  - ✅ 2 · admin/runtime, painel lateral: botões ("Verificar banco", "Banco próprio de staging"…) num menu suspenso

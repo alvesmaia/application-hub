@@ -158,10 +158,10 @@ controller delegated, builds and creates the containers without a CPU limit (mem
 
 **Aplicações › Containers** (Applications › Containers), the app's production row › details › **Remover aplicação**
 (Remove application). Works for any app: one deployed through the hub (`apps.dynamic.json`) or a sample app of the
-read-only registry file. The modal asks for the app's name (display name or id, any case) and your password; two
+read-only registry file. The modal asks for the app's name (display name or id, any case), no password (Entra users have none in the hub); two
 options: **Fazer backup do banco antes de apagar** (back up the database first; on by default) and **Manter os dados**
 (keep the database, storage and backups; only take the app out of the hub). API/MCP: `POST /api/v1/apps/{app}/remove`
-(`apps_remove`, destructive: MCP asks for the `confirm_token`; a token has no password step).
+(`apps_remove`, destructive: MCP asks for the `confirm_token`).
 
 It runs as a job (`GET /api/ops/jobs/{id}`), one log line per step (Logs, source `ops`), and one audit entry
 "Aplicação removida" (scope = the app) lists the steps; the audit trail itself is never deleted. Order:
