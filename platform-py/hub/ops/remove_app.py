@@ -8,7 +8,6 @@ from __future__ import annotations
 from typing import Any
 
 from hub.ops import model as m
-from hub.ops import newapp
 from hub.ops.backup_jobs import add_record
 from hub.ops.model import Data, OpsError, now_ms
 from hub.ops.opsctx import OpsCtx
@@ -29,11 +28,6 @@ def busy_reason(ops: OpsCtx, d: Data, app: str) -> str | None:
     if any(k.startswith(f"{app}|") for k in d["maintenance"]):
         return f"{name} em manutenção: libere em Backups antes de remover."
     return None
-
-
-def samples(ops: OpsCtx) -> list[str]:
-    """Sample apps: those of the read-only registry file (not deployed through the hub)."""
-    return [a for a in ops.registry.ids() if not newapp.is_dynamic(ops.data_dir, a)]
 
 
 async def _claim_all(ops: OpsCtx, apps: list[str]) -> None:

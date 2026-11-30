@@ -8480,14 +8480,6 @@
 "Confirm: type the application's name ({})."
 ],
 [
-"Confirme digitando apps de exemplo.",
-"Confirm: type sample apps."
-],
-[
-"Nenhum app de exemplo neste hub.",
-"No sample apps on this hub."
-],
-[
 "{}: implantação em andamento; aguarde terminar para remover.",
 "{}: a deployment is running; wait for it to finish before removing."
 ],
@@ -8542,10 +8534,6 @@
 [
 "Removendo…",
 "Removing…"
-],
-[
-"Remover apps de exemplo",
-"Remove sample apps"
 ],
 [
 "Erro {} ao falar com o servidor.",

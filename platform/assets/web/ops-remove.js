@@ -1,4 +1,4 @@
-/* ops-remove.js - Applications › Containers: "Remover aplicação" (and "Remover apps de exemplo").
+/* ops-remove.js - Applications › Containers: "Remover aplicação".
  *
  * A modal where the person types the app's name (or id) - the button stays disabled until it matches -,
  * and picks backup / keep data (no password: Entra users have none in the hub). The removal runs as a job on the server
@@ -80,14 +80,10 @@
   }
 
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-ops-remove],[data-ops-remove-samples]');
+    const b = e.target.closest('[data-ops-remove]');
     if (!b) return;
     e.preventDefault();
     const d = b.dataset;
-    if (d.opsRemove !== undefined) {
-      open(`Remover aplicação · ${d.name}`, `Digite ${d.name} para confirmar`, d.name, [d.name, d.opsRemove], `/apps/${encodeURIComponent(d.opsRemove)}/remove`);
-      return;
-    }
-    open('Remover apps de exemplo', `Digite ${d.phrase} para confirmar`, d.phrase, ['apps de exemplo', 'sample apps'], '/apps/remove-samples');
+    open(`Remover aplicação · ${d.name}`, `Digite ${d.name} para confirmar`, d.name, [d.name, d.opsRemove], `/apps/${encodeURIComponent(d.opsRemove)}/remove`);
   });
 })();

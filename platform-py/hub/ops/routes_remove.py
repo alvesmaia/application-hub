@@ -1,4 +1,4 @@
-"""Operations API: remove an application (`POST /api/ops/apps/{id}/remove`) or every sample app at once.
+"""Operations API: remove an application (`POST /api/ops/apps/{id}/remove`).
 
 The body is the confirmation typed in the modal (the app's name). No password: users who sign in through Entra (SSO)
 have none in the hub. A token (API/MCP) confirms with the MCP confirmation (`confirm_token`)."""
@@ -17,7 +17,6 @@ from hub.ops.opsctx import OpsCtx, ctx
 from hub.ops.remove_state import confirms
 
 router = APIRouter()
-SAMPLES_PHRASES = ("apps de exemplo", "sample apps")  # what the samples modal asks to type (pt-BR, en)
 
 
 class RemoveIn(BaseModel):
@@ -38,17 +37,6 @@ async def _checked(request: Request, ops: OpsCtx) -> RemoveIn:
 async def _accepted(ops: OpsCtx, apps: list[str], actor: str, body: RemoveIn) -> JSONResponse:
     job = await ra.start(ops, apps, actor, body.backup, body.keep_data)
     return JSONResponse(job, status_code=202)
-
-
-@router.post("/apps/remove-samples")
-async def remove_samples(request: Request, ops: OpsCtx = Depends(ctx)) -> Any:
-    apps = ra.samples(ops)
-    if not apps:
-        raise OpsError("Nenhum app de exemplo neste hub.", 404)
-    body = await _checked(request, ops)
-    if " ".join(body.confirm.split()).casefold() not in SAMPLES_PHRASES:
-        raise OpsError("Confirme digitando apps de exemplo.")
-    return await _accepted(ops, apps, ops.actor_of(request), body)
 
 
 @router.post("/apps/{app_id}/remove")

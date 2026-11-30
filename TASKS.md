@@ -284,3 +284,4 @@
 - ✅ 173 · Ajustes: remover aplicação sem senha; ações do painel de admin/runtime em menu
   - ✅ 1 · remover aplicação: sem pedir senha (usuários do Entra não têm senha no hub); confirmação só pelo nome
   - ✅ 2 · admin/runtime, painel lateral: botões ("Verificar banco", "Banco próprio de staging"…) num menu suspenso
+- ✅ 174 · Remover o botão "Remover apps de exemplo" (tela, rota e textos)

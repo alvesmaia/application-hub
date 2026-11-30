@@ -7,6 +7,10 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Removed
+- "Remover apps de exemplo" (bulk removal of the sample apps) in Containers, and its route
+  `POST /api/ops/apps/remove-samples`: each app is removed on its own, from its details.
+
 ## [0.17.0] - 2026-11-30
 
 ### Changed

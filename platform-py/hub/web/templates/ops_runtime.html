@@ -1,5 +1,4 @@
 {% extends "admin_base.html" %}
-{% block actions %}{% if has_samples %}<button type="button" data-requires="editar_configuracoes" class="secondary-button danger" data-ops-remove-samples="" data-phrase="{{ t('ops.remove_samples_phrase') }}">{{ icon('trash')|safe }} {{ t('ops.remove_samples') }}</button>{% endif %}{% endblock %}
 {% block body %}
 {% if banner %}<p class="ops-muted ops-page-note" role="status" data-ops-runtime-banner="">{{ banner }}</p>{% endif %}
 {% include "_runtime_host.html" %}
