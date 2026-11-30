@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-11-30
+
 ### Changed
 - Removing an application no longer asks for the user's password (users who sign in through Entra have none in the
   hub): typing the app's name confirms it.
