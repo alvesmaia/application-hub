@@ -23,7 +23,6 @@ from hub.connections.provision import ObjectStore
 from hub.ops import model as m
 from hub.ops import newapp
 
-PW = "test-password"  # the Administrator's password (auth_helper)
 NOVO = {"id": "novoapp", "name": "Novo App", "version": "1.0.0", "routes": ["/novoapp/"]}
 
 
@@ -127,7 +126,8 @@ def pcall(c: TestClient, fn: Any, *a: Any) -> Any:
 
 
 def remove(c: TestClient, app: str, **body: Any) -> Any:
-    return c.post(f"/api/ops/apps/{app}/remove", json={"password": PW, **body})
+    # no password: Entra (SSO) users have none in the hub; typing the name is the confirmation
+    return c.post(f"/api/ops/apps/{app}/remove", json=body)
 
 
 @pytest.fixture
@@ -180,10 +180,9 @@ def deployed(c: TestClient, tmp: Path) -> None:
 
 
 # ---- guards ---------------------------------------------------------------------------------------------------
-def test_guards_confirm_password_unknown_and_busy(hub: TestClient) -> None:
+def test_guards_confirm_unknown_and_busy(hub: TestClient) -> None:
     assert remove(hub, "inventory", confirm="outro").status_code == 400
-    assert remove(hub, "inventory", confirm="inventory", password="errada").status_code == 403
-    assert hub.post("/api/ops/apps/inventory/remove", json={"confirm": "inventory"}).status_code == 403
+    assert remove(hub, "inventory", confirm="inventory", password="x").status_code == 400  # no password field
     assert remove(hub, "inventory", confirm="inventory", extra=1).status_code == 400  # closed body
     assert remove(hub, "nao-existe", confirm="nao-existe").status_code == 404
     ops = hub.app.state.ops  # type: ignore[attr-defined]
@@ -210,7 +209,7 @@ def test_guards_confirm_password_unknown_and_busy(hub: TestClient) -> None:
 
 
 def test_wrong_confirm_in_english_is_translated(hub: TestClient) -> None:
-    body = {"confirm": "x", "password": PW}
+    body = {"confirm": "x"}
     r = hub.post("/api/ops/apps/inventory/remove", json=body, headers={"accept-language": "en"})
     assert r.status_code == 400 and "type the application's name" in r.json()["error"]
 
@@ -366,11 +365,9 @@ def test_page_has_the_remove_actions(hub: TestClient) -> None:
 def test_removing_the_sample_apps_one_after_the_other(hub: TestClient, tmp_path: Path) -> None:
     st = hub.app.state  # type: ignore[attr-defined]
     assert newapp.register(tmp_path, st.gateway.registry, st.admin.cfg.apps, NOVO)  # deployed: not a sample
-    bad = hub.post("/api/ops/apps/remove-samples", json={"confirm": "novoapp", "password": PW})
+    bad = hub.post("/api/ops/apps/remove-samples", json={"confirm": "novoapp"})
     assert bad.status_code == 400
-    r = hub.post(
-        "/api/ops/apps/remove-samples", json={"confirm": " Apps de Exemplo ", "password": PW, "backup": False}
-    )
+    r = hub.post("/api/ops/apps/remove-samples", json={"confirm": " Apps de Exemplo ", "backup": False})
     assert r.status_code == 202, r.text
     assert wait_job(hub, r.json()["id"])["ok"]
     assert st.gateway.registry.ids() == ["novoapp"]
@@ -378,10 +375,7 @@ def test_removing_the_sample_apps_one_after_the_other(hub: TestClient, tmp_path:
     titles = [e["title"] for e in hub.get("/api/admin/audit?limit=200").json()]
     assert titles.count("Aplicação removida") == 4
     assert "data-ops-remove-samples" not in hub.get("/admin/runtime").text
-    assert (
-        hub.post("/api/ops/apps/remove-samples", json={"confirm": "sample apps", "password": PW}).status_code
-        == 404
-    )
+    assert hub.post("/api/ops/apps/remove-samples", json={"confirm": "sample apps"}).status_code == 404
 
 
 # ---- public API and MCP -----------------------------------------------------------------------------------------
@@ -399,10 +393,7 @@ def test_api_op_is_destructive_and_a_token_needs_no_password(
         assert (
             t["annotations"]["destructiveHint"] is True and "confirm_token" in t["inputSchema"]["properties"]
         )
-        assert (
-            hub.post("/api/v1/apps/inventory/remove", json={"confirm": "outro", "password": PW}).status_code
-            == 400
-        )
+        assert hub.post("/api/v1/apps/inventory/remove", json={"confirm": "outro"}).status_code == 400
         job = call(
             agent, "apps_remove", {"app": "servicedesk", "body": {"confirm": "servicedesk", "backup": False}}
         )

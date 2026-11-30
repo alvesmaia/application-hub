@@ -31,6 +31,11 @@ def test_app_details_have_db_and_token_actions(hub: TestClient) -> None:
     assert 'data-ops-provision="inventory"' in inventory and "Provisionar banco" in inventory
     assert 'data-ops-provision="inventory" data-env="staging"' in inventory
     assert 'data-ops-rotate="inventory|token"' in inventory
+    # one "Ações" menu instead of loose buttons; the removal is its last (danger) item
+    menu = inventory.split('<details class="hub-row-menu hub-new-menu" data-ops-app-menu="">', 1)[1].split(
+        "</details>", 1
+    )[0]
+    assert 'data-ops-provision="inventory"' in menu and 'class="danger" data-ops-remove="inventory"' in menu
     assert 'data-ops-rotate="inventory|database"' not in inventory  # no database yet
     assert (
         'data-requires="editar_configuracoes"' in inventory

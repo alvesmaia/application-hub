@@ -1,7 +1,7 @@
 """Operations API: remove an application (`POST /api/ops/apps/{id}/remove`) or every sample app at once.
 
-The body is the confirmation typed in the modal; a browser session also confirms with the user's password (step-up).
-A token (API/MCP) has no password to give: the MCP confirmation (`confirm_token`) stands in for it."""
+The body is the confirmation typed in the modal (the app's name). No password: users who sign in through Entra (SSO)
+have none in the hub. A token (API/MCP) confirms with the MCP confirmation (`confirm_token`)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from hub.auth.stepup import check_password
 from hub.ops import remove_app as ra
 from hub.ops.model import OpsError
 from hub.ops.opsctx import OpsCtx, ctx
@@ -26,20 +25,14 @@ class RemoveIn(BaseModel):
     confirm: str = Field(min_length=1, max_length=200, description="Nome ou id da aplicação (confirmação).")
     backup: bool = True
     keep_data: bool = False
-    password: str = Field(default="", max_length=256)
 
 
 async def _checked(request: Request, ops: OpsCtx) -> RemoveIn:
-    """The closed body, and the password when the request comes from a browser session."""
+    """The closed body (confirmation, backup, keep data)."""
     try:
-        body = RemoveIn.model_validate(await ops.body(request))
+        return RemoveIn.model_validate(await ops.body(request))
     except ValidationError as e:
         raise OpsError("Dados inválidos: verifique os campos enviados.") from e
-    if request.state.token is None:
-        wrong = "Senha incorreta: a remoção não foi confirmada."
-        if err := await check_password(request, body.password, wrong):
-            raise OpsError(err, 403)
-    return body
 
 
 async def _accepted(ops: OpsCtx, apps: list[str], actor: str, body: RemoveIn) -> JSONResponse:

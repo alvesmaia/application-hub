@@ -1,7 +1,7 @@
 /* ops-remove.js - Applications › Containers: "Remover aplicação" (and "Remover apps de exemplo").
  *
  * A modal where the person types the app's name (or id) - the button stays disabled until it matches -,
- * gives their password (step-up) and picks backup / keep data. The removal runs as a job on the server
+ * and picks backup / keep data (no password: Entra users have none in the hub). The removal runs as a job on the server
  * (POST /api/ops/apps/{id}/remove → GET /api/ops/jobs/{id}); the page reloads with its final message.
  * Values coming from the user/server enter the DOM only through textContent/value/esc(). */
 (function () {
@@ -43,7 +43,6 @@
 
   function form(label, ask) {
     return `<div class="form-field"><label for="ops-rm-confirm">${esc(label)}</label><input id="ops-rm-confirm" data-rm="confirm" autocomplete="off" spellcheck="false" placeholder="${esc(ask)}"/></div>`
-      + '<div class="form-field"><label for="ops-rm-password">Sua senha</label><input id="ops-rm-password" data-rm="password" type="password" autocomplete="current-password"/></div>'
       + '<label class="ops-check"><input type="checkbox" data-rm="backup" checked/> Fazer backup do banco antes de apagar</label>'
       + '<label class="ops-check"><input type="checkbox" data-rm="keep"/> Manter os dados (banco, armazenamento e backups); só tirar do hub</label>';
   }
@@ -70,7 +69,7 @@
     f('submit').disabled = true;
     status.textContent = 'Removendo…';
     try {
-      const body = { confirm: f('confirm').value.trim(), password: f('password').value, backup: f('backup').checked, keep_data: f('keep').checked };
+      const body = { confirm: f('confirm').value.trim(), backup: f('backup').checked, keep_data: f('keep').checked };
       const final = await finish(await call('POST', path, body), status);
       try { sessionStorage.setItem('hub-admin-toast', final.message); } catch (e) { /* no storage */ }
       location.reload();
