@@ -395,13 +395,11 @@
   function openDeprovision(key, bucket) {
     const [app, env] = key.split('|');
     const html = field('confirm', t('deprov_confirm'), '', { required: true, placeholder: bucket })
-      + `<div class="form-field"><label><input type="checkbox" data-field="force"/> ${esc(t('deprov_force'))}</label></div>`
-      + field('password', t('deprov_password'), '', { type: 'password' });
+      + `<div class="form-field"><label><input type="checkbox" data-field="force"/> ${esc(t('deprov_force'))}</label></div>`;
     modal(`${t('deprov_title')} · ${bucket}`, html, async (h) => {
       const body = {
         confirm: $('[data-field="confirm"]', h).value.trim(),
         force: $('[data-field="force"]', h).checked,
-        password: $('[data-field="password"]', h).value,
       };
       await api('POST', `/storage/${enc(app)}/deprovision?env=${enc(env)}`, body);
       reloadWithToast(t('deprov_done'));

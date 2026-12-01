@@ -7,6 +7,14 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Changed
+- Deprovisioning storage no longer asks for the user's password to delete a bucket with objects (Entra users have
+  none in the hub): typing the bucket name and ticking "force" confirm it.
+
+### Fixed
+- "Remover aplicação": once clicked, "Remover" (and the name field) stay locked while the removal runs; disabled
+  buttons now look disabled.
+
 ## [0.18.0] - 2026-11-30
 
 ### Removed

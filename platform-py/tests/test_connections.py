@@ -11,7 +11,7 @@ from typing import Any, cast
 
 import httpx
 import pytest
-from admin_helper import PASSWORD, PRODUCT_OWNER, add_role, add_user, make_hub
+from admin_helper import PRODUCT_OWNER, add_role, add_user, make_hub
 from fastapi.testclient import TestClient
 
 from hub.connections import broker as broker_mod
@@ -713,54 +713,22 @@ def test_provision_idempotent_with_undo_and_deprovision(hub: TestClient) -> None
     html = hub.get("/admin/connections").text
     assert 'data-conn-storage-row="inventory|producao"' in html and "app-inventory" in html
     assert "HUB_STORAGE_TOKEN_INVENTORY_PRODUCAO" in {v["name"] for v in hub.get("/api/admin/env").json()}
-    # deprovisioning requires the bucket name; with objects, force and the password of whoever asks
+    # deprovisioning requires the bucket name; with objects, also force (no password: Entra users have none)
     fake_be = FakeBackend()
     conns.clients["app-inventory"] = (c["rev"], cast(Backend, fake_be))
 
-    async def step_up(pw: str) -> str | None:
-        return None if pw == PASSWORD else "Senha incorreta"
+    def deprov(body: dict[str, object]) -> Any:
+        return run(prov.deprovision(conns, obj, "inventory", "producao", "admin", body, "u"))
 
     with pytest.raises(ConnError, match="Confirme digitando"):
-        run(prov.deprovision(conns, obj, "inventory", "producao", "admin", {"confirm": "x"}, step_up, "u"))
+        deprov({"confirm": "x"})
     with pytest.raises(ConnError, match="tem objetos"):
-        run(
-            prov.deprovision(
-                conns, obj, "inventory", "producao", "admin", {"confirm": "app-inventory"}, step_up, "u"
-            )
-        )
-    with pytest.raises(ConnError, match="Senha incorreta"):
-        run(
-            prov.deprovision(
-                conns,
-                obj,
-                "inventory",
-                "producao",
-                "admin",
-                {"confirm": "app-inventory", "force": True, "password": "errada"},
-                step_up,
-                "u",
-            )
-        )
-    res = run(
-        prov.deprovision(
-            conns,
-            obj,
-            "inventory",
-            "producao",
-            "admin",
-            {"confirm": "app-inventory", "force": True, "password": PASSWORD},
-            step_up,
-            "u",
-        )
-    )
+        deprov({"confirm": "app-inventory"})
+    res = deprov({"confirm": "app-inventory", "force": True})
     assert res["removed"] and not conns.all() and not mc.buckets and not mc.users and not conns.storage
     assert "HUB_STORAGE_TOKEN_INVENTORY_PRODUCAO" not in {v["name"] for v in hub.get("/api/admin/env").json()}
     with pytest.raises(ConnError, match="Nenhum armazenamento"):
-        run(
-            prov.deprovision(
-                conns, obj, "inventory", "producao", "admin", {"confirm": "app-inventory"}, step_up, "u"
-            )
-        )
+        deprov({"confirm": "app-inventory"})
     # failure midway rolls back in reverse order and leaves no trace; the secret never leaks into the message
     mc2 = FakeMc()
     mc2.fail_on = "admin policy attach"

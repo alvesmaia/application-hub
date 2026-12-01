@@ -440,10 +440,6 @@
 "Delete"
 ],
 [
-"Apagar um bucket com objetos exige reautenticação com senha numa sessão do navegador (tokens e agentes não confirmam).",
-"Deleting a bucket with objects requires re-authentication with password in a browser session (tokens and agents cannot confirm)."
-],
-[
 "Apenas registrada: app sem manifesto conhecido.",
 "Recorded only: app without a known manifest."
 ],
@@ -2704,10 +2700,6 @@
 "Too many sign-in attempts. Wait a few minutes and try again."
 ],
 [
-"Muitas tentativas. Aguarde alguns minutos e tente de novo.",
-"Too many attempts. Wait a few minutes and try again."
-],
-[
 "Muitos pedidos de acesso pendentes; aguarde a análise.",
 "Too many pending access requests; wait for the review."
 ],
@@ -3024,8 +3016,8 @@
 "Bucket {name} already exists and was not provisioned by the hub: refused."
 ],
 [
-"O bucket {} tem objetos: esvazie-o ou confirme a remoção com force e sua senha.",
-"Bucket {} has objects: empty it or confirm the removal with force and your password."
+"O bucket {} tem objetos: esvazie-o ou confirme a remoção com force.",
+"Bucket {} has objects: empty it or confirm the removal with force."
 ],
 [
 "O hub não verifica quem é este aplicativo: confira o endereço de retorno antes de autorizar.",
@@ -3994,10 +3986,6 @@
 [
 "Senha do banco rotacionada",
 "Database password rotated"
-],
-[
-"Senha incorreta: a remoção do bucket com objetos não foi confirmada.",
-"Incorrect password: removal of the bucket with objects was not confirmed."
 ],
 [
 "Senha provisória",

@@ -12,7 +12,6 @@ from fastapi.templating import Jinja2Templates
 from hub.admin.routes import actor_of
 from hub.admin.store import AdminStore
 from hub.auth import AuthStore
-from hub.auth.stepup import check_password
 from hub.connections import provision as prov
 from hub.connections.store import ConnError, ConnStore
 
@@ -73,17 +72,6 @@ class ConnCtx:
         if env == "staging":
             return "staging"
         raise ConnError("Ambiente inválido (use producao ou staging).")
-
-    @staticmethod
-    def step_up_for(request: Request) -> Callable[[str], Any]:
-        async def check(password: str) -> str | None:
-            if request.state.token is not None or not request.state.user.get("id"):
-                return "Apagar um bucket com objetos exige reautenticação com senha numa sessão do navegador (tokens e agentes não confirmam)."
-            return await check_password(
-                request, password, "Senha incorreta: a remoção do bucket com objetos não foi confirmada."
-            )
-
-        return check
 
 
 def ctx(request: Request) -> ConnCtx:
