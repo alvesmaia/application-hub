@@ -272,7 +272,6 @@ async def deprovision(
     env: str,
     who: str,
     body: dict[str, Any],
-    step_up: Callable[[str], Awaitable[str | None]],
     broker_url: str,
 ) -> dict[str, Any]:
     rec = next((p for p in conns.storage if p["app"] == app and p["env"] == env), None)
@@ -284,8 +283,10 @@ async def deprovision(
         raise ConnError(reason, 503)
     conn = conns.get(rec["connection"])
     has_objects = conn is not None and await _has_objects(conns, conn)
-    if has_objects:
-        await _confirm_force(rec, body, step_up)
+    if has_objects and not body.get("force"):
+        raise ConnError(
+            f"O bucket {rec['bucket']} tem objetos: esvazie-o ou confirme a remoção com force.", 409
+        )
     steps = await _remove(conns, store, rec, conn is not None, has_objects, who, broker_url)
     await conns.storage_update(lambda s: [p for p in s if not (p["app"] == app and p["env"] == env)])
     return {"removed": True, "steps": steps}
@@ -296,18 +297,6 @@ async def _has_objects(conns: ConnStore, conn: dict[str, Any]) -> bool:
         return bool(await cast(Any, conns.backend(conn)).ls(""))  # type: ignore[arg-type]
     except StorageError as e:
         raise ConnError(f"Object store: {e.message}", 502) from e
-
-
-async def _confirm_force(
-    rec: dict[str, Any], body: dict[str, Any], step_up: Callable[[str], Awaitable[str | None]]
-) -> None:
-    if not body.get("force"):
-        raise ConnError(
-            f"O bucket {rec['bucket']} tem objetos: esvazie-o ou confirme a remoção com force e sua senha.",
-            409,
-        )
-    if err := await step_up(str(body.get("password", ""))):
-        raise ConnError(err, 403)
 
 
 async def _remove(

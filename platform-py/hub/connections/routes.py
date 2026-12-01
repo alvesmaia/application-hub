@@ -49,7 +49,6 @@ def mount_connections(
 
     app.state.storage_provision = storage_for_deploy
     app.add_exception_handler(ConnError, conn_error)
-    app.state.stepup_fails = {}
     app.include_router(
         routes_api.router, prefix="/api/admin/connections", dependencies=[Depends(json_or_empty)]
     )

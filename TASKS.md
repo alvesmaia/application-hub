@@ -285,3 +285,7 @@
   - ✅ 1 · remover aplicação: sem pedir senha (usuários do Entra não têm senha no hub); confirmação só pelo nome
   - ✅ 2 · admin/runtime, painel lateral: botões ("Verificar banco", "Banco próprio de staging"…) num menu suspenso
 - ✅ 174 · Remover o botão "Remover apps de exemplo" (tela, rota e textos)
+- ✅ 175 · Desprovisionar armazenamento sem senha; "Remover" travado após o clique
+  - ✅ 1 · desprovisionar: sem senha (o step-up saiu do hub); confirmação pelo bucket + force
+  - ✅ 2 · remover aplicação: botão e campo travados durante a remoção; botão desabilitado com aparência de desabilitado
+  - ✅ 3 · validar (hub-check, js-tests, E2E, ui-sweep 0 achados) e release v0.19.0

@@ -1,7 +1,7 @@
 /* ops-remove.js - Applications › Containers: "Remover aplicação".
  *
  * A modal where the person types the app's name (or id) - the button stays disabled until it matches -,
- * and picks backup / keep data (no password: Entra users have none in the hub). The removal runs as a job on the server
+ * and picks backup / keep data (no password: Entra users have none in the hub). Once sent, the form stays locked. The removal runs as a job on the server
  * (POST /api/ops/apps/{id}/remove → GET /api/ops/jobs/{id}); the page reloads with its final message.
  * Values coming from the user/server enter the DOM only through textContent/value/esc(). */
 (function () {
@@ -63,10 +63,16 @@
     return host;
   }
 
+  // While the removal runs every field is locked: typing the name again must not re-enable "Remover".
+  function lock(f, on) {
+    for (const k of ['confirm', 'backup', 'keep', 'submit']) f(k).disabled = on;
+    f('submit').toggleAttribute('aria-busy', on);
+  }
+
   async function submit(f, path, accepted) {
-    if (!matches(f('confirm').value, accepted)) return;
+    if (f('submit').disabled || !matches(f('confirm').value, accepted)) return;
     const status = f('status');
-    f('submit').disabled = true;
+    lock(f, true);
     status.textContent = 'Removendo…';
     try {
       const body = { confirm: f('confirm').value.trim(), backup: f('backup').checked, keep_data: f('keep').checked };
@@ -75,7 +81,7 @@
       location.reload();
     } catch (ex) {
       status.textContent = ex.message;
-      f('submit').disabled = false;
+      lock(f, false);
     }
   }
 

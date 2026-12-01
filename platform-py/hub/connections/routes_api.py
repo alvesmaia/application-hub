@@ -162,9 +162,7 @@ async def storage_deprovision(request: Request, app_id: str, env: str = "", c: C
     if not isinstance(data, dict):
         raise ConnError(BAD)
     who, e = actor_of(request), c.env_key(env)
-    out = await prov.deprovision(
-        c.store, c.objects, app_id, e, who, data, c.step_up_for(request), broker_url()
-    )  # type: ignore[arg-type]
+    out = await prov.deprovision(c.store, c.objects, app_id, e, who, data, broker_url())
     await c.audit(
         who,
         "trash",

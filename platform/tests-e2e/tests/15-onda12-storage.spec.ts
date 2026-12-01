@@ -1,11 +1,11 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
-import { apiAs, autoConfirm, docker, gotoSafe, json, newRoleContext, USERS, CP, DATA_NETWORK, OBJSTORE_PASS } from './helpers';
+import { apiAs, autoConfirm, docker, gotoSafe, json, newRoleContext, CP, DATA_NETWORK, OBJSTORE_PASS } from './helpers';
 
 // Wave 12 (2.7) - Applications › Connections → "Provision storage": in one action, the
 // app's bucket in the platform's MinIO, a MinIO user with a policy restricted to the
 // bucket and a broker S3 connection linked to the app × environment (the app never receives the
 // key). Idempotent, audited; deprovisioning requires typing the bucket and, with objects,
-// "force" + the password (re-authentication). Also through the API v1 (storage_* operations).
+// "force" (no password: Entra users have none in the hub). Also through the API v1 (storage_* operations).
 
 const MC = process.env.HUB_MC_IMAGE || 'hub-mc:RELEASE.2025-08-13T08-35-41Z';
 const ROOT = { user: 'hubadmin', pass: OBJSTORE_PASS };
@@ -24,7 +24,7 @@ async function available(api: APIRequestContext): Promise<boolean> {
 
 async function cleanup(api: APIRequestContext, app: string, env: string, bucket: string) {
   await api.post(`/api/admin/connections/storage/${app}/deprovision?env=${env}`, {
-    data: { confirm: bucket, force: true, password: USERS.admin.password },
+    data: { confirm: bucket, force: true },
   });
 }
 
@@ -32,7 +32,7 @@ test.describe('Onda 12 - Provisionar armazenamento (2.7)', () => {
   test.describe.configure({ mode: 'serial' });
   test.setTimeout(240_000);
 
-  test('pela tela: provisiona (bucket + usuário restrito + conexão), é idempotente, audita e desprovisiona com confirmação e senha', async ({ browser }) => {
+  test('pela tela: provisiona (bucket + usuário restrito + conexão), é idempotente, audita e desprovisiona com confirmação, sem senha', async ({ browser }) => {
     const api = await apiAs('admin');
     test.skip(!(await available(api)), 'provisionamento indisponível (compose sem runtime/objstore)');
     await cleanup(api, 'servicedesk', 'producao', 'app-servicedesk');
@@ -73,7 +73,7 @@ test.describe('Onda 12 - Provisionar armazenamento (2.7)', () => {
     const audit = JSON.stringify(await json(await api.get('/api/admin/audit?scope=servicedesk')));
     expect(audit).toContain('Armazenamento provisionado');
 
-    // Deprovisioning with objects: wrong confirmation, no force, wrong password → refused.
+    // Deprovisioning with objects: wrong confirmation or no force → refused.
     mcRoot('echo x > /tmp/o && mc cp /tmp/o r/app-servicedesk/anexo.txt >/dev/null && echo PUT-OK');
     const bad = async (body: Record<string, unknown>, msg: RegExp) => {
       const r = await api.post('/api/admin/connections/storage/servicedesk/deprovision?env=producao', { data: body });
@@ -82,16 +82,15 @@ test.describe('Onda 12 - Provisionar armazenamento (2.7)', () => {
     };
     await bad({ confirm: 'outro' }, /Confirme digitando o nome do bucket/);
     await bad({ confirm: 'app-servicedesk' }, /tem objetos/);
-    await bad({ confirm: 'app-servicedesk', force: true, password: 'errada' }, /Senha incorreta/);
     expect(mcRoot('mc stat r/app-servicedesk >/dev/null && echo STILL')).toContain('STILL');
 
-    // On screen, with force + password: removes the connection, users and bucket.
+    // On screen, with force (no password field): removes the connection, users and bucket.
     await gotoSafe(page, '/admin/connections');
     await page.locator('tr[data-conn-storage-row="servicedesk|producao"]').getByRole('button', { name: 'Desprovisionar' }).click();
     const dlg = page.getByRole('dialog');
     await dlg.getByLabel('Digite o nome do bucket para confirmar').fill('app-servicedesk');
     await dlg.getByLabel('Apagar também os objetos do bucket (irreversível)').check();
-    await dlg.getByLabel('Sua senha (obrigatória para apagar objetos)').fill(USERS.admin.password);
+    await expect(dlg.locator('input[type="password"]')).toHaveCount(0);
     await dlg.getByRole('button', { name: 'Desprovisionar' }).click();
     await expect(page.locator('tr[data-conn-storage-row="servicedesk|producao"]')).toHaveCount(0, { timeout: 90_000 });
     await expect(page.locator('tr[data-conn-row="app-servicedesk"]')).toHaveCount(0);
