@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-01
+
 ### Changed
 - `hub_update.py` keeps only the 2 newest update backups in `--backup-dir` after a successful update (`--keep N`,
   `0` = keep all): nothing reads them and each one takes a few GB. Other folders in that directory are left alone.
