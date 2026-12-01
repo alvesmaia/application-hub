@@ -11,7 +11,8 @@ How it works (the `<proj>-edge` edge only sends traffic to whoever answers /heal
   3. once the copy is ready (/readyz), recreates `<proj>-web` with the new image - the edge serves through the copy;
   4. watches the hub for `--watch` seconds; on failure, swaps back to the previous image;
   5. removes the copy and applies the rest of the compose (apps, edge, databases) without touching the hub: only
-     services whose configuration changed are recreated (`--hub-only` skips this step).
+     services whose configuration changed are recreated (`--hub-only` skips this step);
+  6. keeps only the `--keep` newest update backups (default 2; nothing reads them, each one is a few GB).
 Only the standard library and the machine's `docker`. Does not print environment variables (they contain secrets).
 """
 
@@ -21,6 +22,8 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import time
@@ -143,6 +146,22 @@ def backup(proj: str, image: str, dest: Path) -> None:
             f"hub-update: backup de {proj}-data falhou; nada foi trocado: {p.stderr.strip()[-300:]}"
         )
     say(f"backup em {dest}")
+
+
+BACKUP_NAME = re.compile(r"\d{8}-\d{6}")  # the folders `backup` creates; anything else in the dir is not ours
+
+
+def prune_backups(root: Path, keep: int) -> list[Path]:
+    """Deletes all but the `keep` newest update backups in `root` (0 = keep all); returns what it removed."""
+    if keep <= 0 or not root.is_dir():
+        return []
+    ours = sorted(p for p in root.iterdir() if p.is_dir() and BACKUP_NAME.fullmatch(p.name))
+    old = ours[:-keep]
+    for p in old:
+        shutil.rmtree(p)
+    if old:
+        say(f"backups antigos removidos: {', '.join(p.name for p in old)} (mantidos os {keep} mais recentes)")
+    return old
 
 
 def _copied_flags(main: dict[str, Any]) -> list[str]:
@@ -289,6 +308,12 @@ def _parse_args() -> argparse.Namespace:
     ap.add_argument("--backup-dir", default=str(Path.home() / "backup-hub"), help="pasta dos backups")
     ap.add_argument("--no-backup", action="store_true", help="pula o backup (não recomendado)")
     ap.add_argument(
+        "--keep",
+        type=int,
+        default=2,
+        help="backups de atualização mantidos após o sucesso (padrão 2; 0 = todos)",
+    )
+    ap.add_argument(
         "--hub-only", action="store_true", help="troca só o hub; não aplica o compose aos apps e à borda"
     )
     return ap.parse_args()
@@ -378,6 +403,8 @@ def _roll_out(a: argparse.Namespace, new: str, current: str, prev: str) -> int:
         drop(next_name)
         if not (a.hub_only or a.rollback):
             apply_rest(a.project, main_name, a.build)
+        if not (a.no_backup or a.rollback):
+            prune_backups(Path(a.backup_dir), a.keep)
         say(f"concluído: versão {version} no ar, sem parada. Volta: hub_update.py --rollback")
         return 0
     say("a versão nova falhou: voltando para a anterior")

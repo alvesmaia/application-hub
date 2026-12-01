@@ -180,7 +180,7 @@ def test_the_roles_job_runs_before_the_apps_are_recreated() -> None:
     assert hu.jobs_first(["app-hub-app-inventory"]) == []
 
 
-def _fake_stack(monkeypatch, argv: list[str]) -> list[tuple[str, ...]]:
+def _fake_stack(monkeypatch, argv: list[str], backup: bool = False) -> list[tuple[str, ...]]:
     calls: list[tuple[str, ...]] = []
 
     def run(*args, check=True, quiet=False, env=None):
@@ -202,7 +202,7 @@ def _fake_stack(monkeypatch, argv: list[str]) -> list[tuple[str, ...]]:
     monkeypatch.setattr(hu, "backup", lambda *a: None)
     monkeypatch.setattr(hu, "swap", lambda *a: "x")
     monkeypatch.setattr(hu, "watch", lambda *a: True)
-    monkeypatch.setattr(sys, "argv", ["hub_update", *argv, "--no-backup"])
+    monkeypatch.setattr(sys, "argv", ["hub_update", *argv, *([] if backup else ["--no-backup"])])
     assert hu.main() == 0
     return calls
 
@@ -235,3 +235,35 @@ def test_install_builds_without_the_buildx_provenance() -> None:
     net = (Path(__file__).parents[1] / "scripts" / "install" / "net.sh").read_text(encoding="utf-8")
     body = net.split("build_env() {", 1)[1].split("\n}", 1)[0]
     assert "export BUILDX_NO_DEFAULT_ATTESTATIONS=1" in body
+
+
+def test_old_update_backups_are_pruned_keeping_the_newest_and_foreign_folders(tmp_path: Path) -> None:
+    for name in [
+        "20261013-202442",
+        "20261014-101010",
+        "20261016-171239",
+        "20261016-175743",
+        "contratos-2026-10-10",
+    ]:
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "app-db.sql").write_text("x")
+    (tmp_path / "20261001-000000.txt").write_text("not a backup folder")
+    removed = hu.prune_backups(tmp_path, 2)
+    assert sorted(p.name for p in removed) == ["20261013-202442", "20261014-101010"]
+    left = sorted(p.name for p in tmp_path.iterdir())
+    assert left == ["20261001-000000.txt", "20261016-171239", "20261016-175743", "contratos-2026-10-10"]
+    assert hu.prune_backups(tmp_path, 0) == [] and len(list(tmp_path.iterdir())) == 4  # 0 = keep every backup
+    assert hu.prune_backups(tmp_path / "missing", 2) == []
+
+
+def test_a_healthy_update_prunes_the_backups_but_no_backup_leaves_them(monkeypatch) -> None:
+    pruned: list[tuple[Path, int]] = []
+    monkeypatch.setattr(hu, "prune_backups", lambda root, keep: pruned.append((root, keep)) or [])
+    _fake_stack(monkeypatch, ["--build", "--backup-dir", "/b"], backup=True)
+    assert pruned == [(Path("/b"), 2)]  # default: the 2 newest update backups stay
+    pruned.clear()
+    _fake_stack(monkeypatch, ["--build", "--backup-dir", "/b", "--keep", "0"], backup=True)
+    assert pruned == [(Path("/b"), 0)]
+    pruned.clear()
+    _fake_stack(monkeypatch, ["--build"])  # --no-backup: nothing was written, nothing is rotated
+    assert pruned == []
