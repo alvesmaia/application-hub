@@ -289,3 +289,4 @@
   - ✅ 1 · desprovisionar: sem senha (o step-up saiu do hub); confirmação pelo bucket + force
   - ✅ 2 · remover aplicação: botão e campo travados durante a remoção; botão desabilitado com aparência de desabilitado
   - ✅ 3 · validar (hub-check, js-tests, E2E, ui-sweep 0 achados) e release v0.19.0
+- ✅ 176 · hub_update.py: rotação dos backups de atualização (--keep, padrão 2)
