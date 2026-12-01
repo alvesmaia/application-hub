@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-01
+
 ### Changed
 - Deprovisioning storage no longer asks for the user's password to delete a bucket with objects (Entra users have
   none in the hub): typing the bucket name and ticking "force" confirm it.
