@@ -7,6 +7,13 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- `hub docs [names…] --hub URL`: saves the hub's guides (`/dev/docs/<name>.md`) in `.hub/docs/` through the CLI's
+  TLS - for an agent whose web fetch refuses an internal host. The "Copiar prompt" text points to it.
+
+### Changed
+- Port guide: stop `hub dev` before copying data into its SQLite again; one agent per area on a shared port.
+
 ## [0.21.0] - 2026-12-07
 
 ### Added

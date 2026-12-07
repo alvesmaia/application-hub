@@ -155,6 +155,20 @@ hub logout [-h] [--json]
 |---|---|---|
 | `--json` |  |  |
 
+## `hub docs`
+
+Save the hub's guides in .hub/docs/ (AGENTS, contrato, sdk…).
+
+```
+hub docs [-h] [--hub HUB] [--dir DIR] [names ...]
+```
+
+| Argument | Description | Default |
+|---|---|---|
+| `names` | guides, as in /dev/docs/<name>.md | `['AGENTS']` |
+| `--hub` | hub URL (default: HUB_URL or the saved login) |  |
+| `--dir` |  | `.` |
+
 ## `hub deploy`
 
 Package and send to the hub (production stays pending approval).

@@ -93,6 +93,8 @@ def test_developers_page_and_docs(hub: TestClient) -> None:
         "data-hub-copy-prompt" in r.text
         and "Siga as instruções em http://testserver/dev/docs/AGENTS.md" in r.text
     )
+    # an agent whose web fetch refuses an internal host still gets the guide, through the CLI
+    assert "hub docs --hub http://testserver" in r.text
     assert "staging" in r.text and 'aria-current="page"' in r.text
     assert hub.get("/dev/docs/AGENTS-app.md").text.startswith("# AGENTS.md")
     # old names keep working: links and prompts already copied elsewhere
