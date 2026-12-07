@@ -21,6 +21,11 @@
   try { setNav(localStorage.getItem(NAV_KEY) === 'collapsed', false); } catch (_) { /* no storage */ }
   // Any app sidebar (SDK or hand-written, any stack) gets the collapse button and a hint per item.
   function addNavToggle(side) {
+    // No choice of the person's yet: the app's default (`data-hub-menu-default="collapsed"`, e.g. an adapted app
+    // whose original opens as a rail), else expanded.
+    let saved = null;
+    try { saved = localStorage.getItem(NAV_KEY); } catch (_) { /* no storage */ }
+    if (!saved) setNav(side.getAttribute('data-hub-menu-default') === 'collapsed', false);
     side.querySelectorAll('.nav-item').forEach((it) => { if (!it.title) it.title = (it.textContent || '').trim(); });
     if (side.querySelector('[data-hub-menu="collapse"]')) return;
     const label = t('js.app_nav_collapse', 'Recolher menu');

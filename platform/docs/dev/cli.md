@@ -100,7 +100,7 @@ hub dev [-h] [--dir DIR] [--upstream UPSTREAM] [--port PORT] [--role ROLE] [--li
 Original app × the app in `hub dev`: pages side by side and their difference.
 
 ```
-hub compare [-h] [--routes ROUTES [ROUTES ...]] [--dir DIR] [--hub HUB] [--original-selector ORIGINAL_SELECTOR] [--login LOGIN] [--max-diff MAX_DIFF] [--min-components MIN_COMPONENTS] original
+hub compare [-h] [--routes ROUTES [ROUTES ...]] [--dir DIR] [--hub HUB] [--original-selector ORIGINAL_SELECTOR] [--hub-selector HUB_SELECTOR] [--login LOGIN] [--max-diff MAX_DIFF] [--min-components MIN_COMPONENTS] original
 ```
 
 | Argument | Description | Default |
@@ -110,6 +110,7 @@ hub compare [-h] [--routes ROUTES [ROUTES ...]] [--dir DIR] [--hub HUB] [--origi
 | `--dir` |  | `.` |
 | `--hub` | `hub dev` address | `http://127.0.0.1:4173` |
 | `--original-selector` | part of the original page compared (e.g. main) | `body` |
+| `--hub-selector` | part of the hub page compared (.workspace-content = without the app sidebar) | `#app-root` |
 | `--login` | login page path of the original (form with e-mail/user and password) |  |
 | `--max-diff` | largest style difference accepted, in percent | `15.0` |
 | `--min-components` | smallest share of the original's components with the same computed style, in percent | `90.0` |

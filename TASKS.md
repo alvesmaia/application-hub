@@ -290,3 +290,11 @@
   - ✅ 2 · remover aplicação: botão e campo travados durante a remoção; botão desabilitado com aparência de desabilitado
   - ✅ 3 · validar (hub-check, js-tests, E2E, ui-sweep 0 achados) e release v0.19.0
 - ✅ 176 · hub_update.py: rotação dos backups de atualização (--keep, padrão 2)
+- ✅ 177 · Correções do hub a partir do relatório de port de um app existente
+  - ✅ 1 · D1: excluir opentelemetry-api 1.46.0 (quebra a telemetria do FastAPI) no hub-cli e no hub (o SDK fixa fastapi 0.141.1, sem otel)
+  - ✅ 2 · D10: fonte do shell com !important não atinge botões/campos do #app-root
+  - ✅ 3 · D11: app escolhe a sidebar recolhida por padrão (SDK + kit)
+  - ✅ 4 · D8: hub compare --hub-selector; conteúdo do app quando o original é limitado
+  - ✅ 5 · D9: hub dev diz quem ocupa a porta
+  - ✅ 6 · Docs do guia (D2, D5, D6, D7, D9)
+  - ✅ 7 · Validar (hub-check --all, E2E, ui-sweep) e release

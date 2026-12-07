@@ -113,6 +113,14 @@ def test_selectors_and_hub_address_can_change(project_dir: Path) -> None:
     assert fake.shots[1] == ("http://127.0.0.1:5000/apps/frota/", "#app-root")
 
 
+def test_the_hub_side_can_be_narrowed_like_the_original(project_dir: Path) -> None:
+    # `--original-selector main` alone compared the original's content with the hub's whole workspace (its
+    # sidebar and shell controls counted as extra links and icons): the hub side narrows the same way.
+    fake = FakeBrowser({"root": SAME, "veiculos": SAME})
+    _run(project_dir, fake, original_selector="main", hub_selector=".workspace-content")
+    assert fake.shots[1] == ("http://127.0.0.1:4173/apps/frota/", ".workspace-content")
+
+
 def test_route_names_for_files() -> None:
     assert compare.slug("/") == "root"
     assert compare.slug("/veiculos/12/editar?x=1") == "veiculos-12-editar-x-1"
@@ -139,9 +147,12 @@ def test_command_line(project_dir: Path, monkeypatch: pytest.MonkeyPatch) -> Non
             str(project_dir),
             "--max-diff",
             "10",
+            "--hub-selector",
+            ".workspace-content",
         ]
     )
     assert rc == 0 and seen[0].routes == ["/", "/x"] and seen[0].max_diff == 10.0
+    assert seen[0].hub_selector == ".workspace-content"
 
 
 def _with(style: dict[str, Any], **extra: dict[str, float]) -> dict[str, Any]:

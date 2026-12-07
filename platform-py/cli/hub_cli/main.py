@@ -177,6 +177,8 @@ def add_compare(sub: Subparsers) -> None:
     c.add_argument(
         "--original-selector", default="body", help="part of the original page compared (e.g. main)"
     )
+    c.add_argument("--hub-selector", default="#app-root",
+                   help="part of the hub page compared (.workspace-content = without the app sidebar)")  # fmt: skip
     c.add_argument("--login", help="login page path of the original (form with e-mail/user and password)")
     c.add_argument(
         "--max-diff", type=float, default=15.0, help="largest style difference accepted, in percent"
@@ -366,7 +368,15 @@ def cmd_dev(a: argparse.Namespace) -> int:
 
 def cmd_compare(a: argparse.Namespace) -> int:
     opts = compare_mod.Options(
-        a.original, a.routes, a.dir, a.hub, a.original_selector, a.login, a.max_diff, a.min_components
+        a.original,
+        a.routes,
+        a.dir,
+        a.hub,
+        a.original_selector,
+        a.login,
+        a.max_diff,
+        a.min_components,
+        a.hub_selector,
     )
     return compare_mod.run(opts, compare_mod.real_browser())
 

@@ -91,6 +91,8 @@ class AppInfo:
     tagline: str = ""
     #: "Signed in as" and the help card at the bottom of the sidebar; False keeps an adapted app's sidebar as it was.
     help_card: bool = True
+    #: Sidebar collapsed (a rail) until the person expands it; for an adapted app whose original opens that way.
+    nav_collapsed: bool = False
 
     def has_section(self, s: str) -> bool:
         return any(n.section == s for n in self.nav)
