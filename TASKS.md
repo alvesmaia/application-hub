@@ -298,3 +298,8 @@
   - ✅ 5 · D9: hub dev diz quem ocupa a porta
   - ✅ 6 · Docs do guia (D2, D5, D6, D7, D9)
   - ✅ 7 · Validar (hub-check --all, E2E, ui-sweep) e release
+- ✅ 178 · Sobras do relatório de port (ty no SDK, guia fora da rede, notas do guia)
+  - ⛔ 1 · D17: avisos do ty em hub_sdk/outbox.py (não reproduz com ty 1.2.0; falta a mensagem exata do app)
+  - ✅ 2 · D3: guia disponível sem web_fetch (hub mcp ou hub docs)
+  - ✅ 3 · D14/D16: notas no guia de port
+  - ✅ 4 · Validar e release

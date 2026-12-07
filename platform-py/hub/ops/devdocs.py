@@ -382,9 +382,13 @@ AGENTS = (("claude", "Claude Code"), ("codex", "OpenAI Codex"), ("copilot", "Git
 
 _PROMPTS = {
     "pt-BR": "Siga as instruções em {base}/dev/docs/AGENTS.md para criar e publicar um app neste Application Hub "
-    "(ou adequar um app existente, mantendo páginas, URLs, layout, design e comportamento).",
+    "(ou adequar um app existente, mantendo páginas, URLs, layout, design e comportamento). Se o endereço não "
+    "abrir, instale o CLI (uv tool install hub-cli --index {base}/dev/cli/simple/) e rode hub docs --hub {base}: "
+    "o guia fica em .hub/docs/AGENTS.md.",
     "en": "Follow the instructions at {base}/dev/docs/AGENTS.md to create and publish an app on this Application Hub "
-    "(or adapt an existing app, keeping its pages, URLs, layout, design and behavior).",
+    "(or adapt an existing app, keeping its pages, URLs, layout, design and behavior). If the address does not "
+    "open, install the CLI (uv tool install hub-cli --index {base}/dev/cli/simple/) and run hub docs --hub {base}: "
+    "the guide is saved in .hub/docs/AGENTS.md.",
 }
 
 

@@ -18,6 +18,9 @@ uv tool install --reinstall hub-cli --index @HUB@/dev/cli/simple/
 hub --version   # hub-cli … (hub X, hub-sdk …): X must be the hub's version (@HUB@/healthz)
 ```
 
+If your own web fetch refuses the hub's address (an internal host), save the guides with the CLI:
+`hub docs AGENTS contrato sdk --hub @HUB@` writes them to `.hub/docs/`.
+
 Behind a corporate proxy that inspects TLS (the hub's certificate comes from a company CA): install with
 `uv tool install --native-tls …` (uv then uses the system's certificate store). The CLI trusts the system store and
 the public CAs; if the company CA is not in the system store, point `SSL_CERT_FILE` to a `.pem` file with it. Never
@@ -264,7 +267,10 @@ Only for those pieces - never for something you did not port.
 - Adding `light`/`dark` to the original's "system" theme block: the light theme's colors are lost.
 - A board or a full-height page growing to the tallest column: map its height rule to `.workspace-content:has(…)`.
 - Filter fields above a table whose original had filters in the header: use `data-hub-colfilter`.
-- Invented sample data: compare against the original's own records.
+- Invented sample data: compare against the original's own records. Copying them again into the `hub dev` SQLite
+  database: stop `hub dev` first (concurrent writes corrupt the copy).
+- Several agents on one port: one agent per area, each with its own files; only the coordinator edits `app.py`,
+  `port.json`, `manifest.json` and `port-inventory.md`, and nobody edits while the final tests run.
 - A class of the original with the same name as one of the hub kit's (`data-table`, `card`, `btn`…): the kit's
   rules apply too; `hub compare` shows the differing properties - neutralize them in the overrides.
 - Dropping small things that need JS (a "+" in a column header, a caret, a kebab): they are in the inventory and

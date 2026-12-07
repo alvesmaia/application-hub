@@ -14,6 +14,7 @@ from . import check as check_mod
 from . import compare as compare_mod
 from . import deploy as deploy_mod
 from . import dev as dev_mod
+from . import docs as docs_mod
 from . import mcp as mcp_mod
 from . import port as port_mod
 from .errors import FAIL, VALIDATION, CliError
@@ -90,6 +91,7 @@ def parser() -> argparse.ArgumentParser:
         add_port,
         add_login,
         add_logout,
+        add_docs,
         add_deploy,
         add_mcp,
     ):
@@ -220,6 +222,14 @@ examples:
         "--token-file", type=Path, help="file with a personal token (e.g. provided by the CI vault)"
     )
     lg.add_argument("--json", action="store_true")
+
+
+def add_docs(sub: Subparsers) -> None:
+    dc = sub.add_parser("docs", help="Save the hub's guides in .hub/docs/ (AGENTS, contrato, sdk…)",
+                        epilog="example:\n  hub docs AGENTS contrato sdk --hub https://hub.example.com", formatter_class=FMT)  # fmt: skip
+    dc.add_argument("names", nargs="*", default=["AGENTS"], help="guides, as in /dev/docs/<name>.md")
+    dc.add_argument("--hub", help="hub URL (default: HUB_URL or the saved login)")
+    dc.add_argument("--dir", type=Path, default=Path())
 
 
 def add_logout(sub: Subparsers) -> None:
@@ -386,6 +396,13 @@ def cmd_port(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_docs(a: argparse.Namespace) -> int:
+    hub = auth.pick_hub(a.hub, auth.load_login())
+    for p in docs_mod.fetch(hub, a.names, a.dir):
+        print(f"escrito: {p}")
+    return 0
+
+
 def cmd_mcp(a: argparse.Namespace) -> int:
     session = auth.resolve(a.hub, a.token, a.token_file, fallback_hub="http://localhost:8080")
     if session.warn:
@@ -404,6 +421,7 @@ COMMANDS = {
     "compare": cmd_compare,
     "port": cmd_port,
     "mcp": cmd_mcp,
+    "docs": cmd_docs,
 }
 
 
