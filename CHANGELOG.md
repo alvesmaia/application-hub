@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-07
+
 ### Added
 - `hub compare --hub-selector`: narrows the hub side like `--original-selector` does the original's
   (`.workspace-content` = the app's content without its sidebar and the shell's controls).
