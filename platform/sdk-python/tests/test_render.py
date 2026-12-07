@@ -132,6 +132,21 @@ def test_sidebar_help_card_can_be_left_out(tmp_path: Path) -> None:
     assert "help-card" not in body and "hub-user-note" not in body and "back-link" in body
 
 
+def test_an_app_can_open_its_sidebar_collapsed_by_default(tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    (tmp_path / "page.html").write_text(
+        '{% extends "workspace.html" %}{% block content %}x{% endblock %}', "utf-8"
+    )
+    plain = bytes(Renderer(APP, tmp_path).page(req("ana"), "page.html", "dashboard").body).decode()
+    assert "data-hub-menu-default" not in plain
+    rail = Renderer(
+        replace(APP, nav_collapsed=True), tmp_path
+    )  # an adapted app whose original opens as a rail
+    body = bytes(rail.page(req("ana"), "page.html", "dashboard").body).decode()
+    assert '<aside class="app-sidebar" data-hub-menu-default="collapsed"' in body
+
+
 def test_the_apps_own_svg_can_be_a_plain_string() -> None:
     from hub_sdk.render import icon
 

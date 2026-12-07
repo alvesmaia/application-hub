@@ -24,7 +24,8 @@ the public CAs; if the company CA is not in the system store, point `SSL_CERT_FI
 turn certificate checks off. A refused certificate shows "certificado TLS do hub não confiável" with the reason.
 
 `--reinstall` matters: an older CLI can keep the same `hub-cli` number while missing newer SDK features. The
-`hub X` part tells which hub it came from. Without a hub, from a clone of the repository:
+`hub X` part tells which hub it came from. On Windows, stop every `hub dev` before reinstalling ("Access is denied"
+on a `.pyd`); in a OneDrive folder add `--link-mode=copy` ("incompatible hardlinks"). Without a hub, from a clone of the repository:
 `bash platform-py/scripts/build-cli.sh && uv tool install --reinstall platform-py/dist/cli/hub_cli-*.whl`.
 
 ## 2. Create the project
@@ -180,6 +181,13 @@ differs from the original or `app_css` was edited by hand. A Tailwind app keeps 
 - **Full-height pages** (a board whose columns scroll inside): the app's content area in the hub is
   `.workspace-content` (already the viewport's height below the hub header, and it scrolls); rules the original
   aims at its own content wrapper (`calc(100vh - header)`) go to `.workspace-content:has(…)`.
+- **Sidebar as a rail:** an original whose sidebar opens collapsed keeps it so with `AppInfo(..., nav_collapsed=True)`
+  (until the person expands it); the original's own font on buttons and fields is kept (no `!important` needed).
+- **Users and roles:** the hub sends the user's login (text) in `x-hub-user` and its roles: store the login as
+  text (no foreign key to a `users` table of your own) and map the hub's roles to the original's permissions in one
+  place. Ask the owner for the role names; never invent them.
+- **Copying the original's data:** a SQLAlchemy `Enum` column stores the member's **name** (`SUBMISSION`), not its
+  value (`submission`): convert it when copying, or the hub's code fails on the first read.
 - Keep the original `@keyframes` names (the hub prefixes them and their references) and inline SVG.
 
 ### 4. Replace the JavaScript, not the behavior
@@ -221,7 +229,8 @@ hub compare <original-url> --routes / /tickets /tickets/60 … --login /auth/log
 ```
 
 (`HUB_COMPARE_USER`/`HUB_COMPARE_PASSWORD` for the original's login form; `--original-selector` = the original's
-sidebar + content, without its top bar.) Per page it measures, and fails on any of:
+sidebar + content, without its top bar; when it is only the content, e.g. `main`, add
+`--hub-selector .workspace-content` so the hub side also leaves out its sidebar and shell controls.) Per page it measures, and fails on any of:
 
 - **style** (fonts, palette, radii, counts) above `--max-diff` (15%);
 - **structure:** a table column missing or added, a field the original does not have (or lost), a broken image
@@ -260,6 +269,8 @@ Only for those pieces - never for something you did not port.
   rules apply too; `hub compare` shows the differing properties - neutralize them in the overrides.
 - Dropping small things that need JS (a "+" in a column header, a caret, a kebab): they are in the inventory and
   have a kit equivalent.
+- An old `hub dev` still holding the port: the new one stops with "a porta … já está em uso" and the command that
+  finds the process; stop it before starting again.
 - Comparing only the first page: every route of the inventory goes through `hub compare`.
 - Stopping after the easy pages and marking the rest `- [~] not ported`: the work is the whole app; `hub check`
   fails on it.

@@ -63,6 +63,24 @@ def free_port() -> int:
         return int(s.getsockname()[1])
 
 
+def ensure_port_free(port: int) -> None:
+    """A `hub dev` left running holds the port: say who to look for instead of uvicorn's bare bind error."""
+    with socket.socket() as s:
+        try:
+            s.bind(("127.0.0.1", port))
+        except OSError:
+            find = (
+                f"Get-NetTCPConnection -LocalPort {port} -State Listen | Select-Object OwningProcess"
+                if os.name == "nt"
+                else f"lsof -i :{port}"
+            )
+            raise CliError(
+                f"a porta {port} já está em uso (um `hub dev` antigo?): encerre o processo ({find}) "
+                "ou use --port <outra>",
+                2,
+            ) from None
+
+
 def read_env(path: Path) -> dict[str, str]:
     out: dict[str, str] = {}
     if path.is_file():
@@ -136,6 +154,7 @@ def run(
 ) -> int:
     if not (directory / "manifest.json").is_file():
         raise CliError(f"manifest.json não encontrado em {directory.resolve()}", 2)
+    ensure_port_free(port)
     devapp = devapp_module()
     import uvicorn
 

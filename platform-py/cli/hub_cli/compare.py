@@ -1,7 +1,7 @@
 """`hub compare`: the original app and the adapted one (inside `hub dev`) page by page.
 
 Each route is opened on both sides (the original page's `--original-selector`, default `body`; the hub's
-`#app-root`): a screenshot for the eyes and a **style fingerprint** for the number - the fonts of the text
+`--hub-selector`, default `#app-root`): a screenshot for the eyes and a **style fingerprint** for the number - the fonts of the text
 (weighted by text length), the palette (text, background and border colors weighted by area), the corner radii
 and how many buttons, fields, table rows, links, headings and icons there are. The difference (0-100%) is
 the mean of what does not match; pixels are not compared (the hub moves things a few pixels on purpose, a
@@ -49,6 +49,9 @@ class Options:
     login: str | None = None
     max_diff: float = 15.0
     min_components: float = 90.0
+    #: The hub's side: `#app-root` (the whole workspace); `.workspace-content` leaves out the sidebar and shell
+    #: controls, to match an original narrowed to its content (`--original-selector main`).
+    hub_selector: str = "#app-root"
 
 
 @dataclass
@@ -218,7 +221,7 @@ def _compare_route(
     a = browser.shoot(
         opts.original.rstrip("/") + route, out / f"original--{name}.png", opts.original_selector, False
     )
-    b = browser.shoot(hub_base + route, out / f"hub--{name}.png", "#app-root", True)
+    b = browser.shoot(hub_base + route, out / f"hub--{name}.png", opts.hub_selector, True)
     comps = a.get("components") or {}
     kept = {k: v for k, v in comps.items() if not any(fnmatch.fnmatchcase(k, g) for g in ignores)}
     match, comp = components({**a, "components": kept}, b)

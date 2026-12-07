@@ -139,3 +139,19 @@ test('remembered class: a click collapses/expands the column, and the choice sur
     assert.equal(await put(), 'kbv-col');
   } finally { await b.close(); }
 });
+
+test('app sidebar: the app may open it collapsed by default; the person\'s own choice wins afterwards', async (t) => {
+  const b = await browser();
+  if (!b) { t.skip('Playwright/Chromium indisponível'); return; }
+  try {
+    const { page } = await open(b, 200);
+    const SIDE = (dflt) => `<aside class="app-sidebar"${dflt ? ' data-hub-menu-default="collapsed"' : ''}><nav><a class="nav-item" href="#">A</a></nav></aside>`;
+    const put = (html) => page.evaluate((h) => { const root = document.getElementById('app-root'); root.innerHTML = h; window.HubKit.mount(root); return document.documentElement.classList.contains('app-nav-collapsed'); }, html);
+    await page.evaluate(() => localStorage.removeItem('hub-app-nav'));
+    assert.equal(await put(SIDE(false)), false, 'no default: expanded');
+    assert.equal(await put(SIDE(true)), true, 'the app\'s default: collapsed');
+    assert.equal(await page.getAttribute('[data-hub-menu="collapse"]', 'aria-expanded'), 'false');
+    await page.click('[data-hub-menu="collapse"]'); // the person expands it
+    assert.equal(await put(SIDE(true)), false, 'their choice wins over the app\'s default');
+  } finally { await b.close(); }
+});

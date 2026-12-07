@@ -72,3 +72,14 @@ test('an autosubmit select on a hub screen submits once', async ({ page }) => {
   await page.waitForTimeout(800);
   expect(sent).toHaveLength(1);
 });
+
+test("the shell's font does not override an app's own buttons and fields", async ({ page }) => {
+  await openApp(page, APP);
+  await inject(page, '<div id="own"><button type="button">Próxima</button><input name="q"></div>');
+  const fonts = await page.evaluate(() => {
+    const own = document.querySelector('#own') as HTMLElement;
+    own.style.fontFamily = '"Courier New", monospace'; // the ported app's own face (its CSS, not the hub's)
+    return [...own.querySelectorAll('button, input')].map((e) => getComputedStyle(e).fontFamily);
+  });
+  for (const f of fonts) expect(f).toContain('Courier New');
+});

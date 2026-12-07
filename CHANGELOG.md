@@ -7,6 +7,20 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- `hub compare --hub-selector`: narrows the hub side like `--original-selector` does the original's
+  (`.workspace-content` = the app's content without its sidebar and the shell's controls).
+- `AppInfo(nav_collapsed=True)` (SDK): the app's sidebar opens as a rail until the person expands it - for an adapted
+  app whose original opens that way.
+
+### Fixed
+- `hub dev`/`hub check` failed on every request when `uv tool install` resolved `opentelemetry-api` 1.46.0
+  (`get_logger() takes 1 positional argument`): that release is excluded.
+- The shell's font no longer overrides an app's own buttons and fields (`!important` on `button`/`input` reached
+  `#app-root`).
+- `hub dev` on a port still held by an old `hub dev`: a clear error with the command that finds the process.
+- `filelock` updated to 4.3.0 (security advisories).
+
 ## [0.20.0] - 2026-12-01
 
 ### Changed

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -315,3 +316,17 @@ def test_template_formatted_with_longest_id(
     for cmd in (["format", "--check"], ["check"]):
         r = subprocess.run([sys.executable, "-m", "ruff", *cmd, "."], cwd=d, capture_output=True, text=True)  # noqa: S603
         assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_a_busy_port_says_how_to_find_the_process_holding_it() -> None:
+    import socket
+
+    # an old `hub dev` still listening: uvicorn only logged "[WinError 10048]" and the new one never served
+    with socket.socket() as held:
+        held.bind(("127.0.0.1", 0))
+        held.listen()
+        port = held.getsockname()[1]
+        with pytest.raises(CliError, match=f"porta {port} já está em uso") as err:
+            dev.ensure_port_free(port)
+    assert ("Get-NetTCPConnection" if os.name == "nt" else "lsof") in str(err.value)
+    dev.ensure_port_free(port)  # released: no error
