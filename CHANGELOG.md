@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-07
+
 ### Added
 - `hub docs [names…] --hub URL`: saves the hub's guides (`/dev/docs/<name>.md`) in `.hub/docs/` through the CLI's
   TLS - for an agent whose web fetch refuses an internal host. The "Copiar prompt" text points to it.
