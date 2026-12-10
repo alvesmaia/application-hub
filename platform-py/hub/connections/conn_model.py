@@ -12,6 +12,7 @@ from hub.connections.sql import SQL_KINDS, SqlBackend, SqlConfig
 from hub.storage import StorageError
 from hub.storage.cert import ClientCert
 from hub.storage.graph import Endpoints, GraphClient, SharePointConfig
+from hub.storage.graph_mail import MailClient
 from hub.storage.s3 import S3Client, S3Config
 
 FILE = "connections.json"
@@ -24,7 +25,7 @@ STORAGE_TOKEN_ENV, CONNECTIONS_ENV, STORAGE_URL_ENV = (
 )
 MASK = "••••••••"
 Backend = GraphClient | S3Client | SqlBackend
-KINDS = ("sharepoint", "s3", *SQL_KINDS)
+KINDS = ("sharepoint", "s3", *SQL_KINDS, "mail")
 
 
 class ConnError(Exception):
@@ -85,6 +86,8 @@ def blank(now: int) -> dict[str, Any]:
         "readonly": True,
         "max_rows": 5000,
         "timeout_s": 30,
+        "sender": "",
+        "max_per_hour": 200,
     }
 
 
@@ -126,6 +129,8 @@ _VIEW = [
     "readonly",
     "max_rows",
     "timeout_s",
+    "sender",
+    "max_per_hour",
 ]
 
 
@@ -140,6 +145,8 @@ def target(c: dict[str, Any]) -> str:
     base = f" / {c['base_folder']}" if c["base_folder"] else ""
     if c["kind"] in SQL_KINDS:
         return f"{c['host']}:{c['port']} · {c['database']}"
+    if c["kind"] == "mail":
+        return str(c["sender"])
     if c["kind"] == "sharepoint":
         return f"{c['site']} · {c['drive'] or '(biblioteca padrão)'}{base}"
     return f"{c['endpoint']} · {c['bucket']}{base}"
@@ -215,15 +222,9 @@ def make_backend(c: dict[str, Any], transport: Any = None) -> Backend:
             )
         )
     if c["kind"] == "sharepoint":
-        cert = (
-            ClientCert.from_stored(c["certificate"])
-            if c["auth"] == "certificate" and c["certificate"]
-            else None
-        )
-        cfg = SharePointConfig(
-            c["tenant_id"], c["client_id"], c["secret"], c["site"], c["drive"], c["base_folder"], cert
-        )
-        return GraphClient(Endpoints.from_env(), cfg, transport)
+        return GraphClient(Endpoints.from_env(), _entra(c), transport)
+    if c["kind"] == "mail":
+        return MailClient(Endpoints.from_env(), _entra(c), c["sender"], transport)
     return S3Client(
         S3Config(
             c["endpoint"],
@@ -235,6 +236,16 @@ def make_backend(c: dict[str, Any], transport: Any = None) -> Backend:
             c["public_url"],
         ),
         transport,
+    )
+
+
+def _entra(c: dict[str, Any]) -> SharePointConfig:
+    """App registration of a Graph connection (SharePoint or mail): secret or certificate."""
+    cert = (
+        ClientCert.from_stored(c["certificate"]) if c["auth"] == "certificate" and c["certificate"] else None
+    )
+    return SharePointConfig(
+        c["tenant_id"], c["client_id"], c["secret"], c["site"], c["drive"], c["base_folder"], cert
     )
 
 

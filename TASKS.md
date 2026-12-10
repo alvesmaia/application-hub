@@ -303,3 +303,12 @@
   - ✅ 2 · D3: guia disponível sem web_fetch (hub mcp ou hub docs)
   - ✅ 3 · D14/D16: notas no guia de port
   - ✅ 4 · Validar e release
+- ✅ 179 · E-mail via Graph para as aplicações (conta de serviço fixa)
+  - ✅ 1 · conexão do tipo "mail" (tenant, client id, secret/certificado, caixa remetente); só uma; vínculo = app pode enviar
+  - ✅ 2 · broker `POST /_hub/mail` (validação, limite por app, auditoria) + Graph `sendMail` + simulador
+  - ✅ 3 · SDK `hub_sdk.mail.send` + guia
+  - ✅ 4 · validar (hub-check --all, E2E, ui-sweep) e release
+- ⬜ 180 · Aprovações: motor com etapas (cascata) e paralelas, aprovadores por usuário/papel/e-mail
+- ⬜ 181 · Aprovações: página `/approvals/{id}`, lista por app (sidebar), Inbox e e-mail com link
+- ⬜ 182 · Aprovações: anexos (armazenamento do hub, só participantes)
+- ⬜ 183 · Aprovações: SDK, guia de port, validação e release

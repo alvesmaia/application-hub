@@ -903,11 +903,20 @@
               "s3",
               "postgres",
               "mysql",
-              "sqlserver"
+              "sqlserver",
+              "mail"
             ],
             "type": "string"
           },
           "max_link_hours": {
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "max_per_hour": {
+            "maximum": 10000,
             "minimum": 1,
             "type": [
               "integer",
@@ -967,6 +976,14 @@
               "null"
             ],
             "writeOnly": true
+          },
+          "sender": {
+            "description": "Caixa remetente (conexão de e-mail).",
+            "maxLength": 254,
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "share_scope": {
             "enum": [
@@ -1225,7 +1242,8 @@
               "s3",
               "postgres",
               "mysql",
-              "sqlserver"
+              "sqlserver",
+              "mail"
             ],
             "type": [
               "string",
@@ -1233,6 +1251,14 @@
             ]
           },
           "max_link_hours": {
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "max_per_hour": {
+            "maximum": 10000,
             "minimum": 1,
             "type": [
               "integer",
@@ -1288,6 +1314,14 @@
               "null"
             ],
             "writeOnly": true
+          },
+          "sender": {
+            "description": "Caixa remetente (conexão de e-mail).",
+            "maxLength": 254,
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "share_scope": {
             "enum": [

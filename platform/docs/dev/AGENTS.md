@@ -51,6 +51,9 @@ cd <id-do-app> && uv sync
 - No app JavaScript of your own: screen behaviors use `data-hub-*` attributes.
 - Links always use the app's public base (`{{ base }}` in the templates), never a raw `/<id>/…`.
 - Every new screen and route comes with a test.
+- E-mail: `await hub_sdk.mail.send(to, subject, html=..., attachments=[mail.Attachment(...)])` sends from the
+  hub's single service mailbox (Microsoft 365); the app must be bound to the hub's e-mail connection
+  ([Contract §22.2](@HUB@/dev/docs/contrato.md)). Never bring your own SMTP/Graph credentials.
 
 ## 5. Verify
 

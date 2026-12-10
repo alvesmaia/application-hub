@@ -15,6 +15,7 @@ The contract every app complies with (any language) is in
 - :mod:`hub_sdk.internal` - `/{app}/_hub/*` endpoints with an internal token.
 - :mod:`hub_sdk.shutdown` - desligamento gracioso (lifespan + SIGTERM).
 - :mod:`hub_sdk.heavy` - semaphore for heavy operations (429 + `Retry-After`).
+- :mod:`hub_sdk.mail` - e-mail from the hub's service mailbox (Microsoft Graph, through the broker).
 - :mod:`hub_sdk.app` - :class:`HubSdk`: all of the above wired to a FastAPI app.
 
 The tables (``SCHEMA_SQL``) have a stable format (data already written): do not change without a migration.

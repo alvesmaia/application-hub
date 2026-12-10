@@ -284,9 +284,13 @@ class ConnectionFields(In):
     readonly: bool | None = None
     max_rows: int | None = Field(default=None, ge=1)
     timeout_s: int | None = Field(default=None, ge=1)
+    sender: str | None = Field(
+        default=None, max_length=254, description="Caixa remetente (conexão de e-mail)."
+    )
+    max_per_hour: int | None = Field(default=None, ge=1, le=10000)
 
 
-_CONN_KIND = Literal["sharepoint", "s3", "postgres", "mysql", "sqlserver"]
+_CONN_KIND = Literal["sharepoint", "s3", "postgres", "mysql", "sqlserver", "mail"]
 
 
 class ConnectionCreate(ConnectionFields):

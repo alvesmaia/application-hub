@@ -2,7 +2,7 @@
 
 Routes: token (secret or RS256 assertion from the configured certificate), site/libraries, item/delete/
 move, download (302 to a pre-authenticated URL), simple and session upload, paginated listing, folder,
-sharing link and `/_sim/*` (config, stats, reset). Files are kept in memory only.
+sharing link, sendMail (`graphsim.mail`) and `/_sim/*` (config, stats, outbox, reset). Files are kept in memory only.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
-from graphsim import login
+from graphsim import login, mail
 from graphsim.common import (
     CHUNK_UNIT,
     NOT_FOUND,
@@ -68,6 +68,7 @@ class Sim:
         self.downloads: dict[str, tuple[str, str]] = {}
         self.tokens: dict[str, float] = {}
         self.links: dict[str, str] = {}
+        self.outbox: list[dict[str, Any]] = []
         self.bytes = 0
         self.seq = 0
         for name in self.cfg.drives:
@@ -152,11 +153,10 @@ class Sim:
     def control(self, method: str, rest: str, body: bytes) -> Response:
         if not self.cfg.control:
             return Response(status_code=404)
+        reads = {"stats": self.stats, "config": asdict(self.cfg), "outbox": self.outbox}
+        if method == "GET" and rest in reads:
+            return JSONResponse(reads[rest])
         match (method, rest):
-            case ("GET", "stats"):
-                return JSONResponse(self.stats)
-            case ("GET", "config"):
-                return JSONResponse(asdict(self.cfg))
             case ("GET", "health"):
                 return Response("ok")
             case ("POST", "config"):
@@ -240,8 +240,9 @@ class Sim:
         return gerr(404, "itemNotFound", "rota do site desconhecida")
 
     def graph(self, method: str, g: str, q: dict[str, str], req: Request, body: bytes) -> Response:
-        if g.startswith("sites/"):
-            return self.site(g)
+        prefixed = {"sites": self.site, "users": lambda g: mail.send_mail(self, method, g, body)}
+        if (by_prefix := prefixed.get(g.split("/", 1)[0])) is not None:
+            return by_prefix(g)
         if not g.startswith("drives/"):
             return gerr(404, "itemNotFound", "rota desconhecida")
         parsed = self.parse_drive_path(g[7:])
