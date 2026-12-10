@@ -9,14 +9,16 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 import httpx
-from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ValidationError, field_validator
 
 from hub.gateway.identity import Identity
 from hub.ux import approval_flow as flow
+from hub.ux import approval_mail
 from hub.ux.applink import internal_token
+from hub.ux.approval_view import inbox_tabs
 from hub.ux.inbox import InboxError, InboxStore, Who
 from hub.ux.pager import paginate
 from hub.ux.store import KINDS, UxStore
@@ -273,6 +275,7 @@ async def inbox_page(request: Request, filter: str = "all", c: InboxCtx = Depend
         "unread_all": InboxStore.unread(entries),
         "channels": [(k, prefs.channel(k).in_app) for k in KINDS],
         "opt_out": prefs.analytics_opt_out,
+        "tabs": inbox_tabs(False),
     }
     return c.templates.TemplateResponse(request, "inbox.html", page)
 
@@ -310,17 +313,23 @@ async def inbox_archive(request: Request, c: InboxCtx = Depends(ctx)) -> Respons
 
 
 @router.post("/api/me/inbox/{item_id}/decide")
-async def inbox_decide(request: Request, item_id: str, c: InboxCtx = Depends(ctx)) -> Response:
+async def inbox_decide(
+    request: Request, item_id: str, background: BackgroundTasks, c: InboxCtx = Depends(ctx)
+) -> Response:
     b = await body_of(request, DecideIn)
     n = item_id.removeprefix("i:")
     if not n.isdigit():
         return err(400, "Id inválido.")
     if b is None:
         return err(400, "Dados inválidos.")
+    before = (c.inbox.items.get(int(n)) or {}).get("approval") or {}
     try:
         status = await c.decide(request, who_of(request), int(n), b)
     except InboxError as e:
         return err(e.status, e.message)
+    if event := approval_mail.event_after(before.get("stage"), c.inbox.items[int(n)]):
+        # after the response: the e-mail never delays or fails the decision
+        background.add_task(approval_mail.deliver, c.app, int(n), event, str(request.base_url))
     return JSONResponse({"ok": True, "status": status})
 
 

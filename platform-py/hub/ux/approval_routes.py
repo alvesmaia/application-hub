@@ -1,16 +1,19 @@
-"""Approvals API (`/api/me/approvals*`): the requests a person decides, asked for or decided, and the detail
-(stages and history) for participants. Deciding goes through the Inbox route (`/api/me/inbox/{id}/decide`)."""
+"""Approvals API (`/api/me/approvals*`) and pages (`/approvals`, `/approvals/{id}`): the requests a person
+decides, asked for or decided, and the detail (stages and history) for participants. Deciding goes through the
+Inbox route (`/api/me/inbox/{id}/decide`), also from the detail page (the Inbox's `data-decide` buttons)."""
 
 from __future__ import annotations
 
 from typing import Any, cast
 
-from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from hub.ux import approval_flow as flow
-from hub.ux.inbox import InboxStore, Who, can_decide, targets
-from hub.ux.inbox_routes import err, who_of
+from hub.ux import approval_view as view
+from hub.ux.inbox import InboxStore, Who, can_decide, now_ms, targets
+from hub.ux.inbox_routes import InboxCtx, ctx, err, who_of
+from hub.ux.pager import paginate
 
 AUDITOR = "ver_auditoria"  # sees every request's detail
 
@@ -82,26 +85,63 @@ def _approvals(request: Request) -> list[tuple[int, dict[str, Any]]]:
     return [(i, it) for i, it in inbox.items.items() if it["kind"] == "approval" and it["approval"]]
 
 
-router = APIRouter()
-
-
-@router.get("/api/me/approvals")
-async def approvals_list(request: Request) -> Response:
+def _rows(request: Request) -> list[dict[str, Any]]:
     who = who_of(request)
     rows = [
         approval_row(i, it, who, _app_name(request, it["app"]))
         for i, it in _approvals(request)
         if _listed(it, who)
     ]
-    return JSONResponse({"items": sorted(rows, key=lambda r: -int(r["at"]))[:200]})
+    return sorted(rows, key=lambda r: -int(r["at"]))
 
 
-@router.get("/api/me/approvals/{item_id}")
-async def approval_get(request: Request, item_id: str) -> Response:
+def _detail(request: Request, item_id: str) -> dict[str, Any] | None:
+    """The request's detail, or `None` when it does not exist or `who` does not take part in it."""
     n = item_id.removeprefix("i:")
     inbox = cast(InboxStore, request.app.state.inbox)
     it = inbox.item(int(n)) if n.isdigit() else None
     who = who_of(request)
     if not it or it["kind"] != "approval" or not it["approval"] or not _may_see(it, who):
-        return err(404, "Pedido não encontrado.")
-    return JSONResponse(approval_detail(int(n), it, who, _app_name(request, it["app"])))
+        return None
+    return approval_detail(int(n), it, who, _app_name(request, it["app"]))
+
+
+router = APIRouter()
+
+
+@router.get("/api/me/approvals")
+async def approvals_list(request: Request) -> Response:
+    return JSONResponse({"items": _rows(request)[:200]})
+
+
+@router.get("/api/me/approvals/{item_id}")
+async def approval_get(request: Request, item_id: str) -> Response:
+    d = _detail(request, item_id)
+    return JSONResponse(d) if d else err(404, "Pedido não encontrado.")
+
+
+@router.get("/approvals", response_class=HTMLResponse)
+async def approvals_page(
+    request: Request, filter: str = "decide", app: str = "", c: InboxCtx = Depends(ctx)
+) -> Response:
+    f = filter if filter in view.FILTERS else "decide"
+    rows = view.list_rows(_rows(request), f, app, request.state.lang, now_ms())
+    items, pager = paginate(request, rows)
+    page = c.page_ctx(request) | {
+        "items": items,
+        "pager": pager,
+        "filter": f,
+        "filters": [(x, f"approvals.f_{x}") for x in view.FILTERS],
+        "app_id": app,
+        "app_name": _app_name(request, app) if app else "",
+        "tabs": view.inbox_tabs(True),
+    }
+    return c.templates.TemplateResponse(request, "approvals.html", page)
+
+
+@router.get("/approvals/{item_id}", response_class=HTMLResponse)
+async def approval_page(request: Request, item_id: str, c: InboxCtx = Depends(ctx)) -> Response:
+    d = _detail(request, item_id)
+    a = view.detail_view(d, request.state.lang, now_ms()) if d else None
+    page = c.page_ctx(request) | {"a": a}
+    return c.templates.TemplateResponse(request, "approval_detail.html", page, status_code=200 if a else 404)

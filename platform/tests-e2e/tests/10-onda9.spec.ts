@@ -93,7 +93,7 @@ test('inbox: aprovação do servicedesk de ponta a ponta (outbox → Inbox → d
   await ap.goto('/inbox?filter=approvals');
   const item = ap.locator('.hub-inbox-item').filter({ hasText: proto! });
   await expect(item).toBeVisible();
-  await expect(item.locator('a').first()).toHaveAttribute('href', new RegExp(`^/apps/servicedesk/requests\\?protocolo=${proto}`));
+  await expect(item.locator('a').first()).toHaveAttribute('href', /^\/approvals\/i:\d+$/); // the request's page in the hub
   await item.locator('[data-decide-comment]').fill('Liberado pelo E2E');
   await item.locator('button[data-decide="approve"]').click();
   await expect(ap.locator('.hub-inbox-item').filter({ hasText: proto! }).locator('.hub-approval')).toHaveAttribute('data-status', 'approved');

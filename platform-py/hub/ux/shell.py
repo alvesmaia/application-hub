@@ -122,7 +122,7 @@ def eyebrow_for(path: str, lang: str) -> str:
             default=None,
         )
         return best[1] if best else t("shell.admin", lang)
-    for prefix, key in (("/applications", "shell.apps"), ("/status", "shell.status"), ("/inbox", "shell.inbox"),
+    for prefix, key in (("/applications", "shell.apps"), ("/status", "shell.status"), ("/inbox", "shell.inbox"), ("/approvals", "shell.inbox"),
                         ("/account", "acct.eyebrow")):  # fmt: skip
         if path.startswith(prefix):
             return t(key, lang)

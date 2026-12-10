@@ -245,6 +245,7 @@
       e.preventDefault();
       const channels = {};
       $$('input[name$=".in_app"]', chForm).forEach((i) => { channels[i.name.split('.')[0]] = { in_app: i.checked }; });
+      $$('input[name$=".mail"]', chForm).forEach((i) => { channels[i.name.split('.')[0]].mail = i.checked; });
       const opt = $('input[name="analytics_opt_out"]', chForm);
       try {
         await api('PUT', '/api/me/prefs', { channels, analytics_opt_out: opt ? opt.checked : undefined });

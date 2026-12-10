@@ -7,6 +7,17 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- Approvals pages: `/approvals` (To decide / Requested by me / Decided, `?app=<id>` for one app) and
+  `/approvals/{id}` (stage timeline, history, Approve/Reject with a comment; others get 404), as a tab next to the
+  Inbox; Inbox approval items open it and show "Stage X of N". SDK: `hub_sdk.render.approvals_nav(app_id)` adds
+  the page to an app's sidebar (`NavItem.href`).
+- Approval e-mail through the `mail` connection (best effort, after the decision): the approvers of the stage a
+  request reaches (listed e-mails, even without an account, and members of the listed roles; never the requester)
+  and the requester at the final result. Link to `/approvals/{id}` (login required, no action links), in the
+  person's language; account holders can turn it off in their notification preferences (new `mail` channel flag,
+  on by default; the unused `email` placeholder was dropped). Contract §20.
+
 ## [0.24.0] - 2026-12-10
 
 ### Added

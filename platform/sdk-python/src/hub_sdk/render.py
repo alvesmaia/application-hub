@@ -60,6 +60,7 @@ ICONS: dict[str, str] = {
     "home": '<path d="M3 11 12 4l9 7"></path><path d="M5 10v10h14V10"></path>',
     "search": '<circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path>',
     "collapse": '<path d="m11 17-5-5 5-5M18 17l-5-5 5-5"></path>',
+    "check": '<path d="m4 12 5 5L20 6"></path>',
     "bell": '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 21h4"></path>',
 }
 
@@ -77,6 +78,16 @@ class NavItem:
     section: str
     label: str
     icon: str | Markup = "file"
+    #: A link out of the app (a hub page such as ``/approvals?app=…``); empty = ``{base}/{section}``.
+    href: str = ""
+
+
+def approvals_nav(app_id: str, label: str = "Aprovações", icon: str | Markup = "check") -> NavItem:
+    """Sidebar item to the hub's Approvals page filtered by this app (``/approvals?app={app_id}``): the requests
+    the person decides, asked for or decided. A hub page, so the link is the hub's own path, not ``{base}/…``."""
+    if not app_id or not all(c.isalnum() or c in "-_" for c in app_id):
+        raise ValueError(f"invalid app id {app_id!r}: expected letters, digits, '-' or '_'")
+    return NavItem("_approvals", label, icon, href=f"/approvals?app={app_id}")
 
 
 @dataclass(frozen=True)
