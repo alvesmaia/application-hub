@@ -515,3 +515,36 @@ def test_backup_offsite_copy_goes_to_the_sharepoint_site(sim: Sim, tmp_path: Pat
         return b"".join([c async for c in body])
 
     assert run(read()) == pkg.read_bytes()
+
+
+async def test_send_mail_lands_in_the_simulator_outbox(sim: Sim) -> None:
+    from hub.storage.graph_mail import MailClient
+
+    cfg = SharePointConfig(CFG.tenant, CFG.client_id, CFG.client_secret, "")
+    m = MailClient(
+        Endpoints("http://sim", "http://sim/v1.0"),
+        cfg,
+        "avisos@contoso.com",
+        httpx.ASGITransport(app=make_app(sim)),
+    )
+    assert [s["ok"] for s in await m.test()] == [True]
+    await m.send_mail({"subject": "Oi", "toRecipients": [{"emailAddress": {"address": "a@x.com"}}]})
+    assert sim.outbox == [
+        {
+            "from": "avisos@contoso.com",
+            "subject": "Oi",
+            "to": ["a@x.com"],
+            "message": sim.outbox[0]["message"],
+        }
+    ]
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=make_app(sim)), base_url="http://sim"
+    ) as h:
+        assert (await h.get("/_sim/outbox")).json()[0]["subject"] == "Oi"
+        bad = await h.post("/v1.0/users/x/sendMail", content=b"{}", headers={"authorization": "Bearer nope"})
+        assert bad.status_code == 401
+    sim.cfg.mail_deny = True
+    with pytest.raises(StorageError, match=r"Mail\.Send"):
+        await m.send_mail({"subject": "Oi"})
+    sim.reset()
+    assert sim.outbox == []

@@ -516,6 +516,21 @@ Short date: ``28/09/2026`` (pt-BR) or ``09/28/2026`` (en).
 ASGI middleware: sets the language of each request (ContextVar) from the
 hub headers.
 
+## `hub_sdk.mail`
+
+E-mail from the hub's service mailbox (Microsoft Graph), through the broker.
+
+### class `MailError`
+
+The hub refused or could not send: ``status`` (400 invalid message, 403 app not bound, 413 too large,
+429 hourly limit with ``retry_after``, 502/503 provider) and the hub's ``message``.
+
+### class `Attachment`
+
+### `async send(to: str | Iterable[str], subject: str, html: str | None=None, text: str | None=None, cc: Iterable[str]=(), bcc: Iterable[str]=(), reply_to: str | None=None, attachments: Sequence[Attachment]=()) -> None`
+
+Sends one e-mail from the hub's service mailbox; raises :class:`MailError` when the hub refuses.
+
 ## `hub_sdk.mcp`
 
 Internal MCP of the app (wave 11): tools **generated from the app's OpenAPI** at

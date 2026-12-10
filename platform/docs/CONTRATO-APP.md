@@ -627,6 +627,36 @@ size of the SQL, number of parameters, rows and time - **never** data or values.
 table, filters, CSV/XLSX) - guide in `DASHBOARDS.md`. No new `data-hub-*`: the charts arrive ready as SVG and
 use the existing behaviors (`data-hub-filter`, `data-hub-table`, GET form).
 
+### 22.2 E-mail through Microsoft Graph (0.23)
+
+The hub sends e-mail from **one fixed service mailbox** - the single `mail` connection in Conexões (Connections):
+tenant, client ID, secret or certificate, sender mailbox and e-mails per hour per app (1–10 000, default 200). Apps
+never see the credential. Binding the connection to an app × environment allows that app to send (same
+`HUB_CONNECTIONS`, `HUB_STORAGE_URL` and `HUB_STORAGE_TOKEN` as storage). "Test connection" only fetches a token
+(no real message).
+
+| Broker route | Use |
+|---|---|
+| `POST /_hub/mail` `{"to", "cc", "bcc", "subject", "html" \| "text", "reply_to", "attachments": [{"name", "content_type", "content_b64"}]}` | `202 {"status": "sent"}` |
+
+Limits: 1–50 `to`, 100 recipients in total, any valid address (people without a hub account included); subject
+1–255 characters without line breaks; body up to 1 MB; the whole message with attachments (base64) up to 3 MB
+(Graph's simple `sendMail`). Errors: 400 (body), 401 (token), 403 (app not bound), 413 (too large), 429 (hourly
+limit, `Retry-After`), 502 (Graph refused: e.g. without `Mail.Send` or outside the Exchange access policy), 503.
+Audit «E-mail enviado» (e-mail sent): app, environment, recipient count and subject - **never** body or
+attachments. SDK: `hub_sdk.mail.send(to, subject, html=None, text=None, cc=(), bcc=(), reply_to=None,
+attachments=())`, raising `hub_sdk.mail.MailError` (`status`, `message`, `retry_after`). Hub features use the same
+path: `hub.connections.mail.send(store, MailMessage(...))`.
+
+Administrator setup (Entra ID / Exchange Online):
+
+1. App registration with the **application** permission `Mail.Send` and admin consent.
+2. Restrict it to the sender mailbox: Exchange **RBAC for Applications** (management scope with the mailbox +
+   `New-ManagementRoleAssignment -Role "Application Mail.Send"`) or the older **Application Access Policy**
+   (`New-ApplicationAccessPolicy -AccessRight RestrictAccess`). Without it, `Mail.Send` allows sending as any
+   mailbox of the tenant.
+3. Client secret or certificate (recommended) in the connection; the sender is a shared or service mailbox.
+
 ## 23. App API (wave 11) - mandatory
 
 Every app exposes a **versioned JSON API** in addition to the screens. Manifest (defaults):

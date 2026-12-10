@@ -155,6 +155,10 @@ class ConnStore:
         async with self.mutating() as items:
             if any(x["name"] == c["name"] for x in items):
                 raise ConnError("Já existe uma conexão com esse nome.")
+            if c["kind"] == "mail" and any(x["kind"] == "mail" for x in items):
+                raise ConnError(
+                    "Já existe uma conexão de e-mail: o hub envia por uma única caixa de serviço."
+                )
             if len(items) >= MAX_CONNECTIONS:
                 raise ConnError("Limite de conexões atingido.")
             items.append(c)
@@ -195,7 +199,7 @@ class ConnStore:
             slot = next((x for x in items if x["name"] == name), None)
             if slot is None:
                 raise ConnError("Conexão não encontrada.", 404)
-            if slot["kind"] == "sharepoint" and slot["auth"] == "certificate":
+            if slot["kind"] in ("sharepoint", "mail") and slot["auth"] == "certificate":
                 if not i.get("certificate_b64"):
                     raise ConnError("Envie o novo certificado.")
                 apply_cert(slot, str(i["certificate_b64"]), str(i.get("certificate_password", "")))

@@ -66,6 +66,7 @@ class SimConfig:
     max_bytes: int = 512 * 1024 * 1024
     control: bool = True
     deny_site: bool = False
+    mail_deny: bool = False
     link_expiry: str = ""
 
     @classmethod

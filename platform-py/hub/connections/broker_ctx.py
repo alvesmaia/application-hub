@@ -144,6 +144,7 @@ class BrokerCtx:
     def __init__(self, store: ConnStore, admin: AdminStore, key: bytes) -> None:
         self.store, self.admin, self.key = store, admin, key
         self.slots: dict[str, asyncio.Semaphore] = {}
+        self.rate_memory: dict[str, tuple[int, int]] = {}  # e-mail per hour when the state database is down
         self.cidrs = parse_cidrs(os.getenv("HUB_BROKER_APP_CIDRS", ""))
 
     async def source_guard(self, request: Request, call_next: Any) -> Response:

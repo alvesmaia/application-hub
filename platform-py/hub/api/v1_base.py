@@ -6,10 +6,13 @@ from __future__ import annotations
 import json
 import time
 from dataclasses import dataclass, field
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from fastapi import FastAPI, Request
 from fastapi.responses import Response
+
+if TYPE_CHECKING:
+    from hub.state import StateDb
 
 _TITLES = {400: "Requisição inválida", 401: "Não autenticado", 403: "Acesso negado", 404: "Não encontrado",
            405: "Método não permitido", 409: "Conflito", 413: "Grande demais",
@@ -118,8 +121,17 @@ async def audit(request: Request, p: P, title: str, detail: str, scope: str) -> 
 
 async def take_rate(app: FastAPI, bucket: str, key: str, per: int, window_ms: int = 60_000) -> int | None:
     """Fixed window per key; returns the seconds to wait when exceeded (`None` = allowed)."""
+    memory = cast(dict[str, tuple[int, int]], getattr(app.state, "rate_mem", None) or {})
+    app.state.rate_mem = memory
+    return await rate_window(getattr(app.state.auth, "db", None), memory, bucket, key, per, window_ms)
+
+
+async def rate_window(
+    db: StateDb | None, memory: dict[str, tuple[int, int]], bucket: str, key: str, per: int, window_ms: int
+) -> int | None:
+    """Fixed window in Postgres (shared by the replicas); `memory` counts in this process when the database is
+    absent or down. Returns the seconds to wait when exceeded (`None` = allowed)."""
     now = time.time_ns() // 1_000_000
-    db = getattr(app.state.auth, "db", None)
     if db is not None:
         try:
             n, retry = await db.rate_hit(bucket, key, window_ms, per, now)
@@ -127,15 +139,13 @@ async def take_rate(app: FastAPI, bucket: str, key: str, per: int, window_ms: in
         except Exception:  # noqa: S110 - database down: counts in this replica
             pass
     win = now // window_ms
-    _memory = cast(dict[str, tuple[int, int]], getattr(app.state, "rate_mem", None) or {})
-    app.state.rate_mem = _memory
-    if len(_memory) > 10_000:
-        for k in [k for k, (w, _) in _memory.items() if w != win]:
-            del _memory[k]
-    w, n = _memory.get(f"{bucket}|{key}", (win, 0))
+    if len(memory) > 10_000:
+        for k in [k for k, (w, _) in memory.items() if w != win]:
+            del memory[k]
+    w, n = memory.get(f"{bucket}|{key}", (win, 0))
     if w != win:
         w, n = win, 0
     if n >= per:
         return max(1, ((win + 1) * window_ms - now) // 1000)
-    _memory[f"{bucket}|{key}"] = (w, n + 1)
+    memory[f"{bucket}|{key}"] = (w, n + 1)
     return None

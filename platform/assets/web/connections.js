@@ -147,6 +147,26 @@
     }
     return html + anonAppsField(v.anonymous_link_apps);
   }
+  function num(key, label, value, min, max) {
+    const id = `conn-f-${++fid}`;
+    return `<div class="form-field" data-wrap="${key}"><label for="${id}">${esc(label)}</label><input id="${id}" type="number" min="${min}" max="${max}" data-field="${key}" value="${esc(String(value))}"/></div>`;
+  }
+  // App registration in Entra ID (SharePoint and e-mail): tenant, client and secret or certificate.
+  function entraFields(v, editing) {
+    return field('tenant_id', t('tenant'), v.tenant_id, { required: true, placeholder: 'contoso.onmicrosoft.com' }) +
+      field('client_id', t('client'), v.client_id, { required: true, placeholder: '00000000-0000-0000-0000-000000000000' }) +
+      select('auth', t('auth'), v.auth, [['certificate', t('auth_cert')], ['secret', t('auth_secret')]]) +
+      field('secret', t('secret'), '', { type: 'password', placeholder: editing ? t('secret_keep') : '' }) +
+      fileField('certificate', t('cert_file')) +
+      field('certificate_password', t('cert_password'), '', { type: 'password' });
+  }
+  async function entraBody(h) {
+    return {
+      tenant_id: val(h, 'tenant_id'), client_id: val(h, 'client_id'), auth: val(h, 'auth'), secret: val(h, 'secret'),
+      certificate_b64: await readFile($('[data-field="certificate"]', h)),
+      certificate_password: $('[data-field="certificate_password"]', h).value,
+    };
+  }
   const val = (host, k) => { const el = $(`[data-field="${k}"]`, host); return el ? el.value.trim() : ''; };
 
   function readFile(input) {
@@ -177,10 +197,6 @@
   function openSqlEditor(kind, item) {
     const v = item || { readonly: true, max_rows: 5000, timeout_s: 30, ssl: 'prefer', bindings: [] };
     const editing = !!item;
-    const num = (key, label, value, min, max) => {
-      const id = `conn-f-${++fid}`;
-      return `<div class="form-field" data-wrap="${key}"><label for="${id}">${esc(label)}</label><input id="${id}" type="number" min="${min}" max="${max}" data-field="${key}" value="${esc(String(value))}"/></div>`;
-    };
     let html = field('name', t('name'), v.name, { required: true, disabled: editing, placeholder: 'vendas-bi' }) +
       field('description', t('description'), v.description) +
       field('host', t('sql_host'), v.host, { required: true, placeholder: 'db.empresa.local' }) +
@@ -216,20 +232,36 @@
     });
   }
 
+  // E-mail (Microsoft 365): the hub's single service mailbox; the bindings say which apps may send.
+  function openMailEditor(item) {
+    const v = item || { auth: 'secret', max_per_hour: 200, bindings: [] };
+    const editing = !!item;
+    let html = field('name', t('name'), v.name, { required: true, disabled: editing, placeholder: 'avisos' }) +
+      field('description', t('description'), v.description) + entraFields(v, editing) +
+      field('sender', t('mail_sender'), v.sender, { required: true, placeholder: 'avisos@contoso.com' }) +
+      num('max_per_hour', t('mail_per_hour'), v.max_per_hour || 200, 1, 10000);
+    if (!editing) html += bindingsField(v.bindings);
+    const host = modal(editing ? t('edit') : t('new_mail'), html, async (h) => {
+      const body = Object.assign({ kind: 'mail', name: val(h, 'name'), description: val(h, 'description') }, await entraBody(h),
+        { sender: val(h, 'sender'), max_per_hour: Number(val(h, 'max_per_hour') || 200) });
+      if (!editing) body.bindings = $$('[data-binding]:checked', h).map((c) => ({ app: c.dataset.app, env: c.dataset.env }));
+      if (editing) await api('PUT', `/${enc(item.name)}`, body);
+      else await api('POST', '', body);
+      reloadWithToast(editing ? t('saved') : t('created'));
+    });
+    $('[data-field="auth"]', host).addEventListener('change', () => syncAuth(host));
+    syncAuth(host);
+  }
+
   function openEditor(kind, item) {
     if (SQL_PORTS[kind]) return openSqlEditor(kind, item);
+    if (kind === 'mail') return openMailEditor(item);
     const v = item || { allowed_ops: ['upload', 'download', 'list', 'delete', 'move'], max_upload_mb: 100, bindings: [], auth: 'secret', share_scope: 'organization' };
     const editing = !!item;
     let html = field('name', t('name'), v.name, { required: true, disabled: editing, placeholder: 'contratos-docs' }) +
       field('description', t('description'), v.description);
     if (kind === 'sharepoint') {
-      html +=
-        field('tenant_id', t('tenant'), v.tenant_id, { required: true, placeholder: 'contoso.onmicrosoft.com' }) +
-        field('client_id', t('client'), v.client_id, { required: true, placeholder: '00000000-0000-0000-0000-000000000000' }) +
-        select('auth', t('auth'), v.auth, [['certificate', t('auth_cert')], ['secret', t('auth_secret')]]) +
-        field('secret', t('secret'), '', { type: 'password', placeholder: editing ? t('secret_keep') : '' }) +
-        fileField('certificate', t('cert_file')) +
-        field('certificate_password', t('cert_password'), '', { type: 'password' }) +
+      html += entraFields(v, editing) +
         field('site', t('site'), v.site, { required: true, placeholder: 'https://contoso.sharepoint.com/sites/Financeiro' }) +
         field('drive', t('drive'), v.drive, { placeholder: 'Documentos' }) +
         field('base_folder', t('base'), v.base_folder, { placeholder: 'Hub/Contratos' }) +
@@ -261,12 +293,9 @@
         anonymous_link_apps: $$('[data-anon-app]:checked', h).map((c) => c.value),
       };
       if (kind === 'sharepoint') {
-        Object.assign(body, {
-          tenant_id: val(h, 'tenant_id'), client_id: val(h, 'client_id'), site: val(h, 'site'),
-          drive: val(h, 'drive'), auth: val(h, 'auth'), share_scope: val(h, 'share_scope'),
+        Object.assign(body, await entraBody(h), {
+          site: val(h, 'site'), drive: val(h, 'drive'), share_scope: val(h, 'share_scope'),
           allow_edit_links: !!$('[data-field-check="allow_edit_links"]', h)?.checked,
-          certificate_b64: await readFile($('[data-field="certificate"]', h)),
-          certificate_password: $('[data-field="certificate_password"]', h).value,
         });
       } else {
         Object.assign(body, { endpoint: val(h, 'endpoint'), bucket: val(h, 'bucket'), region: val(h, 'region'), access_key: val(h, 'access_key'), public_url: val(h, 'public_url') });
@@ -313,7 +342,7 @@
   }
 
   function openRotate(item) {
-    const cert = item.kind === 'sharepoint' && item.auth === 'certificate';
+    const cert = (item.kind === 'sharepoint' || item.kind === 'mail') && item.auth === 'certificate';
     const html = cert
       ? fileField('certificate', t('cert_file')) + field('certificate_password', t('cert_password'), '', { type: 'password' })
       : field('secret', item.kind === 's3' ? t('secret_key') : SQL_PORTS[item.kind] ? t('sql_password') : t('secret'), '', { type: 'password', required: true });

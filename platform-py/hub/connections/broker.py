@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from hub.admin.store import AdminStore
+from hub.connections import broker_mail
 from hub.connections.broker_ctx import BrokerCtx, bctx, bearer, clip, fail
 from hub.connections.broker_ctx import Caller as Caller
 from hub.connections.broker_ctx import parse_cidrs as parse_cidrs
@@ -268,6 +269,7 @@ def build_broker(store: ConnStore, admin: AdminStore, key: bytes) -> FastAPI:
     app.state.broker = b = BrokerCtx(store, admin, key)
     app.middleware("http")(b.source_guard)
     app.include_router(router)
+    app.include_router(broker_mail.router)
     app.add_exception_handler(404, not_found)
     return app
 

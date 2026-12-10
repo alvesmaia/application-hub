@@ -7,6 +7,13 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- E-mail through Microsoft Graph: a new connection type `mail` (at most one) with the hub's service mailbox
+  (tenant, client ID, secret or certificate, sender, e-mails per hour per app). Bound apps send through the broker
+  (`POST /_hub/mail`, SDK `hub_sdk.mail.send`) without seeing the credential; every send is audited with the
+  recipient count and subject, never the body. Hub features reuse `hub.connections.mail.send`. The Graph simulator
+  records sent messages (`GET /_sim/outbox`). Setup: Contract §22.2.
+
 ## [0.22.0] - 2026-12-07
 
 ### Added

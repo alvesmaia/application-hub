@@ -18,7 +18,7 @@ def connection_row(
     return {
         "name": c["name"],
         "description": c["description"],
-        "kind": KIND_LABEL.get(c["kind"]) or ("SharePoint" if c["kind"] == "sharepoint" else "S3 / MinIO"),
+        "kind": KIND_LABEL.get(c["kind"]) or _KIND.get(c["kind"]) or tr_("conn.opt_mail"),
         "target": target(c),
         "credential": _credential(c, tr_),
         "chips": [
@@ -32,11 +32,14 @@ def connection_row(
     }
 
 
+_KIND = {"sharepoint": "SharePoint", "s3": "S3 / MinIO"}
+
+
 def _credential(c: dict[str, Any], tr_: Callable[[str], str]) -> str:
     if c["kind"] in SQL_KINDS:
         ro = tr_("conn.sql_readonly") if c["readonly"] else tr_("conn.sql_readwrite")
         return f"{c['username']} · •••••••• · {ro}"
-    if c["kind"] == "sharepoint":
+    if c["kind"] in ("sharepoint", "mail"):
         return f"{tr_('conn.secret')} ••••••••"
     return f"{c['access_key']} · ••••••••"
 

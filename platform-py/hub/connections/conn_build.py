@@ -16,6 +16,7 @@ from hub.connections.conn_model import (
     now_ms,
     valid_name,
 )
+from hub.connections.mail import MAX_MAIL_PER_HOUR, valid_email
 from hub.connections.sql import DEFAULT_PORT, MAX_ROWS_CAP, MAX_TIMEOUT_S, SQL_KINDS
 from hub.storage import OPS, StorageError, clean
 from hub.storage.graph import valid_guid, valid_site, valid_tenant
@@ -35,6 +36,9 @@ def build(
         raise ConnError("Segredo inválido.")
     if c["kind"] in SQL_KINDS:
         _sql(c, i, secret, creating)
+        return c
+    if c["kind"] == "mail":
+        _mail(c, i, secret, creating)
         return c
     if c["kind"] == "sharepoint":
         _sharepoint(c, i, secret, creating)
@@ -113,25 +117,52 @@ def _anonymous_links(c: dict[str, Any]) -> None:
         )
 
 
-def _sharepoint(c: dict[str, Any], i: dict[str, Any], secret: str, creating: bool) -> None:
-    c["tenant_id"] = str(i.get("tenant_id", "")).strip()
-    c["client_id"] = str(i.get("client_id", "")).strip().lower()
-    c["site"] = str(i.get("site", "")).strip().rstrip("/")
-    c["drive"] = _text(i.get("drive"), 120, "Biblioteca")
+def _entra_app(c: dict[str, Any], i: dict[str, Any]) -> None:
+    """Tenant and client of the app registration (SharePoint and mail; an edit may omit them)."""
+    c["tenant_id"] = str(i.get("tenant_id", c["tenant_id"])).strip()
+    c["client_id"] = str(i.get("client_id", c["client_id"])).strip().lower()
     if not valid_tenant(c["tenant_id"]):
         raise ConnError("Tenant ID: o GUID do diretório ou o domínio (ex.: contoso.onmicrosoft.com).")
     if not valid_guid(c["client_id"]):
         raise ConnError("Client ID: o GUID do app registration (Application ID).")
+
+
+def _mail(c: dict[str, Any], i: dict[str, Any], secret: str, creating: bool) -> None:
+    _entra_app(c, i)
+    sender = str(i.get("sender", c["sender"])).strip().lower()
+    if not valid_email(sender):
+        raise ConnError("Remetente: o endereço da caixa de serviço (ex.: avisos@contoso.com).")
+    mph = i.get("max_per_hour", c["max_per_hour"])
+    if not isinstance(mph, int) or not 1 <= mph <= MAX_MAIL_PER_HOUR:
+        raise ConnError(f"E-mails por hora (por app): de 1 a {MAX_MAIL_PER_HOUR}.")
+    _entra_auth(c, i, secret, creating)
+    c.update(
+        sender=sender,
+        max_per_hour=mph,
+        allowed_ops=["send"],
+        site="",
+        drive="",
+        base_folder="",
+        share_scope="",
+        allow_edit_links=False,
+        anonymous_link_apps=[],
+    )
+
+
+def _sharepoint(c: dict[str, Any], i: dict[str, Any], secret: str, creating: bool) -> None:
+    _entra_app(c, i)
+    c["site"] = str(i.get("site", "")).strip().rstrip("/")
+    c["drive"] = _text(i.get("drive"), 120, "Biblioteca")
     if not valid_site(c["site"]):
         raise ConnError("Site: a URL https://<empresa>.sharepoint.com/sites/<site> ou o id do site.")
     scope = str(i.get("share_scope", "")).strip()
     if scope not in ("", "organization", "users", "anonymous"):
         raise ConnError("Alcance do link: organization, users ou anonymous.")
     c["share_scope"] = scope or "organization"
-    _sharepoint_auth(c, i, secret, creating)
+    _entra_auth(c, i, secret, creating)
 
 
-def _sharepoint_auth(c: dict[str, Any], i: dict[str, Any], secret: str, creating: bool) -> None:
+def _entra_auth(c: dict[str, Any], i: dict[str, Any], secret: str, creating: bool) -> None:
     auth = i.get("auth") or c["auth"]
     if auth not in ("secret", "certificate"):
         raise ConnError("Autenticação: secret ou certificate.")
