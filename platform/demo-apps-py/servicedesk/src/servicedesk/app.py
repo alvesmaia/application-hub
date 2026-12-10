@@ -29,7 +29,7 @@ from servicedesk import api
 from servicedesk.approvals import make_approvals
 from servicedesk.i18n import I18nMiddleware
 from servicedesk.model import SCHEMA_SQL
-from servicedesk.routes import pages, reports, tickets
+from servicedesk.routes import pages, reports, staged, tickets
 from servicedesk.seed import seed
 from servicedesk.session import Sessions
 from servicedesk.state import State
@@ -49,6 +49,7 @@ def create_app() -> FastAPI:
     e2e_hostile.install(app, APP_ID)  # only with HUB_DEMO_E2E_HOSTILE=1 (tests)
     app.include_router(tickets.router)
     app.include_router(reports.router)
+    app.include_router(staged.router)
     # pages last: its catch-all ``/servicedesk/{section}`` must not shadow the other routes.
     app.include_router(pages.router)
     # Wave 11: API v1 (OpenAPI at /servicedesk/api/openapi.json; internal MCP generated from it).

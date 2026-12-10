@@ -14,9 +14,17 @@ from servicedesk.state import to_i64
 from servicedesk.ui import url_enc
 
 
+def _csv_env(name: str, default: str) -> list[str]:
+    return [r.strip() for r in os.environ.get(name, default).split(",") if r.strip()]
+
+
 def approver_roles() -> list[str]:
-    raw = os.environ.get("HUB_SERVICEDESK_APPROVER_ROLES", "Administrador")
-    return [r.strip() for r in raw.split(",") if r.strip()]
+    return _csv_env("HUB_SERVICEDESK_APPROVER_ROLES", "Administrador")
+
+
+def final_approvers() -> list[str]:
+    """Second stage of the two-stage request: e-mails (the demo's reader account by default)."""
+    return _csv_env("HUB_SERVICEDESK_FINAL_APPROVERS", "leitor@demo.local")
 
 
 async def request_approval(
@@ -40,6 +48,48 @@ async def request_approval(
         level="warning",
     )
     await outbox.write(c, ev)
+
+
+def attachment_text(t: Any, asked_by: str) -> bytes:
+    """The ticket summary the approvers download from the hub's request page."""
+    lines = (
+        f"Chamado {t['protocol']}",
+        f"Título: {t['title']}",
+        f"Categoria: {t['category']} · Prioridade: {t['priority']}",
+        f"Solicitante: {t['requester']}",
+        f"Aprovação pedida por: {asked_by}",
+    )
+    return ("\n".join(lines) + "\n").encode()
+
+
+async def request_staged_approval(c: Any, t: Any, login: str, name: str, attachment: str) -> bool:
+    """Two-stage request (approver roles, then the final approvers) with the uploaded summary, in the caller's
+    transaction; False when the ticket already had an approval."""
+    tid, proto = t["id"], t["protocol"]
+    new = await c.fetchval(
+        "INSERT INTO ticket_approvals (ticket_id, requested_by, requested_by_name) VALUES ($1, $2, $3) "
+        "ON CONFLICT DO NOTHING RETURNING ticket_id",
+        tid,
+        login,
+        name,
+    )
+    if new is None:
+        return False
+    await c.execute(
+        "UPDATE tickets SET status = 'Aguardando', version = version + 1, updated_at = now() WHERE id = $1",
+        tid,
+    )
+    ev = outbox.approval_request(
+        login,
+        f"sd-{tid}",
+        f"Aprovar chamado {proto}",
+        f"{name} pediu aprovação em 2 etapas: {t['title']}",
+        f"{base('servicedesk')}/requests?protocolo={url_enc(proto)}",
+        stages=[ap.stage(roles=approver_roles()), ap.stage(users=final_approvers())],
+        attachments=[attachment],
+    )
+    await outbox.write(c, ev)
+    return True
 
 
 async def _pending(c: Any, tid: int, approver: str) -> Any:

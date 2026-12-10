@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from hub.connections.connctx import broker_url
 from hub.ops import appnet, deploy_log, newapp
 from hub.ops import model as m
 from hub.ops import pipeline as pl
@@ -72,6 +73,8 @@ async def _provision(ops: OpsCtx, up: Upload, report: dict[str, Any]) -> None:
     try:
         if newapp.register(ops.data_dir, ops.registry, ops.admin.cfg.apps, mf):
             ops.log("INFO", app_id, up.actor, "app novo registrado pela implantação")
+            # its broker token before the first container
+            await ops.app.state.conns.sync_env(up.actor, broker_url())
         report["provisioned"] = await newapp.apply_requires(app_id, up.env, mf, up.config, up.actor, ops.admin.cfg, db,
                                                             getattr(ops.app.state, "storage_provision", None))  # fmt: skip
     except (OpsError, ValueError) as ex:

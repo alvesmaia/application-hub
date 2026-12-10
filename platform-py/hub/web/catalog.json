@@ -1760,8 +1760,8 @@
 "Invalid tour state."
 ],
 [
-"Este app não tem token do broker nesse ambiente (vincule uma conexão).",
-"This app has no broker token in that environment (bind a connection)."
+"Este app não tem token do broker nesse ambiente.",
+"This app has no broker token in that environment."
 ],
 [
 "Este endereço não existe ou mudou de lugar.",

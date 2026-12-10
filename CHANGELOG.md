@@ -7,6 +7,18 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- Service Desk sample app: "Pedir aprovação em 2 etapas" in an open ticket's menu uploads the ticket summary and
+  publishes a two-stage request (role Administrador, then `leitor@demo.local`; `HUB_SERVICEDESK_FINAL_APPROVERS`);
+  its sidebar "Aprovações" now opens the hub page (`approvals_nav`). E2E `44-approvals-stages`.
+
+### Changed
+- Every app × environment now has a broker token and address (`HUB_STORAGE_TOKEN`, `HUB_STORAGE_URL`), with or
+  without a bound connection, so any app can upload approval attachments; `GET /_hub/storage` lists no connections
+  for an unbound app, and `HUB_CONNECTIONS` still exists only while something is bound. Unbinding no longer removes
+  the token. **After upgrading**, the tokens are created at boot without marking a restart: a running app gets them
+  on its next Apply (restart) or deployment; a new app gets its token when its first deployment registers it.
+
 ## [0.26.0] - 2026-12-10
 
 ### Added
