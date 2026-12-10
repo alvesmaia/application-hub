@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-10
+
 ### Added
 - E-mail through Microsoft Graph: a new connection type `mail` (at most one) with the hub's service mailbox
   (tenant, client ID, secret or certificate, sender, e-mails per hour per app). Bound apps send through the broker
