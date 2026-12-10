@@ -176,6 +176,14 @@ class S3Client:
     async def aclose(self) -> None:
         await self.http.aclose()
 
+    async def make_bucket(self) -> None:
+        """Creates the bucket (CreateBucket); one that already exists (409) counts as done."""
+        try:
+            await self._do("Bucket", "PUT", "")
+        except StorageError as e:
+            if e.kind != "conflict":
+                raise
+
     async def check_endpoint(self) -> None:
         """Checks (in the test) whether the endpoint resolves to an allowed address."""
         u = urlsplit(self.cfg.endpoint)

@@ -7,7 +7,7 @@ import base64
 import ipaddress
 import json
 import os
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any, cast
 
@@ -131,6 +131,28 @@ class Caller:
             op, detail, e.status, f"{e.message} (provedor: {e.detail})" if e.detail else e.message
         )
         return storage_fail(e)
+
+
+def declared_length(request: Request) -> int | None:
+    raw_len = request.headers.get("content-length", "")
+    return int(raw_len) if raw_len.isdigit() else None
+
+
+def upload_ctype(request: Request) -> str:
+    ctype = request.headers.get("content-type", "")
+    if not ctype or len(ctype) > 200 or "\r" in ctype or "\n" in ctype:
+        return "application/octet-stream"
+    return ctype
+
+
+async def limited(request: Request, length: int) -> AsyncIterator[bytes]:
+    """The body, refused once it goes past the declared Content-Length (streamed, never held whole)."""
+    seen = 0
+    async for chunk in request.stream():
+        seen += len(chunk)
+        if seen > length:
+            raise StorageError("invalid", "O corpo é maior que o tamanho declarado (Content-Length).")
+        yield chunk
 
 
 def bearer(request: Request) -> str:

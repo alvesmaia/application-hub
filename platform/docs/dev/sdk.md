@@ -78,6 +78,12 @@ have a hub account yet (it is matched on their first sign-in).
 
 ### class `Forbidden`
 
+### `async upload_attachment(name: str, content: bytes, content_type: str='application/octet-stream') -> str`
+
+Stores one file in the hub for an approval request; returns its id (``att_…``) for
+``approval_request(attachments=[...])``. Raises :class:`hub_sdk.storage.StorageError` (400 bad name, 413 too
+large, 429 too many uploads waiting for a request, 503 broker or object store unavailable).
+
 ## `hub_sdk.assets`
 
 The app's own files for the browser (fonts, images) - adapting an existing app keeps them.
@@ -578,11 +584,13 @@ control characters).
 Notification for the hub Inbox. ``link`` = path of the app itself (``/{id}/…``);
 ``to_users`` (logins) / ``to_roles`` (roles) empty → only whoever caused it (``user``).
 
-### `approval_request(user: str, approval_id: str, title: str, body: str='', link: str='', to_users: list[str] | tuple[str, ...]=(), to_roles: list[str] | tuple[str, ...]=(), level: str='warning', stages: list[dict[str, Any]] | None=None) -> Event`
+### `approval_request(user: str, approval_id: str, title: str, body: str='', link: str='', to_users: list[str] | tuple[str, ...]=(), to_roles: list[str] | tuple[str, ...]=(), level: str='warning', stages: list[dict[str, Any]] | None=None, attachments: list[str] | tuple[str, ...]=()) -> Event`
 
 Approval request: the decision comes back at ``POST /{app}/_hub/approvals/{approval_id}``
 (ver :mod:`hub_sdk.approvals`). ``stages`` (from :func:`hub_sdk.approvals.stage`, at most 10, in order)
 makes it a multi-stage request: the hub validates them and ignores ``to_users``/``to_roles``.
+``attachments``: ids from :func:`hub_sdk.approvals.upload_attachment` (at most 10); an id the hub does not
+know for this app makes it drop the request (with a warning in its logs).
 
 ### `async write(conn: Any, ev: Event) -> str`
 

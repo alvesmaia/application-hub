@@ -7,6 +7,19 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- Approval attachments: the app uploads each file through the broker (`POST /_hub/approvals/attachments?name=…`,
+  raw body; SDK `hub_sdk.approvals.upload_attachment`) and lists the ids in `approval_request(..., attachments=[...])`.
+  The hub keeps them in its own bucket (`hub-approvals`), up to 25 MB per file and 10 per request; at ingest every
+  id must come from the same app in production and be unused, else the request is dropped (WARN). Participants
+  download them from `/approvals/{id}` (`GET /approvals/{id}/attachments/{att}`, always as a download, audited);
+  e-mails only mention the count. Unused uploads go after 24 h, and the files of pruned Inbox items with the
+  leader's minute sweep. Contract §20.
+
+### Fixed
+- An approval decision stuck in `sending` (the app never answered, or the hub restarted midway) now goes back to
+  "Failed to notify the app" after 60 s, so it can be decided again, as the contract (§20) already stated.
+
 ## [0.25.0] - 2026-12-10
 
 ### Added

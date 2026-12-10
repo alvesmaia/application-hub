@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from hub.filelock import file_lock
+from hub.ux import approval_files as files
 from hub.ux import approval_flow as flow
 from hub.ux.texts import ago
 
@@ -24,6 +25,7 @@ MAX_ITEMS = 5000
 ACCESS_PENDING_MAX = 5
 ACCESS_COOLDOWN_MS = 24 * 3600 * 1000
 OPEN = ("pending", "sending", "error")
+SENDING_MS = 60_000  # a decision the app has not confirmed by then goes back to `error` (retryable)
 
 
 class InboxError(Exception):
@@ -118,6 +120,22 @@ def approval_of(ext_id: str) -> dict[str, Any]:
     }
 
 
+def unstuck(ap: dict[str, Any] | None, now: int) -> bool:
+    """`sending` with no answer from the app for 60 s (or a hub restart midway) goes back to `error`."""
+    if not ap or ap["status"] != "sending":
+        return False
+    if now - int(ap.get("sending_since") or ap["decided_at"]) <= SENDING_MS:
+        return False
+    ap.update(status="error", error="O app não respondeu em 60 s; decida de novo.")
+    return True
+
+
+def _since(ap: dict[str, Any]) -> dict[str, Any]:
+    if ap["status"] == "sending":
+        ap["sending_since"] = now_ms()
+    return ap
+
+
 def _txn[T](fn: Callable[..., T]) -> Callable[..., T]:
     """Mutation under the `inbox.json` lock (replicas on the same volume): rereads what another replica wrote first."""
 
@@ -145,6 +163,7 @@ class InboxStore:
         self.items: dict[int, dict[str, Any]] = {}
         self.states: dict[str, dict[str, int]] = {}  # user → {id: bit0 read | bit1 archived}
         self.grants: dict[str, list[str]] = {}  # access granted by an approved request
+        self.uploads: dict[str, dict[str, Any]] = {}  # approval attachments (`approval_files`)
         self.next_id = 1
         self.watchers: set[asyncio.Queue[None]] = set()
         self.streams: dict[str, int] = {}
@@ -158,6 +177,7 @@ class InboxStore:
             # agent action requests (approval in the Inbox, now removed) are no longer shown
             self.items = {int(i["id"]): i for i in raw["items"] if i.get("kind") != "agent"}
             self.states, self.grants, self.next_id = raw["states"], raw["grants"], raw["next_id"]
+            self.uploads = raw.get("uploads", {})
 
     def reload_if_changed(self) -> bool:
         """Another replica wrote `inbox.json` (shared volume): rereads it and wakes this replica's SSE."""
@@ -178,6 +198,7 @@ class InboxStore:
             "states": self.states,
             "grants": self.grants,
             "next_id": self.next_id,
+            "uploads": self.uploads,
         }
         tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         os.replace(tmp, self.path)
@@ -205,15 +226,45 @@ class InboxStore:
                 if i["source"] == item["source"]:
                     return int(i["id"])
         item = item | {"id": self.next_id}
+        self._attach(item)
         self.next_id += 1
         self.items[item["id"]] = item
-        if len(self.items) > MAX_ITEMS:  # the oldest notices go; open requests stay
+        if len(self.items) > MAX_ITEMS:  # the oldest notices go; open requests stay (their files: `sweep`)
             old = sorted(self.items.values(), key=lambda x: x["at"])
             gone = [i["id"] for i in old if not (i["approval"] and i["approval"]["status"] in OPEN)]
             for g in gone[: len(self.items) - MAX_ITEMS]:
                 del self.items[g]
         self._save()
         return int(item["id"])
+
+    def _attach(self, item: dict[str, Any]) -> None:
+        """Binds the approval's upload ids to the item (they become `{id, name, size, content_type}`)."""
+        ap = item.get("approval")
+        if not ap or not ap.get("attachments"):
+            return
+        shown = files.bind(self.uploads, ap["attachments"], item["app"], item["id"])
+        if shown is None:
+            raise InboxError(422, f"Anexos desconhecidos, de outro app ou já usados: {ap['attachments']}")
+        item["approval"] = ap | {"attachments": shown}
+
+    @_txn
+    def add_upload(self, meta: dict[str, Any]) -> None:
+        self.uploads[meta["id"]] = meta
+        self._save()
+
+    @_txn
+    def drop_uploads(self, ids: list[str]) -> None:
+        for i in ids:
+            self.uploads.pop(i, None)
+        self._save()
+
+    @_txn
+    def unstick(self, now: int) -> int:
+        """Every decision stuck in `sending` for 60 s goes back to `error` (the leader's minute sweep)."""
+        n = sum(unstuck(it["approval"], now) for it in self.items.values())
+        if n:
+            self._save()
+        return n
 
     def entries(
         self, who: Who, lang: str, channel_on: Callable[[str], bool], names: Callable[[str], str]
@@ -355,6 +406,7 @@ class InboxStore:
         it = self.items.get(item_id)
         if not it or not it["approval"] or not targets(it, who):
             raise InboxError(404, "Pedido não encontrado.")
+        unstuck(it["approval"], now_ms())  # stuck with no sweep yet: may be decided again
         if decision not in ("approve", "reject"):
             raise InboxError(400, "Decisão inválida.")
         if not can_decide(it, who):
@@ -370,7 +422,7 @@ class InboxStore:
         """Validates and decides: access immediately; an app request holds a reservation (`sending`) until the app confirms."""
         it = self._decidable(who, item_id, decision)
         if flow.is_staged(it["approval"]):
-            it["approval"] = _staged_step(it["approval"], who, decision, comment)
+            it["approval"] = _since(_staged_step(it["approval"], who, decision, comment))
             self._save()
             return it
         ap = it["approval"]
@@ -379,6 +431,7 @@ class InboxStore:
             decided_by=who.email or who.name, decided_at=now_ms(), comment=comment, error="", outcome=final
         )
         ap["status"] = "sending" if it["kind"] == "approval" else final
+        _since(ap)
         if it["kind"] == "access" and final == "approved":
             apps = self.grants.setdefault(it["by_id"], [])
             if it["app"] not in apps:

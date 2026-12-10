@@ -81,6 +81,16 @@ def test_final_message_carries_the_comment() -> None:
     assert am.message("approved", it, 3, "http://h", "Central", "en")[0] == "Request approved: Compra <b>"
 
 
+def test_message_counts_the_attachments_without_carrying_them() -> None:
+    it = staged([{"approvers": [{"user": "ana@corp.com"}]}])
+    assert "anexo" not in am.message("pending", it, 1, "http://h", "S", "pt-BR")[1]
+    it["approval"]["attachments"] = [{"id": "att_1", "name": "a.pdf", "size": 3, "content_type": "x"}]
+    assert "1 anexo na página do pedido." in am.message("pending", it, 1, "http://h", "S", "pt-BR")[1]
+    it["approval"]["attachments"] *= 2
+    _, html = am.message("pending", it, 1, "http://h", "S", "en")
+    assert "2 attachments on the request page." in html and "a.pdf" not in html
+
+
 def test_subject_drops_control_characters_and_is_cut() -> None:
     it = item_of("approval", "servicedesk", "a\nb" + "x" * 400)
     subject, _ = am.message("pending", it, 1, "http://h", "S", "pt-BR")

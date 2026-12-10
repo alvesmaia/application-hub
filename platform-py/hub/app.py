@@ -37,6 +37,7 @@ from hub.ops.routes import mount_ops
 from hub.routes_static import asset_url
 from hub.ux import applink, approval_routes
 from hub.ux.account_routes import mount_account
+from hub.ux.approval_files import ApprovalFiles
 from hub.ux.inbox import InboxStore
 from hub.ux.inbox_routes import mount_inbox
 from hub.ux.routes import icon, mount_ux
@@ -97,6 +98,7 @@ def _init_state(
     app.state.gateway, app.state.data_dir = gateway, data_dir
     app.state.ux = UxStore(data_dir / "ux.json")
     app.state.inbox = InboxStore(data_dir / "inbox.json")
+    app.state.approval_files = ApprovalFiles(app.state.inbox)
 
 
 def _shell(
