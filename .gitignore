@@ -18,6 +18,7 @@ __pycache__/
 *.egg-info/
 /platform/loadtest/results/*/ci-local-*/
 /platform/loadtest/results/*/ui-sweep-*/
+/platform/loadtest/results/*/conformance/
 /platform/dist/
 /platform/.ci-local.lock/
 
