@@ -35,7 +35,7 @@ from hub.lifespan import lifespan
 from hub.ops.newapp import boot_registry
 from hub.ops.routes import mount_ops
 from hub.routes_static import asset_url
-from hub.ux import applink
+from hub.ux import applink, approval_routes
 from hub.ux.account_routes import mount_account
 from hub.ux.inbox import InboxStore
 from hub.ux.inbox_routes import mount_inbox
@@ -69,7 +69,7 @@ def create_app(settings: Settings | None = None, gateway: Gateway | None = None)
         app, settings, gateway, auth_store, Insight(data_dir, vault, admin, gateway.registry, app.state.ux)
     )
     w.load_sso(settings.config, vault)
-    for r in (routes_static.router, routes_login.router, routes_me.router):
+    for r in (routes_static.router, routes_login.router, routes_me.router, approval_routes.router):
         app.include_router(r)
     _mount_sections(app, w, conns, admin)
     app.add_middleware(Cors, mcp_path=apicfg.mcp.path)

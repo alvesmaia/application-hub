@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from hub.filelock import file_lock
+from hub.ux import approval_flow as flow
 from hub.ux.texts import ago
 
 MAX_ITEMS = 5000
@@ -56,7 +57,9 @@ def now_ms() -> int:
 
 
 def targets(item: dict[str, Any], who: Who) -> bool:
-    """Is the item for `who`? Matches by email/id (never by display name)."""
+    """Is the item for `who`? Matches by email/id (never by display name); a staged request, by its stages."""
+    if flow.is_staged(item["approval"]):
+        return flow.sees(item, who)
     me = {x for x in (_norm(who.email), _norm(who.id)) if x}
     user_hit = any(_norm(u) in me for u in item["to_users"] if u.strip())
     role_hit = any(_norm(r) in {_norm(x) for x in who.roles} for r in item["to_roles"])
@@ -72,7 +75,9 @@ def targets(item: dict[str, Any], who: Who) -> bool:
 
 
 def can_decide(item: dict[str, Any], who: Who) -> bool:
-    not_self = item["by_id"] != who.id and (not item["by"].strip() or _norm(item["by"]) != _norm(who.email))
+    if flow.is_staged(item["approval"]):
+        return flow.eligible(item, who)
+    not_self = not flow.requester(item, who)
     match item["kind"]:
         case "approval":
             return bool(not_self and "aprovar_solicitacoes" in who.perms and targets(item, who))
@@ -123,6 +128,15 @@ def _txn[T](fn: Callable[..., T]) -> Callable[..., T]:
             return fn(self, *a, **k)
 
     return run
+
+
+def _staged_step(ap: dict[str, Any], who: Who, decision: str, comment: str) -> dict[str, Any]:
+    """A decision on a staged request; in `error` the final result is resent (it must be the same decision)."""
+    if ap["status"] != "error":
+        return flow.decide(ap, who, decision, comment, now_ms())
+    if decision != ("approve" if ap["outcome"] == "approved" else "reject"):
+        raise InboxError(409, "O resultado final deste pedido já foi definido; só pode ser reenviado.")
+    return ap | {"status": "sending", "error": ""}
 
 
 class InboxStore:
@@ -240,7 +254,8 @@ class InboxStore:
                         "can_revoke": it["kind"] == "access"
                         and ap["status"] == "approved"
                         and "gerenciar_usuarios" in who.perms,
-                    },
+                    }
+                    | flow.view(ap),
                 }
             )
         return sorted(out, key=lambda e: -int(e["at"]))
@@ -354,9 +369,15 @@ class InboxStore:
     ) -> dict[str, Any]:
         """Validates and decides: access immediately; an app request holds a reservation (`sending`) until the app confirms."""
         it = self._decidable(who, item_id, decision)
+        if flow.is_staged(it["approval"]):
+            it["approval"] = _staged_step(it["approval"], who, decision, comment)
+            self._save()
+            return it
         ap = it["approval"]
         final = "approved" if decision == "approve" else "rejected"
-        ap.update(decided_by=who.email or who.name, decided_at=now_ms(), comment=comment, error="")
+        ap.update(
+            decided_by=who.email or who.name, decided_at=now_ms(), comment=comment, error="", outcome=final
+        )
         ap["status"] = "sending" if it["kind"] == "approval" else final
         if it["kind"] == "access" and final == "approved":
             apps = self.grants.setdefault(it["by_id"], [])

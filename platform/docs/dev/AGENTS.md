@@ -169,6 +169,7 @@ differs from the original or `app_css` was edited by hand. A Tailwind app keeps 
   |---|---|
   | search box (global) | the hub has no global search: keep the app's search as a page of its own (a sidebar item) or, inside a list, as its filter bar (`data-hub-filter` or a `GET` form) |
   | notifications bell, unread counter | the hub's Inbox: `hub_sdk.outbox.notification(user, title, link=…, to_roles=[…] or to_users=[…])` (§20; empty = only the user who caused it), written with `sdk.outbox.in_transaction(conn, ev)` in the action's transaction; no bell of its own. Alerts the original had for other people need `to_roles`; under `hub dev` the user has one role (`hub dev --role "<role>"`, default `Administrador`) |
+  | approval workflow (approve/reject, chain of approvers) | the hub's Inbox: `hub_sdk.outbox.approval_request(user, approval_id, title, stages=[approvals.stage(users=[…]), approvals.stage(roles=[…], rule="all")])` (§20; `rule` = `"any"`, `"all"` or a number) and `sdk.approvals = fn` applying the final result (`d.history` has every decision); no approve buttons of its own |
   | user menu, profile, logout, language, theme | the hub's header (identity from `x-hub-user`); the app shows none of them |
   | company name / logo | the sidebar brand of the original markup, or `AppInfo(name, tagline, icon)` (tile colors `--app-brand`/`--app-on-brand`, §29) |
   | settings, help, "about" links | items of the app's sidebar |

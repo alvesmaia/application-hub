@@ -483,6 +483,22 @@ the app that issued it (the hub never accepts a decision coming from the browser
 internal one with a per-app token, the hub checks permission/target/allow list beforehand and the SDK checks the
 permission again; everything goes into the hub's and the app's audit trail. Staging does not generate Inbox items.
 
+**Multi-stage requests (`meta.stages`).** A request may carry an ordered list of up to 10 stages, each
+`{"approvers": [{"user": "<e-mail>"} | {"role": "<role>"}], "rule": "any" | "all" | {"min": N}}` (≤ 50 approvers;
+`N` from 1 to the number of approvers, or more when a role is listed). `any`: the first approval closes the stage;
+`all`: every listed user and one member of each listed role; `{"min": N}`: N approvals. Any rejection is final;
+a met rule moves to the next stage; the last one approves. Who decides: whoever is listed in the **current** stage
+(e-mail, case-insensitive, or role), has not decided in it yet and is not the requester - **no**
+`aprovar_solicitacoes` and no access to the app required, so an e-mail approver with no hub account sees the item
+on the first SSO sign-in. `to_users`/`to_roles` are ignored; stage roles pass the same allow list below (a stage
+left empty, or invalid stages, discard the item). The app is called **once**, with the final result and
+`"history": [{"stage", "email", "name", "decision", "comment", "at"}, …]`; `x-hub-user` = whoever closed it,
+and the SDK skips the permission check when `history` is present (SDK with `approvals.stage`). SDK:
+`approval_request(…, stages=[approvals.stage(users=[…]), approvals.stage(roles=[…], rule="all")])`.
+The hub's JSON: `GET /api/me/approvals` (what I decide now, asked for or decided) and `GET /api/me/approvals/{id}`
+(stages with state, history; participants and `ver_auditoria` only, others **404**); deciding stays
+`POST /api/me/inbox/{id}/decide` (answers `"pending"` while stages remain).
+
 **Roles the app can address (`notify_roles` in the manifest).** `to_users` matches by
 **login/e-mail or user id** (never by display name). `to_roles` goes through an
 allow list: with `"notify_roles": ["Gestor", …]` in the manifest, only those roles; **without the declaration, any non-administrative role** (roles that manage users,
@@ -503,7 +519,7 @@ endpoint **must** be idempotent (409 with the current state).
 global ceiling of 5 000 items that **never** removes pending requests.
 
 SDK: `hub_sdk.outbox.notification`/
-`approval_request` and `hub_sdk.approvals` (`NotFound`, `AlreadyDecided`, `Forbidden`).
+`approval_request` (`stages=`) and `hub_sdk.approvals` (`stage`, `NotFound`, `AlreadyDecided`, `Forbidden`).
 Tasks: `final_events` writes notifications into the
 final state of the task (e.g. "Importação concluída" (Import completed)).
 

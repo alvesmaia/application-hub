@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -15,12 +16,14 @@ from fastapi import FastAPI
 
 from hub.admin.store import OutboxIngest
 from hub.ops.leader import Leader
+from hub.ux import approval_flow as flow
 from hub.ux.applink import safe_app_link
 from hub.ux.inbox import approval_of, item_of, now_ms
 
 TOKEN_HEADER, PAGE, MAX_BODY = "x-hub-internal-token", 200, 1 << 20
 _ADMIN_PERMS = (1, 2, 3, 4)  # Users, Settings, Audit, Variables
 _APPROVAL_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,80}$")
+RoleFilter = Callable[[list[str]], list[str]]
 
 
 def valid_event_id(i: str) -> bool:
@@ -48,17 +51,32 @@ def allowed_roles(asked: list[str], declared: list[str], admin: list[str]) -> li
     return [r for r in asked if (norm(r) in pool if pool else norm(r) not in blocked)]
 
 
-def item_from_notice(app: str, ev: dict[str, Any], roles: list[str]) -> dict[str, Any] | None:
-    """Inbox item; `None` when all requested recipients were refused (never falls back to "who caused it" by mistake)."""
+def approval_from(ev: dict[str, Any], allow_roles: RoleFilter) -> dict[str, Any] | bool | None:
+    """The item's `approval`: `None` for a notice, `False` when its `stages` are invalid (the item is dropped)."""
+    m: dict[str, Any] = ev["meta"] if isinstance(ev.get("meta"), dict) else {}
+    aid = str(m.get("approval_id") or "")
+    if ev.get("kind") != "approval_request" or not _APPROVAL_ID.match(aid):
+        return None
+    if "stages" not in m:
+        return approval_of(aid)
+    return flow.staged_approval(approval_of(aid), m["stages"], allow_roles) or False
+
+
+def item_from_notice(
+    app: str, ev: dict[str, Any], roles: list[str], allow_roles: RoleFilter = list
+) -> dict[str, Any] | None:
+    """Inbox item; `None` when all requested recipients were refused (never falls back to "who caused it" by mistake)
+    or the stages are invalid; `allow_roles` keeps the stage roles the app may address."""
     m: dict[str, Any] = ev["meta"] if isinstance(ev.get("meta"), dict) else {}
     to_users = str_list(m.get("to_users"), 50)
     if str_list(m.get("to_roles"), 20) and not roles and not to_users:
         return None
     level = m.get("level") if m.get("level") in ("success", "warning", "error") else "info"
-    aid = str(m.get("approval_id") or "")
-    approval = ev.get("kind") == "approval_request" and bool(_APPROVAL_ID.match(aid))
+    approval = approval_from(ev, allow_roles)
+    if approval is False:
+        return None
     return item_of(
-        "approval" if approval else "notification",
+        "notification" if approval is None else "approval",
         app,
         cut(m.get("title"), 120).strip() or "Notificação",
         body=cut(m.get("body"), 500),
@@ -69,7 +87,7 @@ def item_from_notice(app: str, ev: dict[str, Any], roles: list[str]) -> dict[str
         by=cut(ev.get("user"), 120),
         to_users=to_users,
         to_roles=roles,
-        approval=approval_of(aid) if approval else None,
+        approval=approval,
     )
 
 
@@ -99,7 +117,8 @@ class Outbox:
 
     def _notice(self, app_id: str, ev: dict[str, Any]) -> None:
         meta: dict[str, Any] = ev["meta"] if isinstance(ev.get("meta"), dict) else {}
-        item = item_from_notice(app_id, ev, self._roles(app_id, str_list(meta.get("to_roles"), 20)))
+        roles = self._roles(app_id, str_list(meta.get("to_roles"), 20))
+        item = item_from_notice(app_id, ev, roles, lambda asked: self._roles(app_id, asked))
         if item is None:
             self._warn(app_id, "[inbox] item sem destinatário permitido; descartado")
         else:

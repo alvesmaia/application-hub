@@ -69,6 +69,12 @@ async def _decision_body(req: Request) -> tuple[Any, str] | None:
     return body, decision
 
 
+def _history(body: Any) -> tuple[dict[str, Any], ...]:
+    """Decisions of a staged request (``history`` in the body); ``()`` for a single-step one."""
+    h = body.get("history") if isinstance(body, dict) else None
+    return tuple(x for x in h if isinstance(x, dict)) if isinstance(h, list) else ()
+
+
 async def _decide(approvals: _ap.ApprovalFn, d: _ap.ApprovalDecision) -> Any:
     try:
         status = await approvals(d)
@@ -212,7 +218,9 @@ class _Internal:
         approver = parse_identity(req.headers.get(USER_HEADER))
         if approver is None:
             return _err(403, "aprovador ausente (x-hub-user)")
-        if not approver.has_permission(_ap.APPROVE_PERMISSION):
+        history = _history(body)
+        # staged: the hub already checked the approver against the request's own stages
+        if not history and not approver.has_permission(_ap.APPROVE_PERMISSION):
             return _err(403, "o aprovador não tem a permissão aprovar_solicitacoes")
         d = _ap.ApprovalDecision(
             approval_id=approval_id,
@@ -221,6 +229,7 @@ class _Internal:
             event_id=str(body.get("event_id", ""))[:80],
             decided_at=_int(str(body.get("decided_at", "0")), 0),
             approver=approver,
+            history=history,
         )
         return await _decide(self.approvals, d)
 

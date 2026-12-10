@@ -134,15 +134,20 @@ def approval_request(
     to_users: list[str] | tuple[str, ...] = (),
     to_roles: list[str] | tuple[str, ...] = (),
     level: str = "warning",
+    stages: list[dict[str, Any]] | None = None,
 ) -> Event:
     """Approval request: the decision comes back at ``POST /{app}/_hub/approvals/{approval_id}``
-    (ver :mod:`hub_sdk.approvals`)."""
+    (ver :mod:`hub_sdk.approvals`). ``stages`` (from :func:`hub_sdk.approvals.stage`, at most 10, in order)
+    makes it a multi-stage request: the hub validates them and ignores ``to_users``/``to_roles``."""
+    meta = _notice_meta(title, body, link, to_users, to_roles, level, approval_id)
+    if stages is not None:
+        meta["stages"] = stages
     return Event(
         kind=APPROVAL_REQUEST,
         user=_cut(user, 120),
         action=_cut(title, 80),
         target=_cut(approval_id, 80),
-        meta=_notice_meta(title, body, link, to_users, to_roles, level, approval_id),
+        meta=meta,
     )
 
 
