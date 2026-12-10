@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-10
+
 ### Added
 - Service Desk sample app: "Pedir aprovação em 2 etapas" in an open ticket's menu uploads the ticket summary and
   publishes a two-stage request (role Administrador, then `leitor@demo.local`; `HUB_SERVICEDESK_FINAL_APPROVERS`);
