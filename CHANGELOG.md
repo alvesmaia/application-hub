@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-10
+
 ### Added
 - Approvals pages: `/approvals` (To decide / Requested by me / Decided, `?app=<id>` for one app) and
   `/approvals/{id}` (stage timeline, history, Approve/Reject with a comment; others get 404), as a tab next to the
