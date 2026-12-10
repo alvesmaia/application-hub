@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ t('approvals.title') }} · {{ brand }}{% endblock %}
+{% block main %}
+<div class="page-container">
+<div class="app-page-header page-head"><div class="page-head-text"><div class="eyebrow">{{ t('shell.inbox_title') }}</div><div class="page-title-row"><h1 class="page-title">{{ t('approvals.title') }}{% if app_name %} · {{ app_name }}{% endif %}</h1>{% with info_title=t('approvals.title'), info_text=t('approvals.subtitle') %}{% include "_page_info.html" %}{% endwith %}</div></div>{% if app_id %}<div class="page-actions admin-actions"><a class="secondary-button" href="/approvals?filter={{ filter }}">{{ t('approvals.all_apps') }}</a></div>{% endif %}</div>
+{% include "_tabs.html" %}
+<form class="hub-pager-per hub-inbox-filter" method="get" action="/approvals">{% if app_id %}<input type="hidden" name="app" value="{{ app_id }}"/>{% endif %}<label for="approvals-filter">{{ t('inbox.show') }}</label><select id="approvals-filter" name="filter" data-hub-autosubmit="">{% for f, key in filters %}<option value="{{ f }}"{% if f == filter %} selected{% endif %}>{{ t(key) }}</option>{% endfor %}</select><noscript><button class="secondary-button" type="submit">{{ t('inbox.apply') }}</button></noscript></form>
+<section class="panel" data-approvals="">{% if not items %}<div class="empty-state">{{ t('approvals.empty') }}</div>{% endif %}<ul class="hub-inbox-list">
+{% for r in items %}<li class="hub-inbox-item" data-approval="{{ r.id }}"><div class="hub-inbox-main"><div class="hub-inbox-meta"><span class="hub-badge">{{ r.app_name }}</span><small>{{ r.when }}</small>{% if r.stage_text %}<small>{{ r.stage_text }}</small>{% endif %}</div><h2 class="hub-inbox-title"><a href="/approvals/{{ r.id }}">{{ r.title }}</a></h2><div class="hub-approval" data-status="{{ r.status }}"><span class="{{ r.pill }}">{{ r.status_text }}</span>{% if r.by %}<small>{{ tn('inbox.by', r.by) }}</small>{% endif %}</div></div></li>
+{% endfor %}</ul>{% include "_pager.html" %}</section>
+</div>
+{% endblock %}

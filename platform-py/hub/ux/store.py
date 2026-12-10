@@ -32,7 +32,9 @@ class Recent(BaseModel):
 
 class Channel(BaseModel):
     in_app: bool = True
-    email: bool = False
+    # E-mail (only approvals send it). A new name on purpose: the old `email` placeholder (never sent) was saved
+    # as false for everyone who saved preferences; ignored on load, so the e-mail starts on for all.
+    mail: bool = True
     teams: bool = False
 
 

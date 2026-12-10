@@ -499,6 +499,22 @@ The hub's JSON: `GET /api/me/approvals` (what I decide now, asked for or decided
 (stages with state, history; participants and `ver_auditoria` only, others **404**); deciding stays
 `POST /api/me/inbox/{id}/decide` (answers `"pending"` while stages remain).
 
+**Approvals pages and e-mail.** The hub shows the same requests at `/approvals` (filters *To decide*, *Requested
+by me*, *Decided*; `?app=<id>` limits it to one app) and `/approvals/{id}` (body, link into the app, stage
+timeline, history, Approve/Reject with a comment); non-participants get **404**, and a signed-out visitor goes
+through the login (SSO included) back to the same URL. Inbox approval items open that page. With a `mail`
+connection (§22.2), the hub e-mails (best effort, after the decision; never blocks it): the approvers of the
+stage a request reaches (ingest or handover) - the listed e-mails, with or without an account, and the active
+members of the listed roles; for a single-step request, its targets with `aprovar_solicitacoes` - never the
+requester; and the requester at the final result (with the comment). Account holders may turn it off (My
+account › Notification preferences › Approvals › E-mail). The e-mail links to `{HUB_PUBLIC_URL}/approvals/{id}`
+and carries **no** approve/reject action (deciding requires signing in); its language is the person's hub
+language, else pt-BR. Each send (or failure) is audited with the count, never the addresses or the body.
+Two ways for an app to list approvals in its own sidebar: (a) the hub page, with the SDK item
+`hub_sdk.render.approvals_nav(app_id)` (`NavItem` with `href="/approvals?app=<id>"`) in `AppInfo.nav`; or (b) its own
+screen from its own data - it already records each request and receives the final result (and `history`) in
+`POST /{id}/_hub/approvals/{approval_id}`; there is no extra server-to-server API for this.
+
 **Roles the app can address (`notify_roles` in the manifest).** `to_users` matches by
 **login/e-mail or user id** (never by display name). `to_roles` goes through an
 allow list: with `"notify_roles": ["Gestor", …]` in the manifest, only those roles; **without the declaration, any non-administrative role** (roles that manage users,

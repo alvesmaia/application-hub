@@ -17,6 +17,7 @@ from fastapi import FastAPI
 from hub.admin.store import OutboxIngest
 from hub.ops.leader import Leader
 from hub.ux import approval_flow as flow
+from hub.ux import approval_mail
 from hub.ux.applink import safe_app_link
 from hub.ux.inbox import approval_of, item_of, now_ms
 
@@ -121,8 +122,11 @@ class Outbox:
         item = item_from_notice(app_id, ev, roles, lambda asked: self._roles(app_id, asked))
         if item is None:
             self._warn(app_id, "[inbox] item sem destinatário permitido; descartado")
-        else:
-            self.app.state.inbox.push(item)
+            return
+        before = self.app.state.inbox.next_id
+        item_id = self.app.state.inbox.push(item)
+        if item["approval"] and item_id >= before:  # new (a repeated event returns the existing, older id)
+            approval_mail.spawn(self.app, item_id, "pending")
 
     async def pull_app(self, app_id: str, upstream: str, token: str, after: int) -> dict[str, Any]:
         base = f"{upstream.rstrip('/')}/{app_id}/_hub/outbox"

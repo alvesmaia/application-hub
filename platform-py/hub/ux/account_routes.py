@@ -79,7 +79,7 @@ async def profile(request: Request, c: AccountCtx = Depends(ctx)) -> Response:
         "themes": [(v, t(k, lang), ic) for v, k, ic in themes],
         "lang_pref": pref.lang,
         "langs": [("", t("shell.language_auto", lang)), *LANG_NAMES.items()],
-        "channels": [(k, pref.channel(k).in_app) for k in KINDS],
+        "channels": [(k, pref.channel(k).in_app, pref.channel(k).mail) for k in KINDS],
         "opt_out": pref.analytics_opt_out,
     }
     return c.templates.TemplateResponse(request, "account.html", page)

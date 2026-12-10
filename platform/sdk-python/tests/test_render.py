@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pytest
 from starlette.requests import Request
 
 from hub_sdk.identity import Identity
@@ -161,3 +162,26 @@ def test_sidebar_can_be_collapsed_on_the_desktop(tmp_path: Path) -> None:
     body = bytes(Renderer(APP, tmp_path).page(req("ana"), "page.html", "dashboard").body).decode()
     assert 'data-hub-menu="collapse"' in body and 'aria-expanded="true"' in body
     assert 'title="Dashboard"' in body  # the collapsed sidebar keeps a hint with each label
+
+
+def test_sidebar_item_to_the_hub_approvals_page(tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    from hub_sdk import locale
+    from hub_sdk.render import approvals_nav
+
+    item = approvals_nav("demo")
+    assert item.href == "/approvals?app=demo" and item.label == "Aprovações"
+    (tmp_path / "page.html").write_text(
+        '{% extends "workspace.html" %}{% block content %}x{% endblock %}', "utf-8"
+    )
+    app = replace(APP, nav=(*APP.nav, item))
+    body = bytes(Renderer(app, tmp_path).page(req("ana"), "page.html", "dashboard").body).decode()
+    assert 'href="/approvals?app=demo"' in body and 'href="/apps/demo/dashboard"' in body
+    tok = locale.use("en")
+    try:
+        assert locale.t("Aprovações") == "Approvals"
+    finally:
+        locale._current.reset(tok)
+    with pytest.raises(ValueError, match="x y"):
+        approvals_nav("x y")
