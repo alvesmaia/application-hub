@@ -7,6 +7,14 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- Multi-stage approvals: `approval_request(..., stages=[...])` (SDK helper `hub_sdk.approvals.stage`) with up to
+  10 ordered stages, each with users (e-mail) and/or roles and a rule `any`, `all` or `{"min": N}`. Any rejection is
+  final; approvers are matched by e-mail or role (no permission or app access needed, so a person who has not signed
+  in yet sees it on the first SSO access). Every decision is kept in a history; the app is called once with the
+  final result and `history`. JSON for participants: `GET /api/me/approvals`, `GET /api/me/approvals/{id}`.
+  Single-step requests are unchanged. Contract §20.
+
 ## [0.23.0] - 2026-12-10
 
 ### Added

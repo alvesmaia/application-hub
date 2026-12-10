@@ -66,6 +66,12 @@ Inbox approvals of the hub (wave 9).
 
 - `status() -> str`
 
+### `stage(users: Sequence[str]=(), roles: Sequence[str]=(), rule: str | int='any') -> dict[str, Any]`
+
+One stage of a staged request: ``rule`` = ``"any"`` (first decision closes it), ``"all"`` (every listed
+user, and one member of each listed role) or ``N`` (N approvals). ``users`` are e-mails: the person may not
+have a hub account yet (it is matched on their first sign-in).
+
 ### class `NotFound`
 
 ### class `AlreadyDecided`
@@ -572,10 +578,11 @@ control characters).
 Notification for the hub Inbox. ``link`` = path of the app itself (``/{id}/…``);
 ``to_users`` (logins) / ``to_roles`` (roles) empty → only whoever caused it (``user``).
 
-### `approval_request(user: str, approval_id: str, title: str, body: str='', link: str='', to_users: list[str] | tuple[str, ...]=(), to_roles: list[str] | tuple[str, ...]=(), level: str='warning') -> Event`
+### `approval_request(user: str, approval_id: str, title: str, body: str='', link: str='', to_users: list[str] | tuple[str, ...]=(), to_roles: list[str] | tuple[str, ...]=(), level: str='warning', stages: list[dict[str, Any]] | None=None) -> Event`
 
 Approval request: the decision comes back at ``POST /{app}/_hub/approvals/{approval_id}``
-(ver :mod:`hub_sdk.approvals`).
+(ver :mod:`hub_sdk.approvals`). ``stages`` (from :func:`hub_sdk.approvals.stage`, at most 10, in order)
+makes it a multi-stage request: the hub validates them and ignores ``to_users``/``to_roles``.
 
 ### `async write(conn: Any, ev: Event) -> str`
 

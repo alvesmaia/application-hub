@@ -15,6 +15,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ValidationError, field_validator
 
 from hub.gateway.identity import Identity
+from hub.ux import approval_flow as flow
 from hub.ux.applink import internal_token
 from hub.ux.inbox import InboxError, InboxStore, Who
 from hub.ux.pager import paginate
@@ -150,36 +151,23 @@ class InboxCtx:
         if admin := getattr(self.app.state, "admin", None):
             await admin.audit(request.state.user["name"], title, detail, icon="users")
 
-    async def call_app(
-        self, it: dict[str, Any], request: Request, who: Who, decision: str, comment: str
-    ) -> str:
-        """Notifies the app (`POST /_hub/approvals/{id}`); returns its final result or raises `InboxError`."""
+    async def call_app(self, it: dict[str, Any], request: Request, who: Who) -> str:
+        """Delivers the final result to the app (`POST /_hub/approvals/{id}`); returns what the app recorded or
+        raises `InboxError`."""
         entry = self.app.state.gateway.registry.get(it["app"])
         token = internal_token(it["app"])
         if entry is None or token is None:
             raise InboxError(502, "Aplicação sem token interno.")
-        ident = Identity(
-            user=who.email or who.name,
-            roles=who.roles,
-            id=who.id,
-            name=who.name,
-            email=who.email,
-            permissions=who.perms,
-            locale=request.state.lang,
-        )
         url = f"{entry.upstream.rstrip('/')}/{entry.id}/_hub/approvals/{it['approval']['ext_id']}"
-        body = {
-            "decision": decision,
-            "comment": comment,
-            "event_id": it["source"].partition(":")[2],
-            "decided_at": it["approval"]["decided_at"],
-        }
         try:
             r = await self.client.post(
                 url,
-                json=body,
+                json=callback_body(it),
                 timeout=8,
-                headers={"x-hub-internal-token": token, "x-hub-user": ident.header_value()},
+                headers={
+                    "x-hub-internal-token": token,
+                    "x-hub-user": identity_of(who, request).header_value(),
+                },
             )
             data = r.json()
         except (httpx.HTTPError, ValueError) as e:
@@ -192,27 +180,65 @@ class InboxCtx:
             f"o app respondeu {r.status_code}: {data.get('error', 'resposta inesperada') if isinstance(data, dict) else ''}",
         )
 
+    async def deliver(self, it: dict[str, Any], request: Request, who: Who, item_id: int) -> None:
+        """The final result reserved (`sending`) goes to the app; a failure or a divergence goes back to `error`."""
+        try:
+            final = await self.call_app(it, request, who)
+        except InboxError as e:
+            self.inbox.finish(item_id, None, e.message)
+            raise
+        self.inbox.finish(item_id, final)
+        if final != it["approval"]["outcome"]:
+            self.inbox.finish(item_id, None, "O resultado registrado pelo app diverge da sua decisão.")
+            raise InboxError(502, "O resultado registrado pelo app diverge da sua decisão.")
+
     async def decide(self, request: Request, who: Who, item_id: int, b: DecideIn) -> str:
         comment = "".join(c for c in b.comment if c.isprintable())[:500]
         target = self.inbox.items.get(item_id)
         entry = request.app.state.gateway.registry.get(target["app"]) if target else None
         it = self.inbox.begin(who, item_id, b.decision, comment, entry.name if entry else "")
-        if it["kind"] == "approval":
-            try:
-                final = await self.call_app(it, request, who, b.decision, comment)
-            except InboxError as e:
-                self.inbox.finish(item_id, None, e.message)
-                raise
-            self.inbox.finish(item_id, final)
-            if final != ("approved" if b.decision == "approve" else "rejected"):
-                self.inbox.finish(item_id, None, "O resultado registrado pelo app diverge da sua decisão.")
-                raise InboxError(502, "O resultado registrado pelo app diverge da sua decisão.")
+        if it["approval"]["status"] == "sending":
+            await self.deliver(it, request, who, item_id)
         status = str(self.inbox.items[item_id]["approval"]["status"])
         self.inbox.set_state(who, [item_id], True, None)
-        await self.audit(
-            request, f"Pedido {'aprovado' if status == 'approved' else 'recusado'} pela Inbox", it["title"]
-        )
+        await self.audit(request, AUDIT_TITLES.get(status, AUDIT_TITLES["rejected"]), it["title"])
         return status
+
+
+AUDIT_TITLES = {
+    "approved": "Pedido aprovado pela Inbox",
+    "rejected": "Pedido recusado pela Inbox",
+    "pending": "Etapa de aprovação decidida pela Inbox",
+}
+
+
+def identity_of(who: Who, request: Request) -> Identity:
+    return Identity(
+        user=who.email or who.name,
+        roles=who.roles,
+        id=who.id,
+        name=who.name,
+        email=who.email,
+        permissions=who.perms,
+        locale=request.state.lang,
+    )
+
+
+def callback_body(it: dict[str, Any]) -> dict[str, Any]:
+    """What the app receives: the final decision; a staged request adds every decision (`history`)."""
+    ap = it["approval"]
+    body: dict[str, Any] = {
+        "decision": "approve" if ap["outcome"] == "approved" else "reject",
+        "comment": ap["comment"],
+        "event_id": it["source"].partition(":")[2],
+        "decided_at": ap["decided_at"],
+    }
+    if flow.is_staged(ap):
+        body["history"] = [{k: h[k] for k in HISTORY_FIELDS} for h in ap["history"]]
+    return body
+
+
+HISTORY_FIELDS = ("stage", "email", "name", "decision", "comment", "at")
 
 
 def ctx(request: Request) -> InboxCtx:
