@@ -125,7 +125,7 @@ def test_ui_upload_config_stores_values_without_echoing_secrets(hub: TestClient)
     assert job["provisioned"]["secrets"] == ["API_KEY"] and job["provisioned"]["variables"] == ["API_URL"]
     env = hub.app.state.admin.cfg  # type: ignore[attr-defined]
     assert hub.portal is not None
-    stored = {e["inject_as"]: e for e in hub.portal.call(env.read)["env"] if e.get("managed")}
+    stored = {e.get("inject_as", e["name"]): e for e in hub.portal.call(env.read)["env"] if e.get("managed")}
     assert stored["API_URL"]["value"] == "http://api.local" and stored["API_KEY"]["kind"] == "secreta"
     seen = [r.text, json.dumps(hub.get(f"/api/ops/jobs/{job['id']}").json()), hub.get("/api/admin/audit?limit=200").text,
             hub.get("/api/admin/logs?minutes=60").text, hub.get("/api/admin/env").text, preview(hub, manifest_pkg(requires=req)).text]  # fmt: skip

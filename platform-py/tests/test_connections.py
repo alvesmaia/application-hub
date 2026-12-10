@@ -330,7 +330,8 @@ def test_connection_rbac_and_json_only(hub: TestClient) -> None:
 def test_bindings_sync_managed_variables_and_pending_restart(hub: TestClient) -> None:
     hub.post("/api/admin/connections", json={**S3, "bindings": []})
     names_before = {v["name"] for v in hub.get("/api/admin/env").json()}
-    assert not any(n.startswith("HUB_STORAGE") or n.startswith("HUB_CONNECTIONS") for n in names_before)
+    assert not any(n.startswith("HUB_CONNECTIONS") for n in names_before)
+    assert "HUB_STORAGE_TOKEN_INVENTORY_STAGING" in names_before  # every app has a token, bound or not
     r = hub.put(
         "/api/admin/connections/docs-s3/bindings",
         json={"bindings": [{"app": "inventory", "env": "producao"}, {"app": "inventory", "env": "staging"}]},
@@ -363,15 +364,16 @@ def test_bindings_sync_managed_variables_and_pending_restart(hub: TestClient) ->
         ).status_code
         == 400
     )
-    # unbinding removes the variables from the app; with no bindings left, the broker address also disappears
+    # unbinding removes the connections list from the app; its token and the broker address stay
     hub.put(
         "/api/admin/connections/docs-s3/bindings",
         json={"bindings": [{"app": "inventory", "env": "producao"}]},
     )
     env = {v["name"] for v in hub.get("/api/admin/env").json()}
-    assert "HUB_STORAGE_TOKEN_INVENTORY_STAGING" not in env and "HUB_STORAGE_TOKEN_INVENTORY_PRODUCAO" in env
+    assert "HUB_CONNECTIONS_INVENTORY_STAGING" not in env and "HUB_CONNECTIONS_INVENTORY_PRODUCAO" in env
+    assert "HUB_STORAGE_TOKEN_INVENTORY_STAGING" in env
     hub.put("/api/admin/connections/docs-s3/bindings", json={"bindings": []})
-    assert "HUB_STORAGE_URL" not in {v["name"] for v in hub.get("/api/admin/env").json()}
+    assert "HUB_STORAGE_URL" in {v["name"] for v in hub.get("/api/admin/env").json()}
     assert hub.put("/api/admin/connections/docs-s3/bindings", json={"bindings": "x"}).status_code == 400
     assert hub.put("/api/admin/connections/nao-existe/bindings", json={"bindings": []}).status_code == 404
 
@@ -531,7 +533,7 @@ def test_broker_isolation_between_apps_environments_and_rotation(hub: TestClient
     assert b.get("/_hub/storage", headers=h(inventory)).status_code == 401
     new = token_of(hub, "inventory")
     assert new != inventory and b.get("/_hub/storage", headers=h(new)).status_code == 200
-    assert hub.post("/api/admin/connections/tokens/servicedesk/producao/rotate", json={}).status_code == 404
+    assert hub.post("/api/admin/connections/tokens/nao-existe/producao/rotate", json={}).status_code == 404
     # unbinding cuts access right away (before any app restart)
     hub.put("/api/admin/connections/docs-s3/bindings", json={"bindings": []})
     assert b.get("/_hub/storage/docs-s3/list", headers=h(new)).status_code in (401, 404)
@@ -712,7 +714,7 @@ def test_provision_idempotent_with_undo_and_deprovision(hub: TestClient) -> None
     # the connection appears on the page and the app receives the broker variables
     html = hub.get("/admin/connections").text
     assert 'data-conn-storage-row="inventory|producao"' in html and "app-inventory" in html
-    assert "HUB_STORAGE_TOKEN_INVENTORY_PRODUCAO" in {v["name"] for v in hub.get("/api/admin/env").json()}
+    assert "HUB_CONNECTIONS_INVENTORY_PRODUCAO" in {v["name"] for v in hub.get("/api/admin/env").json()}
     # deprovisioning requires the bucket name; with objects, also force (no password: Entra users have none)
     fake_be = FakeBackend()
     conns.clients["app-inventory"] = (c["rev"], cast(Backend, fake_be))
@@ -726,7 +728,7 @@ def test_provision_idempotent_with_undo_and_deprovision(hub: TestClient) -> None
         deprov({"confirm": "app-inventory"})
     res = deprov({"confirm": "app-inventory", "force": True})
     assert res["removed"] and not conns.all() and not mc.buckets and not mc.users and not conns.storage
-    assert "HUB_STORAGE_TOKEN_INVENTORY_PRODUCAO" not in {v["name"] for v in hub.get("/api/admin/env").json()}
+    assert "HUB_CONNECTIONS_INVENTORY_PRODUCAO" not in {v["name"] for v in hub.get("/api/admin/env").json()}
     with pytest.raises(ConnError, match="Nenhum armazenamento"):
         deprov({"confirm": "app-inventory"})
     # failure midway rolls back in reverse order and leaves no trace; the secret never leaks into the message

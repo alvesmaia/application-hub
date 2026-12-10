@@ -54,6 +54,16 @@ cd <id-do-app> && uv sync
 - E-mail: `await hub_sdk.mail.send(to, subject, html=..., attachments=[mail.Attachment(...)])` sends from the
   hub's single service mailbox (Microsoft 365); the app must be bound to the hub's e-mail connection
   ([Contract §22.2](@HUB@/dev/docs/contrato.md)). Never bring your own SMTP/Graph credentials.
+- Aprovações (approvals in the hub's Inbox, [Contract §20](@HUB@/dev/docs/contrato.md); SDK of hub 0.26+):
+  - single step: `outbox.approval_request(user, approval_id, title, link=…, to_roles=[…])` written in the action's
+    transaction, and `sdk.approvals = decide` applying the result once (`approvals.AlreadyDecided` → 409);
+  - stages: `stages=[approvals.stage(roles=[…]), approvals.stage(users=[e-mail, …], rule="all")]` (`rule` =
+    `"any"`, `"all"` or a number); the app is called once, with the final result and `d.history`;
+  - attachments: `att = await approvals.upload_attachment(name, data, content_type)` before the transaction, then
+    `approval_request(..., attachments=[att])` (25 MB each, up to 10; production only; every app has the broker);
+  - sidebar: `render.approvals_nav(app_id)` in `AppInfo.nav` opens the hub page `/approvals?app=<id>`; or a
+    screen of its own from its own records. No approve buttons of its own.
+  - Example: the Service Desk sample app (single step when opening a ticket; 2 stages + attachment from its menu).
 
 ## 5. Verify
 
@@ -169,7 +179,7 @@ differs from the original or `app_css` was edited by hand. A Tailwind app keeps 
   |---|---|
   | search box (global) | the hub has no global search: keep the app's search as a page of its own (a sidebar item) or, inside a list, as its filter bar (`data-hub-filter` or a `GET` form) |
   | notifications bell, unread counter | the hub's Inbox: `hub_sdk.outbox.notification(user, title, link=…, to_roles=[…] or to_users=[…])` (§20; empty = only the user who caused it), written with `sdk.outbox.in_transaction(conn, ev)` in the action's transaction; no bell of its own. Alerts the original had for other people need `to_roles`; under `hub dev` the user has one role (`hub dev --role "<role>"`, default `Administrador`) |
-  | approval workflow (approve/reject, chain of approvers) | the hub's Inbox: `hub_sdk.outbox.approval_request(user, approval_id, title, stages=[approvals.stage(users=[…]), approvals.stage(roles=[…], rule="all")])` (§20; `rule` = `"any"`, `"all"` or a number) and `sdk.approvals = fn` applying the final result (`d.history` has every decision); no approve buttons of its own. Files for the approvers: `att = await approvals.upload_attachment(name, data, content_type)` then `approval_request(..., attachments=[att])` (needs the broker; 25 MB each, up to 10). To list them in the sidebar: `approvals_nav(app_id)` (from `hub_sdk.render`) in `AppInfo.nav` opens the hub page `/approvals?app=<id>`, or a screen of its own from its own records |
+  | approval workflow (approve/reject, chain of approvers) | the hub's Inbox - see «Aprovações» in [4. Develop](#4-develop) |
   | user menu, profile, logout, language, theme | the hub's header (identity from `x-hub-user`); the app shows none of them |
   | company name / logo | the sidebar brand of the original markup, or `AppInfo(name, tagline, icon)` (tile colors `--app-brand`/`--app-on-brand`, §29) |
   | settings, help, "about" links | items of the app's sidebar |

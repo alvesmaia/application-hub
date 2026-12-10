@@ -219,18 +219,19 @@ class ConnStore:
 
     # ---- broker managed variables -----------------------------------------------------------
     async def sync_env(self, actor: str, broker_url: str) -> None:
-        """Reflects the links in the managed variables (restart pending, as with ordinary variables)."""
+        """Every app × environment gets a broker token and the broker address (approval attachments and e-mail
+        use the broker even with no connection); the connections list only while something is bound."""
         cfg = self.admin.cfg
         bound: dict[tuple[str, str], list[str]] = {}
         for c in self.items:
             for b in c["bindings"]:
                 bound.setdefault((b["app"], b["env"]), []).append(f"{c['name']}={c['kind']}")
         existing = {v["name"] for v in await cfg.env_list()}
-        for app in self.apps:
-            for env, _ in APP_ENVS:
-                await self._sync_pair(actor, app, env, bound.get((app, env)), existing)
-        urls = [{"app": a, "env": e} for a, e in sorted(bound)]
-        if urls:
+        pairs = sorted((app, env) for app in self.apps for env, _ in APP_ENVS)
+        for app, env in pairs:
+            await self._sync_pair(actor, app, env, bound.get((app, env)), existing)
+        if pairs:
+            urls = [{"app": a, "env": e} for a, e in pairs]
             await cfg.upsert_managed(
                 actor,
                 {"name": STORAGE_URL_ENV, "value": broker_url, "kind": "publica", "bindings": urls},
@@ -242,15 +243,14 @@ class ConnStore:
     async def _sync_pair(
         self, actor: str, app: str, env: str, names: list[str] | None, existing: set[str]
     ) -> None:
-        """Connections list + broker token of one app × environment; both removed when nothing is bound."""
+        """Broker token (always) + connections list (removed when nothing is bound) of one app × environment."""
         cfg = self.admin.cfg
         suffix = f"{env_suffix(app)}_{env_suffix(env)}"
-        list_name, tok_name = f"{CONNECTIONS_ENV}_{suffix}", f"{STORAGE_TOKEN_ENV}_{suffix}"
-        pair = {"app": app, "env": env}
+        list_name, pair = f"{CONNECTIONS_ENV}_{suffix}", {"app": app, "env": env}
+        await self._ensure_token(actor, f"{STORAGE_TOKEN_ENV}_{suffix}", pair)
         if names is None:
-            for n in (list_name, tok_name):
-                if n in existing:
-                    await cfg.env_delete(actor, n)
+            if list_name in existing:
+                await cfg.env_delete(actor, list_name)
             return
         await cfg.upsert_managed(
             actor,
@@ -263,18 +263,21 @@ class ConnStore:
             },
             "Conexões do app atualizadas",
         )
-        if await cfg.managed_var(tok_name) is None:
-            await cfg.upsert_managed(
-                actor,
-                {
-                    "name": tok_name,
-                    "value": secrets.token_hex(32),
-                    "kind": "secreta",
-                    "bindings": [pair],
-                    "inject_as": STORAGE_TOKEN_ENV,
-                },
-                "Token do broker de armazenamento gerado",
-            )
+
+    async def _ensure_token(self, actor: str, name: str, pair: dict[str, str]) -> None:
+        if await self.admin.cfg.managed_var(name) is not None:
+            return
+        await self.admin.cfg.upsert_managed(
+            actor,
+            {
+                "name": name,
+                "value": secrets.token_hex(32),
+                "kind": "secreta",
+                "bindings": [pair],
+                "inject_as": STORAGE_TOKEN_ENV,
+            },
+            "Token do broker de armazenamento gerado",
+        )
 
     async def token_owner(self, token: str) -> tuple[str, str] | None:
         """(app, environment) that owns the broker token: only the token MANAGED and linked exactly to that pair counts;
@@ -300,7 +303,7 @@ class ConnStore:
     async def rotate_token(self, actor: str, app: str, env: str) -> None:
         name = f"{STORAGE_TOKEN_ENV}_{env_suffix(app)}_{env_suffix(env)}"
         if await self.admin.cfg.managed_var(name) is None:
-            raise ConnError("Este app não tem token do broker nesse ambiente (vincule uma conexão).", 404)
+            raise ConnError("Este app não tem token do broker nesse ambiente.", 404)
         await self.admin.cfg.rotate_managed(
             actor, name, secrets.token_hex(32), "Token do broker de armazenamento rotacionado"
         )

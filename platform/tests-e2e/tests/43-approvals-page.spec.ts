@@ -3,8 +3,8 @@ import { apiAs, json, newRoleContext, openApp, stateFile, uniq } from './helpers
 
 // Approvals pages (/approvals, /approvals/{id}): a Service Desk request (outbox → hub) is listed under
 // "Para decidir", opened and approved from its page; the Inbox item links to that page and the requester
-// follows it under "Solicitadas por mim". Multi-stage handover and the e-mails are covered by the
-// integration tests (tests/test_approval_pages.py): the demo apps only publish single-step requests.
+// follows it under "Solicitadas por mim". Two stages with an attachment: 44-approvals-stages; the e-mails:
+// integration tests (tests/test_approval_pages.py).
 test.use({ storageState: stateFile('admin') });
 test.describe.configure({ mode: 'serial' });
 

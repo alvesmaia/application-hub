@@ -33,7 +33,7 @@ export const APP_ROUTES: Record<string, string[]> = {
 const EXCLUDE = [
   /^\/logout/, /^\/api\//, /^\/_frag\//, /^\/_hub\//, /^\/assets\//, /^\/auth\//, /^\/oauth\//, /^\/mcp/,
   /^\/(healthz|readyz|metrics)/, /\.(csv|json|xlsx|xls|pdf|zip|tar|gz|txt|ndjson|svg|png)$/i,
-  /\/(download|export|logout)(\/|$)/,
+  /\/(download|export|logout|attachments)(\/|$)/,
   /\/(revoke|delete|remove|stop|start|restart|rotate|deprovision|confirm|decide|read|approve|block-client|unblock-client|remove-client|revoke-grant|test|archive)(\/|$)/,
   /e2e-hostil/, // test-only route (HUB_DEMO_E2E_HOSTILE) - hostile HTML on purpose
 ];

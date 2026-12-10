@@ -409,5 +409,13 @@
 ["Distribuir novos chamados de acordo com a disponibilidade da equipe.", "Distribute new tickets according to the team's availability."],
 ["Receber um lembrete 15 minutos antes do prazo.", "Get a reminder 15 minutes before the deadline."],
 ["Salvar preferências", "Save preferences"],
-["UTC", "UTC"]
+["UTC", "UTC"],
+["Pedir aprovação em 2 etapas", "Request 2-stage approval"],
+["Aprovação pedida", "Approval requested"],
+["2 etapas · resumo do chamado anexado", "2 stages · ticket summary attached"],
+["Aprovação não pedida", "Approval not requested"],
+["Só chamados abertos pedem aprovação.", "Only open tickets can request approval."],
+["Este chamado já teve um pedido de aprovação.", "This ticket already had an approval request."],
+["Anexo não enviado", "Attachment not sent"],
+["Erro ao pedir aprovação", "Could not request approval"]
 ]

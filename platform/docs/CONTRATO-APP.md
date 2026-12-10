@@ -142,7 +142,8 @@ Dynamic responses **must** have `Cache-Control: no-store`.
 | `HUB_HEAVY_MAX` | slots for heavy operations (default 2) |
 | `HUB_JOB_LEASE_S` | task lease (default 30; compose 15) |
 | `HUB_APP_VERSION_MARKER` | build marker (goes into `x-app-version`) |
-| `HUB_CONNECTIONS`, `HUB_STORAGE_URL`, `HUB_STORAGE_TOKEN` | storage connections bound to the app × environment and access to the hub's broker (wave 10, item 22) |
+| `HUB_STORAGE_URL`, `HUB_STORAGE_TOKEN` | access to the hub's broker - every app × environment (§22) |
+| `HUB_CONNECTIONS` | storage connections bound to the app × environment (§22) |
 | others | variables bound to the app × environment in Aplicações › Variáveis (Applications › Variables) |
 
 ## 6. Internal endpoints `/{id}/_hub/*`
@@ -499,6 +500,20 @@ The hub's JSON: `GET /api/me/approvals` (what I decide now, asked for or decided
 (stages with state, history; participants and `ver_auditoria` only, others **404**); deciding stays
 `POST /api/me/inbox/{id}/decide` (answers `"pending"` while stages remain).
 
+**Attachments.** The app uploads each file before publishing the request (every app has the broker token, §22): `POST {HUB_STORAGE_URL}/_hub/approvals/attachments?name=<file name>`
+(broker token, raw body with `Content-Type` and `Content-Length`; name of letters, digits, space and `. , ( ) + - _`,
+up to 120 characters) → **201** `{"id": "att_…", "name", "size", "content_type"}`; 400 bad name, 411 no length,
+413 over 25 MB, 429 over 100 uploads waiting for a request, 503 without the hub's object store. The hub keeps the
+bytes in its own bucket (`hub-approvals`, key `<app>/<env>/<id>`), never in the app's. The request lists the ids in
+`meta.attachments` (at most 10; SDK `approval_request(..., attachments=[...])`, `hub_sdk.approvals.upload_attachment`);
+at ingest each id must have been uploaded by the **same app in production** and not used by another request -
+otherwise the whole request is **dropped** (WARN in the logs), never shown without the files. Participants (same
+rule as `GET /api/me/approvals/{id}`; others get 404) download them from the detail page,
+`GET /approvals/{id}/attachments/{att_id}`, always as a download (`Content-Disposition: attachment`,
+`X-Content-Type-Options: nosniff`), each download audited (who, request, file name). E-mails carry no files, only
+their count. Retention: an upload not bound within 24 h is deleted; a bound file lives as long as its Inbox item
+(the leader's minute sweep deletes the files of items pruned from the Inbox).
+
 **Approvals pages and e-mail.** The hub shows the same requests at `/approvals` (filters *To decide*, *Requested
 by me*, *Decided*; `?app=<id>` limits it to one app) and `/approvals/{id}` (body, link into the app, stage
 timeline, history, Approve/Reject with a comment); non-participants get **404**, and a signed-out visitor goes
@@ -510,7 +525,8 @@ requester; and the requester at the final result (with the comment). Account hol
 account › Notification preferences › Approvals › E-mail). The e-mail links to `{HUB_PUBLIC_URL}/approvals/{id}`
 and carries **no** approve/reject action (deciding requires signing in); its language is the person's hub
 language, else pt-BR. Each send (or failure) is audited with the count, never the addresses or the body.
-Two ways for an app to list approvals in its own sidebar: (a) the hub page, with the SDK item
+
+**In the app's sidebar**, two options: (a) the hub page, with the SDK item
 `hub_sdk.render.approvals_nav(app_id)` (`NavItem` with `href="/approvals?app=<id>"`) in `AppInfo.nav`; or (b) its own
 screen from its own data - it already records each request and receives the final result (and `history`) in
 `POST /{id}/_hub/approvals/{approval_id}`; there is no extra server-to-server API for this.
@@ -529,27 +545,15 @@ of two simultaneous ones, only one calls the app (the other gets 409); `sending`
 (or after a hub restart) goes back to "Falha ao avisar" (Failed to notify) so it can be decided again - which is why the
 endpoint **must** be idempotent (409 with the current state).
 
-**Attachments.** The app uploads each file before publishing the request: `POST {HUB_STORAGE_URL}/_hub/approvals/attachments?name=<file name>`
-(broker token, raw body with `Content-Type` and `Content-Length`; name of letters, digits, space and `. , ( ) + - _`,
-up to 120 characters) → **201** `{"id": "att_…", "name", "size", "content_type"}`; 400 bad name, 411 no length,
-413 over 25 MB, 429 over 100 uploads waiting for a request, 503 without the hub's object store. The hub keeps the
-bytes in its own bucket (`hub-approvals`, key `<app>/<env>/<id>`), never in the app's. The request lists the ids in
-`meta.attachments` (at most 10; SDK `approval_request(..., attachments=[...])`, `hub_sdk.approvals.upload_attachment`);
-at ingest each id must have been uploaded by the **same app in production** and not used by another request -
-otherwise the whole request is **dropped** (WARN in the logs), never shown without the files. Participants (same
-rule as `GET /api/me/approvals/{id}`; others get 404) download them from the detail page,
-`GET /approvals/{id}/attachments/{att_id}`, always as a download (`Content-Disposition: attachment`,
-`X-Content-Type-Options: nosniff`), each download audited (who, request, file name). E-mails carry no files, only
-their count. Retention: an upload not bound within 24 h is deleted; a bound file lives as long as its Inbox item
-(the leader's minute sweep deletes the files of items pruned from the Inbox).
-
 **Inbox limits per app** (the excess is confirmed and discarded, with WARN and an alert):
 120 items/min per app (`HUB_INBOX_APP_RATE`), 30/min per (app, recipient)
 (`HUB_INBOX_RCPT_RATE`), 1 000 informational items retained per app, 500 pending requests per app;
 global ceiling of 5 000 items that **never** removes pending requests.
 
-SDK: `hub_sdk.outbox.notification`/
-`approval_request` (`stages=`) and `hub_sdk.approvals` (`stage`, `NotFound`, `AlreadyDecided`, `Forbidden`).
+SDK: `hub_sdk.outbox.notification`/`approval_request` (`stages=`, `attachments=`), `hub_sdk.approvals` (`stage`,
+`upload_attachment`, `NotFound`, `AlreadyDecided`, `Forbidden`) and `hub_sdk.render.approvals_nav`. Example: the
+Central de Serviços (Service Desk) asks a single-step approval when opening a ticket and a two-stage one with the
+ticket summary attached from the ticket's menu.
 Tasks: `final_events` writes notifications into the
 final state of the task (e.g. "Importação concluída" (Import completed)).
 
@@ -570,8 +574,9 @@ The app stores files (attachments, documents) through **a single interface** of 
 «Aplicações › Conexões» (Applications › Connections) (SharePoint via Microsoft Graph, or
 S3) and bound to the app × environment - like connection strings.
 
-**Variables** (injected when there is at least one connection bound to the app × environment; changing the
-bindings leaves the app with "reinício pendente" (restart pending) - "Aplicar (reiniciar)" (Apply (restart)) as with variables):
+**Variables** (`HUB_STORAGE_URL` and `HUB_STORAGE_TOKEN` for every app × environment - approval attachments and
+e-mail use the broker too; `HUB_CONNECTIONS` only while a connection is bound; changing the bindings leaves the app
+with "reinício pendente" (restart pending) - "Aplicar (reiniciar)" (Apply (restart)) as with variables):
 
 | Variable | Contents |
 |---|---|

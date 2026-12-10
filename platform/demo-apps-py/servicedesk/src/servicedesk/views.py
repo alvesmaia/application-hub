@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi.responses import Response
-from hub_sdk.render import html
+from hub_sdk.render import approvals_nav, html
 
 from servicedesk.model import (
     CATEGORIES,
@@ -25,11 +25,15 @@ REPORTS_ICON = (
 )
 
 
+APPROVALS = approvals_nav("servicedesk")
+
+
 def inject_nav(body: str, section: str, base: str) -> str:
-    """\"Reports\" item in the Service Center sidebar (on all pages)."""
+    """\"Reports\" item in the Service Center sidebar (on all pages); \"Approvals\" opens the hub's page of the
+    app's requests (``approvals_nav``) instead of the mockup screen."""
     active = "active" if section == "reports" else ""
     item = f'<a class="nav-item {active}" href="{base}/reports">{REPORTS_ICON}<span>Relatórios</span></a>'
-    out = body
+    out = body.replace(f'href="{base}/approvals"', f'href="{APPROVALS.href}"')
     if section == "reports":
         out = out.replace('class="nav-item active"', 'class="nav-item "')
     for marker in (
@@ -67,7 +71,16 @@ def row_html(t: Any, base: str, msg: str = "") -> str:
         f'<form class="hub-inline" method="post" action="{base}/requests/{i}" data-hub-target="#ticket-{i}">'
         f'<input type="hidden" name="version" value="{t["version"]}">'
         f'<label>Alterar status<select name="status">{statuses}</select></label>'
-        '<button type="submit" class="secondary-button">Salvar</button></form></div></details></td></tr>'
+        '<button type="submit" class="secondary-button">Salvar</button></form>'
+        f"{_staged_form(i, base) if t['status'] == 'Aberto' else ''}</div></details></td></tr>"
+    )
+
+
+def _staged_form(i: int, base: str) -> str:
+    """Two-stage approval with the ticket summary attached (routes/staged.py)."""
+    return (
+        f'<form class="hub-inline" method="post" action="{base}/requests/{i}/approval" data-hub-target="#ticket-{i}">'
+        '<button type="submit" class="secondary-button">Pedir aprovação em 2 etapas</button></form>'
     )
 
 
