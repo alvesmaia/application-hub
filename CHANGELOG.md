@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-10
+
 ### Added
 - Multi-stage approvals: `approval_request(..., stages=[...])` (SDK helper `hub_sdk.approvals.stage`) with up to
   10 ordered stages, each with users (e-mail) and/or roles and a rule `any`, `all` or `{"min": N}`. Any rejection is
