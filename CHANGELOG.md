@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-10
+
 ### Added
 - Approval attachments: the app uploads each file through the broker (`POST /_hub/approvals/attachments?name=…`,
   raw body; SDK `hub_sdk.approvals.upload_attachment`) and lists the ids in `approval_request(..., attachments=[...])`.
