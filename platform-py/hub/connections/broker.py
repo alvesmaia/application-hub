@@ -16,8 +16,17 @@ from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from hub.admin.store import AdminStore
-from hub.connections import broker_mail
-from hub.connections.broker_ctx import BrokerCtx, bctx, bearer, clip, fail
+from hub.connections import broker_approvals, broker_mail
+from hub.connections.broker_ctx import (
+    BrokerCtx,
+    bctx,
+    bearer,
+    clip,
+    declared_length,
+    fail,
+    limited,
+    upload_ctype,
+)
 from hub.connections.broker_ctx import Caller as Caller
 from hub.connections.broker_ctx import parse_cidrs as parse_cidrs
 from hub.connections.broker_ctx import source_allowed as source_allowed
@@ -25,6 +34,7 @@ from hub.connections.broker_ctx import who_of as who_of
 from hub.connections.sql import SQL_KINDS, SqlBackend, SqlError, sql_hash
 from hub.connections.store import ConnError, ConnStore, link_policy
 from hub.storage import Body, StorageError, clean_file
+from hub.ux.approval_files import ApprovalFiles
 
 router = APIRouter()
 
@@ -114,34 +124,13 @@ async def download(request: Request, name: str, path: str = "", b: BrokerCtx = D
     return StreamingResponse(body(), media_type=ctype, headers=headers)
 
 
-def _declared_length(request: Request) -> int | None:
-    raw_len = request.headers.get("content-length", "")
-    return int(raw_len) if raw_len.isdigit() else None
-
-
-def _upload_ctype(request: Request) -> str:
-    ctype = request.headers.get("content-type", "")
-    if not ctype or len(ctype) > 200 or "\r" in ctype or "\n" in ctype:
-        return "application/octet-stream"
-    return ctype
-
-
-async def _limited(request: Request, length: int) -> AsyncIterator[bytes]:
-    seen = 0
-    async for chunk in request.stream():
-        seen += len(chunk)
-        if seen > length:
-            raise StorageError("invalid", "O corpo é maior que o tamanho declarado (Content-Length).")
-        yield chunk
-
-
 @router.put("/_hub/storage/{name}/content")
 async def upload(request: Request, name: str, path: str = "", b: BrokerCtx = Depends(bctx)) -> Response:
     c = await b.authorize(request, name, "enviar", ("upload",))
     if isinstance(c, JSONResponse):
         return c
     shown = clip(path, 200)
-    length = _declared_length(request)
+    length = declared_length(request)
     if length is None:
         return await c.fail(
             "enviar",
@@ -156,14 +145,14 @@ async def upload(request: Request, name: str, path: str = "", b: BrokerCtx = Dep
             413,
             f"Arquivo acima do limite desta conexão ({c.conn['max_upload_mb']} MB).",
         )
-    ctype = _upload_ctype(request)
+    ctype = upload_ctype(request)
     try:
         clean_file(path)  # path validated before reading the body
     except StorageError as e:
         return await c.storage_fail("enviar", shown, e)
     detail = f"{shown} · {length} bytes · {ctype}"
     try:
-        item = await c.backend.upload(path, length, ctype, Body(_limited(request, length)))
+        item = await c.backend.upload(path, length, ctype, Body(limited(request, length)))
     except StorageError as e:
         return await c.storage_fail("enviar", detail, e)
     c.release()
@@ -264,12 +253,17 @@ async def not_found(request: Request, exc: Any) -> Response:
     return fail(404, "Rota desconhecida.")
 
 
-def build_broker(store: ConnStore, admin: AdminStore, key: bytes) -> FastAPI:
+def build_broker(
+    store: ConnStore, admin: AdminStore, key: bytes, files: ApprovalFiles | None = None
+) -> FastAPI:
+    """`files`: where approval attachments go (`/_hub/approvals/attachments`); `None` refuses them (503)."""
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.broker = b = BrokerCtx(store, admin, key)
+    app.state.approval_files = files
     app.middleware("http")(b.source_guard)
     app.include_router(router)
     app.include_router(broker_mail.router)
+    app.include_router(broker_approvals.router)
     app.add_exception_handler(404, not_found)
     return app
 

@@ -24,7 +24,7 @@ from hub.connections.conn_model import ConnError
 from hub.storage import StorageError
 from hub.ux import approval_flow as flow
 from hub.ux.store import Prefs
-from hub.ux.texts import parse_lang, t
+from hub.ux.texts import parse_lang, t, tn
 
 log = logging.getLogger("hub.approval_mail")
 MAX_MAILS = 50
@@ -136,6 +136,8 @@ def message(
     ]
     if event != "pending" and it["approval"]["comment"]:
         parts.append(f"<p>{escape(t('approvals.comment', lang))}: {escape(it['approval']['comment'])}</p>")
+    if n := len((it["approval"] or {}).get("attachments", [])):  # the files stay in the hub: only the count
+        parts.append(f"<p>{escape(tn('mail.ap_attachments', n, lang))}</p>")
     parts.append(f'<p><a href="{escape(url)}" style="{_BUTTON}">{escape(t("mail.ap_open", lang))}</a></p>')
     return subject, "".join(parts)
 

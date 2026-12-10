@@ -5,12 +5,15 @@ Inbox route (`/api/me/inbox/{id}/decide`), also from the detail page (the Inbox'
 from __future__ import annotations
 
 from typing import Any, cast
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 
+from hub.storage import StorageError
 from hub.ux import approval_flow as flow
 from hub.ux import approval_view as view
+from hub.ux.approval_files import ApprovalFiles
 from hub.ux.inbox import InboxStore, Who, can_decide, now_ms, targets
 from hub.ux.inbox_routes import InboxCtx, ctx, err, who_of
 from hub.ux.pager import paginate
@@ -95,15 +98,22 @@ def _rows(request: Request) -> list[dict[str, Any]]:
     return sorted(rows, key=lambda r: -int(r["at"]))
 
 
-def _detail(request: Request, item_id: str) -> dict[str, Any] | None:
-    """The request's detail, or `None` when it does not exist or `who` does not take part in it."""
+def _visible(request: Request, item_id: str) -> tuple[int, dict[str, Any]] | None:
+    """(id, item) of a request `who` takes part in; `None` when it does not exist or is not theirs to see."""
     n = item_id.removeprefix("i:")
     inbox = cast(InboxStore, request.app.state.inbox)
     it = inbox.item(int(n)) if n.isdigit() else None
-    who = who_of(request)
-    if not it or it["kind"] != "approval" or not it["approval"] or not _may_see(it, who):
+    if not it or it["kind"] != "approval" or not it["approval"] or not _may_see(it, who_of(request)):
         return None
-    return approval_detail(int(n), it, who, _app_name(request, it["app"]))
+    return int(n), it
+
+
+def _detail(request: Request, item_id: str) -> dict[str, Any] | None:
+    found = _visible(request, item_id)
+    if found is None:
+        return None
+    n, it = found
+    return approval_detail(n, it, who_of(request), _app_name(request, it["app"]))
 
 
 router = APIRouter()
@@ -145,3 +155,28 @@ async def approval_page(request: Request, item_id: str, c: InboxCtx = Depends(ct
     a = view.detail_view(d, request.state.lang, now_ms()) if d else None
     page = c.page_ctx(request) | {"a": a}
     return c.templates.TemplateResponse(request, "approval_detail.html", page, status_code=200 if a else 404)
+
+
+@router.get("/approvals/{item_id}/attachments/{att_id}")
+async def approval_attachment(request: Request, item_id: str, att_id: str) -> Response:
+    """One attachment of a request, for its participants only (else 404); always a download, never shown inline."""
+    found = _visible(request, item_id)
+    shown = found[1]["approval"].get("attachments", []) if found else []
+    att = next((a for a in shown if a["id"] == att_id), None)
+    if found is None or att is None:
+        return err(404, "Anexo não encontrado.")
+    try:
+        length, stream = await cast(ApprovalFiles, request.app.state.approval_files).open(att_id)
+    except StorageError as e:
+        return err(e.status, e.message)
+    it = found[1]
+    await request.app.state.admin.audit(
+        request.state.user["name"], "Aprovações: anexo baixado", f"{it['title']} · {att['name']}", icon="users",
+        scope=it["app"],
+    )  # fmt: skip
+    headers = {
+        "content-disposition": f"attachment; filename*=UTF-8''{quote(att['name'], safe='')}",
+        "x-content-type-options": "nosniff",
+        "cache-control": "private, no-store",
+    } | ({"content-length": str(length)} if length is not None else {})
+    return StreamingResponse(stream, media_type=att["content_type"], headers=headers)

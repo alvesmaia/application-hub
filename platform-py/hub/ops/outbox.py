@@ -16,10 +16,10 @@ from fastapi import FastAPI
 
 from hub.admin.store import OutboxIngest
 from hub.ops.leader import Leader
+from hub.ux import approval_files, approval_mail
 from hub.ux import approval_flow as flow
-from hub.ux import approval_mail
 from hub.ux.applink import safe_app_link
-from hub.ux.inbox import approval_of, item_of, now_ms
+from hub.ux.inbox import InboxError, approval_of, item_of, now_ms
 
 TOKEN_HEADER, PAGE, MAX_BODY = "x-hub-internal-token", 200, 1 << 20
 _ADMIN_PERMS = (1, 2, 3, 4)  # Users, Settings, Audit, Variables
@@ -53,14 +53,21 @@ def allowed_roles(asked: list[str], declared: list[str], admin: list[str]) -> li
 
 
 def approval_from(ev: dict[str, Any], allow_roles: RoleFilter) -> dict[str, Any] | bool | None:
-    """The item's `approval`: `None` for a notice, `False` when its `stages` are invalid (the item is dropped)."""
+    """The item's `approval`: `None` for a notice, `False` when its `stages` or `attachments` (upload ids, bound
+    by `InboxStore.push`) are invalid (the item is dropped)."""
     m: dict[str, Any] = ev["meta"] if isinstance(ev.get("meta"), dict) else {}
     aid = str(m.get("approval_id") or "")
     if ev.get("kind") != "approval_request" or not _APPROVAL_ID.match(aid):
         return None
-    if "stages" not in m:
-        return approval_of(aid)
-    return flow.staged_approval(approval_of(aid), m["stages"], allow_roles) or False
+    ids = approval_files.ids_of(m.get("attachments"))
+    ap = (
+        approval_of(aid)
+        if "stages" not in m
+        else flow.staged_approval(approval_of(aid), m["stages"], allow_roles)
+    )
+    if ap is None or ids is None:
+        return False
+    return ap | {"attachments": ids} if ids else ap
 
 
 def item_from_notice(
@@ -121,10 +128,16 @@ class Outbox:
         roles = self._roles(app_id, str_list(meta.get("to_roles"), 20))
         item = item_from_notice(app_id, ev, roles, lambda asked: self._roles(app_id, asked))
         if item is None:
-            self._warn(app_id, "[inbox] item sem destinatário permitido; descartado")
+            self._warn(
+                app_id, "[inbox] item sem destinatário permitido ou com etapas/anexos inválidos; descartado"
+            )
             return
         before = self.app.state.inbox.next_id
-        item_id = self.app.state.inbox.push(item)
+        try:
+            item_id = self.app.state.inbox.push(item)
+        except InboxError as e:
+            self._warn(app_id, f"[inbox] pedido com anexos inválidos; descartado: {cut(e.message, 300)}")
+            return
         if item["approval"] and item_id >= before:  # new (a repeated event returns the existing, older id)
             approval_mail.spawn(self.app, item_id, "pending")
 

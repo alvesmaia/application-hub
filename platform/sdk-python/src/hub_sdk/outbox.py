@@ -135,13 +135,20 @@ def approval_request(
     to_roles: list[str] | tuple[str, ...] = (),
     level: str = "warning",
     stages: list[dict[str, Any]] | None = None,
+    attachments: list[str] | tuple[str, ...] = (),
 ) -> Event:
     """Approval request: the decision comes back at ``POST /{app}/_hub/approvals/{approval_id}``
     (ver :mod:`hub_sdk.approvals`). ``stages`` (from :func:`hub_sdk.approvals.stage`, at most 10, in order)
-    makes it a multi-stage request: the hub validates them and ignores ``to_users``/``to_roles``."""
+    makes it a multi-stage request: the hub validates them and ignores ``to_users``/``to_roles``.
+    ``attachments``: ids from :func:`hub_sdk.approvals.upload_attachment` (at most 10); an id the hub does not
+    know for this app makes it drop the request (with a warning in its logs)."""
+    if len(attachments) > 10:
+        raise ValueError(f"at most 10 attachments per request, got {len(attachments)}")
     meta = _notice_meta(title, body, link, to_users, to_roles, level, approval_id)
     if stages is not None:
         meta["stages"] = stages
+    if attachments:
+        meta["attachments"] = list(attachments)
     return Event(
         kind=APPROVAL_REQUEST,
         user=_cut(user, 120),

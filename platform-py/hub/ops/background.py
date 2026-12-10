@@ -19,6 +19,7 @@ from hub.ops.outbox import Outbox
 from hub.ops.scheduler import Scheduler
 from hub.ops.supervisor import Supervisor
 from hub.state import StateDb
+from hub.storage import StorageError
 
 
 class Background:
@@ -71,12 +72,16 @@ class Background:
         return parts
 
     async def sweeps(self) -> None:
-        """From the leader, every minute: expired records in the state database, expired requests/confirmations, orphan jobs."""
+        """From the leader, every minute: expired records in the state database, expired requests/confirmations,
+        approval decisions stuck in `sending`, stale approval attachments, orphan jobs."""
         st, db = self.app.state, self.app.state.auth.db
         st.leader.ran("sweeps")
         if db:
             await db.sweep(now_ms())
         await mcp_sweep(self.app)
+        st.inbox.unstick(now_ms())
+        with contextlib.suppress(StorageError):  # object store down: the next minute tries again
+            await st.approval_files.sweep(now_ms())
         await st.ops_jobs.interrupt_dead()
         await self.recover_dead_restores()
 

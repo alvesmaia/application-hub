@@ -310,5 +310,5 @@
   - ✅ 4 · validar (hub-check --all, E2E, ui-sweep) e release
 - ✅ 180 · Aprovações: motor com etapas (cascata) e paralelas, aprovadores por usuário/papel/e-mail
 - ✅ 181 · Aprovações: página `/approvals/{id}`, lista por app (sidebar), Inbox e e-mail com link
-- ⬜ 182 · Aprovações: anexos (armazenamento do hub, só participantes)
+- ✅ 182 · Aprovações: anexos (armazenamento do hub, só participantes)
 - ⬜ 183 · Aprovações: SDK, guia de port, validação e release

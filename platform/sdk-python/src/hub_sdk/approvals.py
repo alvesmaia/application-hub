@@ -14,16 +14,26 @@
    (idempotently) and returns ``"approved"``/``"rejected"``. Already decided → raise
    :class:`AlreadyDecided` (409 with the current state); unknown → :class:`NotFound` (404);
    business rule → :class:`Forbidden` (403).
+
+Attachments: upload each file first with :func:`upload_attachment` (through the broker, so the app needs
+``HUB_STORAGE_URL``/``HUB_STORAGE_TOKEN``) and pass the ids in ``approval_request(..., attachments=[...])``.
+The hub keeps the files (up to 25 MB each, 10 per request) and its participants download them from the
+request's page; an upload not used by a request within 24 h is deleted.
 """
 
 from __future__ import annotations
 
+import asyncio
+import json
+import os
 import re
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import quote
 
 from hub_sdk.identity import Identity
+from hub_sdk.storage import StorageError, _call, _error, _retry_after
 
 APPROVE_PERMISSION = "aprovar_solicitacoes"
 _ID = re.compile(r"^[A-Za-z0-9_.:-]{1,80}$")
@@ -75,3 +85,22 @@ class Forbidden(Exception):
 
 
 ApprovalFn = Callable[[ApprovalDecision], Awaitable[str]]
+
+
+async def upload_attachment(name: str, content: bytes, content_type: str = "application/octet-stream") -> str:
+    """Stores one file in the hub for an approval request; returns its id (``att_…``) for
+    ``approval_request(attachments=[...])``. Raises :class:`hub_sdk.storage.StorageError` (400 bad name, 413 too
+    large, 429 too many uploads waiting for a request, 503 broker or object store unavailable)."""
+    base, token = os.environ.get("HUB_STORAGE_URL", ""), os.environ.get("HUB_STORAGE_TOKEN", "")
+    if not base or len(token) < 16:
+        raise StorageError(503, "Anexos indisponíveis: o app não tem o broker do hub (HUB_STORAGE_URL).")
+    url = f"{base.rstrip('/')}/_hub/approvals/attachments?name={quote(name, safe='')}"
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": content_type}
+    conn, resp = await _call("POST", url, headers, content, 120.0)
+    try:
+        raw = await asyncio.to_thread(resp.read)
+    finally:
+        conn.close()
+    if resp.status >= 300:
+        raise _error(resp.status, raw, _retry_after(resp))
+    return str(json.loads(raw)["id"])

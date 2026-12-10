@@ -85,9 +85,24 @@ def _history(h: dict[str, Any], lang: str, now: int) -> dict[str, Any]:
     }
 
 
+def size_text(n: int, lang: str) -> str:
+    if n < 1024 * 1024:
+        return f"{max(1, round(n / 1024))} KB"
+    mb = f"{n / 1024 / 1024:.1f} MB"
+    return mb if lang == "en" else mb.replace(".", ",")
+
+
+def _attachment(a: dict[str, Any], item: str, lang: str) -> dict[str, Any]:
+    return a | {
+        "size_text": size_text(int(a["size"]), lang),
+        "href": f"/approvals/{item}/attachments/{a['id']}",
+    }
+
+
 def detail_view(d: dict[str, Any], lang: str, now: int) -> dict[str, Any]:
-    """The detail (`approval_detail`) with its stage timeline and history in the language."""
+    """The detail (`approval_detail`) with its stage timeline, history and attachments in the language."""
     return _shown(d, lang, now) | {
         "stages": [_stage(i, s, lang) for i, s in enumerate(d["stages"])],
         "history": [_history(h, lang, now) for h in d["history"]],
+        "attachments": [_attachment(a, d["id"], lang) for a in d["attachments"]],
     }

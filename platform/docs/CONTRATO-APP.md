@@ -529,6 +529,20 @@ of two simultaneous ones, only one calls the app (the other gets 409); `sending`
 (or after a hub restart) goes back to "Falha ao avisar" (Failed to notify) so it can be decided again - which is why the
 endpoint **must** be idempotent (409 with the current state).
 
+**Attachments.** The app uploads each file before publishing the request: `POST {HUB_STORAGE_URL}/_hub/approvals/attachments?name=<file name>`
+(broker token, raw body with `Content-Type` and `Content-Length`; name of letters, digits, space and `. , ( ) + - _`,
+up to 120 characters) → **201** `{"id": "att_…", "name", "size", "content_type"}`; 400 bad name, 411 no length,
+413 over 25 MB, 429 over 100 uploads waiting for a request, 503 without the hub's object store. The hub keeps the
+bytes in its own bucket (`hub-approvals`, key `<app>/<env>/<id>`), never in the app's. The request lists the ids in
+`meta.attachments` (at most 10; SDK `approval_request(..., attachments=[...])`, `hub_sdk.approvals.upload_attachment`);
+at ingest each id must have been uploaded by the **same app in production** and not used by another request -
+otherwise the whole request is **dropped** (WARN in the logs), never shown without the files. Participants (same
+rule as `GET /api/me/approvals/{id}`; others get 404) download them from the detail page,
+`GET /approvals/{id}/attachments/{att_id}`, always as a download (`Content-Disposition: attachment`,
+`X-Content-Type-Options: nosniff`), each download audited (who, request, file name). E-mails carry no files, only
+their count. Retention: an upload not bound within 24 h is deleted; a bound file lives as long as its Inbox item
+(the leader's minute sweep deletes the files of items pruned from the Inbox).
+
 **Inbox limits per app** (the excess is confirmed and discarded, with WARN and an alert):
 120 items/min per app (`HUB_INBOX_APP_RATE`), 30/min per (app, recipient)
 (`HUB_INBOX_RCPT_RATE`), 1 000 informational items retained per app, 500 pending requests per app;
