@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.28.1] - 2026-12-11
+
 ### Fixed
 - Blue/green rollout dropped requests (HTTP 502, 3 to 98 of ~3,000 under load per run) while the candidate booted:
   it already answered to the shared names (the final name and the compose aliases), and Docker's DNS split them
