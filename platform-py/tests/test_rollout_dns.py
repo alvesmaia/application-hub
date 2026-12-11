@@ -77,3 +77,30 @@ def test_a_final_name_the_hub_cannot_reach_fails_the_deploy_with_the_cause(hub: 
     assert (
         reg.get("inventory").upstream == "http://app-hub-app-inventory__new:8080"
     )  # the route that still answers
+
+
+def test_no_request_reaches_a_candidate_that_is_not_ready(hub: TestClient, fake: FD) -> None:
+    """While the candidate boots, it already answers to the shared names (final name, compose aliases): Docker's
+    DNS splits them between it and the active container, and the share that hits the candidate got 502. The route
+    goes to addresses only one container has: the active one's IP first, then the ready candidate's."""
+    fake.cs["app-hub-app-inventory"].attrs["NetworkSettings"]["Networks"]["app-hub_default"] = {
+        "IPAddress": "10.9.0.4"
+    }
+    create = fake.api.create_container
+
+    def with_ip(image: str, name: str, **kw: object) -> None:
+        assert seen == ["http://10.9.0.4:8080"], (
+            "the route must leave the shared name before the candidate exists"
+        )
+        create(image, name, **kw)
+        fake.cs[name].attrs["NetworkSettings"]["Networks"]["app-hub_default"] = {"IPAddress": "10.9.0.9"}
+
+    fake.api.create_container = with_ip
+    reg = hub.app.state.gateway.registry  # type: ignore[attr-defined]
+    seen: list[str] = []
+    set_upstream = reg.set_upstream
+    reg.set_upstream = lambda app, url, version=None: (seen.append(url), set_upstream(app, url, version))
+    dep = upload(hub).json()["result"]["deployment"]
+    r = hub.post(f"/api/ops/deployments/{dep['id']}/approve?wait=true", headers=JSON).json()
+    assert r["status"] == m.IMPLANTADO, r
+    assert seen == ["http://10.9.0.4:8080", "http://10.9.0.9:8080", "http://app-hub-app-inventory:8080"]

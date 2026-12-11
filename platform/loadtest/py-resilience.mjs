@@ -2,11 +2,11 @@
 //
 //   HUB=http://localhost:8090 HUB_USER=… HUB_PASSWORD=… node loadtest/py-resilience.mjs zd|chaos [--rps 60] [--out arq.md]
 //
-// zd    constant load (GET /_frag/ativos/{dashboard,assets?q=…} through the hub) while: Aplicar (blue/green) ×2,
+// zd    constant load (GET /_frag/inventory/{dashboard,assets?q=…} through the hub) while: Aplicar (blue/green) ×2,
 //       deployment of a new version to production (import → approve) and Rollback; counts non-2xx responses.
-// chaos constant load on servicos + ativos while: `docker kill app-hub-app-servicos` ×2, `docker restart
+// chaos constant load on servicedesk + inventory while: `docker kill app-hub-app-servicedesk` ×2, `docker restart
 //       app-hub-web` ×1 and `docker restart app-hub-app-db` ×1; measures the time until it answers 200 again and checks that the database
-//       of servicos lost no rows.
+//       of servicedesk lost no rows.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,8 +49,8 @@ async function api(method, url, json, extra = {}) {
 
 // ---- load generator: RPS requests/s, 1 s windows ---------------------------------------
 const URLS = MODE === 'zd'
-  ? ['/_frag/ativos/dashboard', '/_frag/ativos/assets?q=NT-1']
-  : ['/_frag/servicos/dashboard', '/_frag/ativos/dashboard'];
+  ? ['/_frag/inventory/dashboard', '/_frag/inventory/assets?q=NT-1']
+  : ['/_frag/servicedesk/dashboard', '/_frag/inventory/dashboard'];
 const buckets = new Map(); // second → {n, ok, bad:[status]}
 let stop = false;
 async function worker(i) {
@@ -95,17 +95,17 @@ async function job(id) { for (let i = 0; i < 300; i++) { const j = (await api('G
 if (MODE === 'zd') {
   for (let i = 1; i <= 2; i++) {
     await phase(`Aplicar (blue/green) #${i}`, async () => {
-      const r = await api('POST', '/runtime/ativos/apply?env=producao', {});
+      const r = await api('POST', '/runtime/inventory/apply?env=producao', {});
       if (r.status !== 200) throw new Error(`apply HTTP ${r.status} ${JSON.stringify(r.json)}`);
     });
   }
   // New version deployment: reuses the current container's image (same image, new version in the manifest).
   const hubBin = process.env.HUB_BIN;
   if (hubBin) {
-    const id = docker('inspect', '-f', '{{.Image}}', own(`${CP}app-ativos`));
-    const image = `${process.env.ZD_IMAGE_NAME || 'hub-ativos'}@${id}`;
+    const id = docker('inspect', '-f', '{{.Image}}', own(`${CP}app-inventory`));
+    const image = `${process.env.ZD_IMAGE_NAME || 'hub-inventory'}@${id}`;
     const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'py-zd-'));
-    const src = path.join(here, '..', 'samples', 'src', 'ativos');
+    const src = path.join(here, '..', 'samples', 'src', 'inventory');
     fs.cpSync(src, dir, { recursive: true });
     const v = `2.9.${Math.floor(Date.now() / 1000) % 100000}`;
     const mf = path.join(dir, 'manifest.json');
@@ -129,17 +129,17 @@ if (MODE === 'zd') {
     });
   } else log('HUB_BIN não definido: pulei a implantação de versão nova (só Aplicar)');
 } else {
-  const dbRows = () => docker('exec', own(APPDB), 'psql', '-U', 'hub', '-d', 'servicos', '-tAc',
+  const dbRows = () => docker('exec', own(APPDB), 'psql', '-U', 'hub', '-d', 'app_servicedesk', '-tAc',
     "SELECT sum((xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', schemaname, tablename), false, true, '')))[1]::text::bigint) FROM pg_tables WHERE schemaname='public'");
   const before = dbRows();
-  log(`linhas do banco do servicos antes: ${before}`);
+  log(`linhas do banco do servicedesk antes: ${before}`);
   const recover = async (url, from) => { for (let i = 0; i < 240; i++) { try { const r = await fetch(`${HUB}${url}`, { headers: { cookie }, signal: AbortSignal.timeout(5000) }); if (r.status === 200) return (Date.now() - from) / 1000; } catch { /* still down */ } await wait(500); } return -1; };
   for (let i = 1; i <= 2; i++) {
-    await phase(`docker kill app-hub-app-servicos #${i}`, async () => {
-      const a = Date.now(); docker('kill', own(`${CP}app-servicos`));
-      const s = await recover('/_frag/servicos/dashboard', a);
-      if (s < 0) throw new Error('servicos não voltou em 120 s');
-      log(`  servicos voltou a responder 200 em ${s.toFixed(1)} s (supervisor/restart do Docker)`);
+    await phase(`docker kill app-hub-app-servicedesk #${i}`, async () => {
+      const a = Date.now(); docker('kill', own(`${CP}app-servicedesk`));
+      const s = await recover('/_frag/servicedesk/dashboard', a);
+      if (s < 0) throw new Error('servicedesk não voltou em 120 s');
+      log(`  servicedesk voltou a responder 200 em ${s.toFixed(1)} s (supervisor/restart do Docker)`);
     });
     await wait(10000);
   }
@@ -152,13 +152,13 @@ if (MODE === 'zd') {
   await wait(8000);
   await phase('docker restart app-hub-app-db (estado da plataforma e dos apps)', async () => {
     const a = Date.now(); docker('restart', own(APPDB));
-    for (let i = 0; i < 240; i++) { try { if ((await fetch(`${HUB}/_frag/ativos/dashboard`, { headers: { cookie }, signal: AbortSignal.timeout(3000) })).status === 200) break; } catch { /* still */ } await wait(500); }
+    for (let i = 0; i < 240; i++) { try { if ((await fetch(`${HUB}/_frag/inventory/dashboard`, { headers: { cookie }, signal: AbortSignal.timeout(3000) })).status === 200) break; } catch { /* still */ } await wait(500); }
     log(`  hub respondendo de novo ${((Date.now() - a) / 1000).toFixed(1)} s depois do restart do banco de estado`);
   });
   await wait(8000);
   const after = dbRows();
-  log(`linhas do banco do servicos depois: ${after} (${after === before ? 'iguais' : 'DIFERENTES'})`);
-  rows.push({ name: 'integridade do banco do servicos', secs: '-', n: Number(before), ok: Number(after), bad: after === before ? {} : { divergiu: 1 }, err: '' });
+  log(`linhas do banco do servicedesk depois: ${after} (${after === before ? 'iguais' : 'DIFERENTES'})`);
+  rows.push({ name: 'integridade do banco do servicedesk', secs: '-', n: Number(before), ok: Number(after), bad: after === before ? {} : { divergiu: 1 }, err: '' });
 }
 stop = true;
 await Promise.all(workers);

@@ -317,3 +317,9 @@
   - ✅ 2 · `deploy.sh`: instala na 1ª vez, depois atualiza sem parada só quando algo mudou
   - ✅ 3 · template do repo de deploy (workflow, `hub-version`, `environments/`, CODEOWNERS)
   - ✅ 4 · docs (IMPLANTACAO.md), testes, teste real e release
+- ✅ 185 · Validação pesada (v0.28.0, instância isolada)
+  - ✅ 1 · subir instância isolada (`iso-instance.sh up`)
+  - ✅ 2 · E2E completo (Playwright): 165 ok; 2 testes desatualizados corrigidos, axe instável (passou na repetição)
+  - ✅ 3 · ui-sweep completo: 0 achados fora da allowlist (404 de aprovação para não participante = regra)
+  - ✅ 4 · DR, zero downtime e chaos: bug de 502 no blue/green corrigido (rota por IP)
+  - ✅ 5 · derrubar e limpar

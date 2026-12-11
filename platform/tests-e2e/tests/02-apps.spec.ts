@@ -6,7 +6,8 @@ test.use({ storageState: stateFile('admin') });
 const APPS: Record<string, string[]> = {
   inventory: ['dashboard', 'assets', 'movements', 'reports', 'settings'],
   suppliers: ['dashboard', 'indicators', 'analysis', 'reports', 'settings'],
-  servicedesk: ['dashboard', 'requests', 'approvals', 'knowledge', 'reports', 'settings'],
+  // Approvals: the sidebar item opens the hub page (/approvals?app=servicedesk), not an app section.
+  servicedesk: ['dashboard', 'requests', 'knowledge', 'reports', 'settings'],
   // Wave 7 - Python/FastAPI app (hub-sdk-python): same shell, loader and skeleton.
 };
 

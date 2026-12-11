@@ -76,6 +76,18 @@
       "route": "^/apps/automations/runs/[^/]+$",
       "message": "status of 404",
       "reason": "Regra do app Automações: quem não é administrador só vê as próprias execuções; a execução de outra pessoa responde 404 (não revela que existe)."
+    },
+    {
+      "check": "http-status",
+      "route": "^/approvals/i:[0-9]+$",
+      "message": "HTTP 404",
+      "reason": "Regra das aprovações do hub: o pedido só abre para os participantes (solicitante e aprovadores); para os demais a página responde 404 (não revela que existe). A varredura descobre a rota com o admin e a visita também como Leitor."
+    },
+    {
+      "check": "console",
+      "route": "^/approvals/i:[0-9]+$",
+      "message": "status of 404",
+      "reason": "Mesmo caso: o 404 da página de aprovação para quem não participa do pedido."
     }
   ]
 }

@@ -2,10 +2,10 @@
 //
 //   HUB=http://localhost:8090 HUB_USER=admin@demo.local HUB_PASSWORD=… node loadtest/py-dr.mjs [--out arq.md]
 //
-// 1. measures the reference: `servicos` (provisioned servicos database: rows + md5 of each table) and
-//    `fornecedores` (3 new attachments in the bucket: sha256 of each one, downloaded by the app);
+// 1. measures the reference: `servicedesk` (provisioned servicedesk database: rows + md5 of each table) and
+//    `suppliers` (3 new attachments in the bucket: sha256 of each one, downloaded by the app);
 // 2. manual backup of both via the API (the "Fazer backup agora" button) and waits for it to finish;
-// 3. DISASTER: DROP DATABASE servicos and all objects of the `fornecedores` bucket;
+// 3. DISASTER: DROP DATABASE app_servicedesk and all objects of the `suppliers` bucket;
 // 4. restores via the API (the "Restaurar" button), measures the RTO and checks everything byte by byte + apps responding.
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -51,20 +51,20 @@ const api = async (method, url, json) => {
 
 const SUP = 'FOR-0284';
 async function attachmentsRef() {
-  const page = await http('GET', `/_frag/fornecedores/indicators?id=${SUP}`);
+  const page = await http('GET', `/_frag/suppliers/indicators?id=${SUP}`);
   const names = [...page.text.matchAll(/attachments\/([^"/]+)"/g)].map((m) => m[1]);
   const out = {};
   for (const n of [...new Set(names)].sort()) {
-    const r = await http('GET', `/_frag/fornecedores/suppliers/${SUP}/attachments/${n}`);
+    const r = await http('GET', `/_frag/suppliers/suppliers/${SUP}/attachments/${n}`);
     out[decodeURIComponent(n)] = `${r.status}:${sha(r.buf)}:${r.buf.length}`;
   }
   return out;
 }
 function dbRef() {
-  const tables = psql('servicos', "SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY 1").split('\n').filter(Boolean);
+  const tables = psql('app_servicedesk', "SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY 1").split('\n').filter(Boolean);
   const out = {};
   for (const t of tables) {
-    out[t] = psql('servicos', `SELECT count(*) || ':' || coalesce(md5(string_agg(md5(t::text), '' ORDER BY md5(t::text))), '-') FROM "${t}" t`);
+    out[t] = psql('app_servicedesk', `SELECT count(*) || ':' || coalesce(md5(string_agg(md5(t::text), '' ORDER BY md5(t::text))), '-') FROM "${t}" t`);
   }
   return out;
 }
@@ -75,17 +75,17 @@ for (let i = 0; i < 3; i++) {
   const fd = new FormData();
   const bytes = Buffer.concat([Buffer.from('%PDF-1.4\n'), crypto.randomBytes(20000 + i * 5000)]);
   fd.append('file', new Blob([bytes], { type: 'application/pdf' }), `dr-${Date.now()}-${i}.pdf`);
-  const r = await http('POST', `/_frag/fornecedores/suppliers/${SUP}/attachments`, fd, { 'idempotency-key': crypto.randomUUID() });
+  const r = await http('POST', `/_frag/suppliers/suppliers/${SUP}/attachments`, fd, { 'idempotency-key': crypto.randomUUID() });
   if (r.status >= 300) throw new Error(`upload ${r.status}: ${r.text.slice(0, 200)}`);
 }
 const ref = { db: dbRef(), att: await attachmentsRef() };
-log(`referência: servicos ${Object.keys(ref.db).length} tabelas (${Object.values(ref.db).map((v) => v.split(':')[0]).join('/')} linhas) · ${Object.keys(ref.att).length} anexos`);
+log(`referência: servicedesk ${Object.keys(ref.db).length} tabelas (${Object.values(ref.db).map((v) => v.split(':')[0]).join('/')} linhas) · ${Object.keys(ref.att).length} anexos`);
 if (Object.keys(ref.att).length < 3) throw new Error('anexos não encontrados na ficha do fornecedor');
 
 // ---- manual backup ---------------------------------------------------------------
 const maxBefore = Math.max(0, ...(await api('GET', '/backups')).json.history.map((b) => b.id));
 const done = {};
-for (const app of ['servicos', 'fornecedores']) {
+for (const app of ['servicedesk', 'suppliers']) {
   const r = await api('POST', `/backups/${app}/run`, {});
   if (![200, 202].includes(r.status)) throw new Error(`backup ${app}: ${r.status} ${JSON.stringify(r.json)}`);
 }
@@ -94,7 +94,7 @@ while (Object.keys(done).length < 2) {
   if (Date.now() - tB > 300000) throw new Error('backups não concluíram em 5 min');
   await wait(3000);
   for (const b of (await api('GET', '/backups')).json.history) {
-    if (b.id > maxBefore && !done[b.app] && ['servicos', 'fornecedores'].includes(b.app) && /Sob demanda|Manual|Agendado/.test(b.kind)) {
+    if (b.id > maxBefore && !done[b.app] && ['servicedesk', 'suppliers'].includes(b.app) && /Sob demanda|Manual|Agendado/.test(b.kind)) {
       if (b.status === 'Concluído') { done[b.app] = b; log(`backup ${b.app}: ${b.detail} · ${(b.size / 1048576).toFixed(1)} MiB em ${(b.duration_ms / 1000).toFixed(1)} s`); }
       if (b.status === 'Falhou') throw new Error(`backup de ${b.app} falhou: ${b.detail}`);
     }
@@ -103,15 +103,15 @@ while (Object.keys(done).length < 2) {
 
 // ---- disaster --------------------------------------------------------------------
 const tDisaster = Date.now();
-psql('postgres', 'DROP DATABASE servicos WITH (FORCE)');
-docker('exec', OBJ, 'sh', '-c', `mc alias set s http://127.0.0.1:9000 hubadmin ${OBJ_PASS} >/dev/null && mc rm --recursive --force s/fornecedores`);
+psql('postgres', 'DROP DATABASE app_servicedesk WITH (FORCE)');
+docker('exec', OBJ, 'sh', '-c', `mc alias set s http://127.0.0.1:9000 hubadmin ${OBJ_PASS} >/dev/null && mc rm --recursive --force s/suppliers`);
 const attAfterDisaster = await attachmentsRef();
-const broken = await http('GET', '/_frag/servicos/dashboard');
-log(`DESASTRE: DROP DATABASE servicos (servicos/dashboard → HTTP ${broken.status}), bucket fornecedores vazio (${Object.keys(attAfterDisaster).length} anexos visíveis)`);
+const broken = await http('GET', '/_frag/servicedesk/dashboard');
+log(`DESASTRE: DROP DATABASE app_servicedesk (servicedesk/dashboard → HTTP ${broken.status}), bucket suppliers vazio (${Object.keys(attAfterDisaster).length} anexos visíveis)`);
 
 // ---- restore -----------------------------------------------------------------
 const rto = {};
-await Promise.all(['servicos', 'fornecedores'].map(async (app) => {
+await Promise.all(['servicedesk', 'suppliers'].map(async (app) => {
   const t = Date.now();
   const r = await api('POST', `/backups/records/${done[app].id}/restore`, {});
   if (![200, 202].includes(r.status)) throw new Error(`restore ${app}: ${r.status} ${JSON.stringify(r.json)}`);
@@ -128,17 +128,17 @@ await Promise.all(['servicos', 'fornecedores'].map(async (app) => {
 }));
 let tOk = 0;
 for (let i = 0; i < 90; i++) {
-  const c = await http('GET', '/_frag/servicos/dashboard');
-  const f = await http('GET', `/_frag/fornecedores/indicators?id=${SUP}`);
+  const c = await http('GET', '/_frag/servicedesk/dashboard');
+  const f = await http('GET', `/_frag/suppliers/indicators?id=${SUP}`);
   if (c.status === 200 && f.status === 200) { tOk = Date.now(); break; }
   await wait(1000);
 }
 const after = { db: dbRef(), att: await attachmentsRef() };
 const rtAfter = (await api('GET', '/runtime')).json.apps.filter((x) => x.env === 'producao' && x.maintenance);
 const checks = [
-  ['tabelas do servicos: linhas + md5 de cada uma', JSON.stringify(ref.db) === JSON.stringify(after.db), `${Object.keys(after.db).length} tabelas`],
+  ['tabelas do servicedesk: linhas + md5 de cada uma', JSON.stringify(ref.db) === JSON.stringify(after.db), `${Object.keys(after.db).length} tabelas`],
   ['anexos byte a byte (sha256 pelo app)', JSON.stringify(ref.att) === JSON.stringify(after.att), `${Object.keys(after.att).length} anexos`],
-  ['apps respondendo depois (servicos/dashboard e ficha do fornecedor)', tOk > 0, tOk ? 'HTTP 200' : 'falhou'],
+  ['apps respondendo depois (servicedesk/dashboard e ficha do fornecedor)', tOk > 0, tOk ? 'HTTP 200' : 'falhou'],
   ['manutenção desligada no fim', rtAfter.length === 0, rtAfter.length ? 'ainda ligada' : 'desligada'],
 ];
 checks.forEach(([n, ok, d]) => log(`${ok ? 'OK ' : 'FALHOU'} ${n} - ${d}`));
