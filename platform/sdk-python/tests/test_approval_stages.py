@@ -53,3 +53,28 @@ async def test_staged_decision_carries_history_and_skips_the_permission_check() 
             headers={internal.TOKEN_HEADER: TOKEN, "x-hub-user": ident(("aprovar_solicitacoes",))},
         )
         assert legacy.status_code == 200 and app.state.seen["last"].history == ()
+
+
+def test_approval_url_is_the_hubs_stable_link_by_the_apps_id(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HUB_APP_ID", "compras")
+    monkeypatch.delenv("HUB_PUBLIC_URL", raising=False)
+    assert ap.approval_url("ct-1") == "/approvals/app/compras/ct-1"
+    assert (
+        ap.approval_url("ct-1", base="https://hub.corp.com/")
+        == "https://hub.corp.com/approvals/app/compras/ct-1"
+    )
+    monkeypatch.setenv("HUB_PUBLIC_URL", "https://hub.x")
+    assert ap.approval_url("ct-1", app_id="rh") == "https://hub.x/approvals/app/rh/ct-1"
+    with pytest.raises(ValueError, match="invalid approval id"):
+        ap.approval_url("a/b")
+
+
+def test_approval_request_carries_the_apps_email_template() -> None:
+    e = outbox.approval_request(
+        "ana@x", "ct-3", "Compra", mail_subject="{{title}}", mail_html="<p>{{link}}</p>"
+    )
+    assert e.meta is not None and e.meta["mail"] == {"subject": "{{title}}", "html": "<p>{{link}}</p>"}
+    plain = outbox.approval_request("ana@x", "ct-4", "Compra")
+    assert plain.meta is not None and "mail" not in plain.meta
+    with pytest.raises(ValueError, match="mail_html"):
+        outbox.approval_request("ana@x", "ct-5", "Compra", mail_html="x" * 200_001)

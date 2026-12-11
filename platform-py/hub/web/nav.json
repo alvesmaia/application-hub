@@ -11,6 +11,11 @@
    "icon": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/>"
   },
   {
+   "href": "/approvals",
+   "label": "Aprovações",
+   "icon": "<path d=\"m9 11 3 3 8-8\"/><path d=\"M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9\"/>"
+  },
+  {
    "href": "/status",
    "label": "Status",
    "icon": "<path d=\"M4.2 18a9 9 0 1 1 15.6 0\"/><path d=\"m12 14 4-5\"/><circle cx=\"12\" cy=\"14\" r=\"1.5\"/>"

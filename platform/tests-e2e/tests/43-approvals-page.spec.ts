@@ -39,6 +39,14 @@ test('aprovações: lista, detalhe e aprovação pela página do pedido', async 
   await page.goto('/inbox?filter=approvals');
   await expect(page.locator('.hub-inbox-item').filter({ hasText: proto! }).locator('.hub-inbox-title a')).toHaveAttribute('href', `/approvals/${id}`);
 
+  // The platform menu's Aprovações, with what the person decides now, opens the list.
+  await page.goto('/');
+  const rail = page.locator('#hub-rail a.rail-item[href="/approvals"]');
+  await expect(rail.locator('.rail-count')).toHaveText(/^[1-9]\d*$/);
+  await rail.click();
+  await expect(page).toHaveURL(/\/approvals$/);
+  await expect(rail).toHaveAttribute('aria-current', 'page');
+
   // List: "Para decidir" (default), the Inbox | Aprovações tabs and the app filter.
   await page.goto('/approvals');
   await expect(page.locator('.hub-tabbar a[aria-current="page"]')).toHaveAttribute('href', '/approvals');

@@ -67,6 +67,8 @@ def approval_from(ev: dict[str, Any], allow_roles: RoleFilter) -> dict[str, Any]
     )
     if ap is None or ids is None:
         return False
+    if tpl := approval_mail.template_of(m.get("mail")):
+        ap = ap | {"mail": tpl}
     return ap | {"attachments": ids} if ids else ap
 
 

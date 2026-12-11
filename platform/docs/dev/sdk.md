@@ -62,6 +62,12 @@ Inbox approvals of the hub (wave 9).
 
 ### `valid_id(s: str) -> bool`
 
+### `approval_url(approval_id: str, app_id: str='', base: str='') -> str`
+
+The hub's page of this request, by the app's own id (``/approvals/app/{app}/{id}``): for the app's own
+e-mails, screens or buttons. The decision stays in the hub (login, who may decide). ``base`` (default
+``HUB_PUBLIC_URL``, else a path) makes it absolute; ``app_id`` defaults to ``HUB_APP_ID``.
+
 ### class `ApprovalDecision`
 
 - `status() -> str`
@@ -584,13 +590,17 @@ control characters).
 Notification for the hub Inbox. ``link`` = path of the app itself (``/{id}/…``);
 ``to_users`` (logins) / ``to_roles`` (roles) empty → only whoever caused it (``user``).
 
-### `approval_request(user: str, approval_id: str, title: str, body: str='', link: str='', to_users: list[str] | tuple[str, ...]=(), to_roles: list[str] | tuple[str, ...]=(), level: str='warning', stages: list[dict[str, Any]] | None=None, attachments: list[str] | tuple[str, ...]=()) -> Event`
+### `approval_request(user: str, approval_id: str, title: str, body: str='', link: str='', to_users: list[str] | tuple[str, ...]=(), to_roles: list[str] | tuple[str, ...]=(), level: str='warning', stages: list[dict[str, Any]] | None=None, attachments: list[str] | tuple[str, ...]=(), mail_subject: str='', mail_html: str='') -> Event`
 
 Approval request: the decision comes back at ``POST /{app}/_hub/approvals/{approval_id}``
 (ver :mod:`hub_sdk.approvals`). ``stages`` (from :func:`hub_sdk.approvals.stage`, at most 10, in order)
 makes it a multi-stage request: the hub validates them and ignores ``to_users``/``to_roles``.
 ``attachments``: ids from :func:`hub_sdk.approvals.upload_attachment` (at most 10); an id the hub does not
 know for this app makes it drop the request (with a warning in its logs).
+``mail_html``/``mail_subject``: the app's own layout for the "pending" e-mail the hub sends to each approver,
+with ``{{link}}`` (the request's page in the hub), ``{{title}}``, ``{{body}}``, ``{{requester}}``, ``{{app}}``,
+``{{stage}}``, ``{{stage_count}}`` (values HTML-escaped); without ``{{link}}`` the hub appends its button, an
+empty subject keeps the hub's. The hub still picks the recipients and sends the outcome e-mails.
 
 ### `async write(conn: Any, ev: Event) -> str`
 

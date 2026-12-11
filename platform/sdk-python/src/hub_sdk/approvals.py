@@ -43,6 +43,19 @@ def valid_id(s: str) -> bool:
     return bool(_ID.match(s))
 
 
+def approval_url(approval_id: str, app_id: str = "", base: str = "") -> str:
+    """The hub's page of this request, by the app's own id (``/approvals/app/{app}/{id}``): for the app's own
+    e-mails, screens or buttons. The decision stays in the hub (login, who may decide). ``base`` (default
+    ``HUB_PUBLIC_URL``, else a path) makes it absolute; ``app_id`` defaults to ``HUB_APP_ID``."""
+    if not valid_id(approval_id):
+        raise ValueError(
+            f"invalid approval id {approval_id!r}: expected letters, digits, '.', '_', ':' or '-'"
+        )
+    app = (app_id or os.environ.get("HUB_APP_ID", "")).strip()
+    root = (base or os.environ.get("HUB_PUBLIC_URL", "")).strip().rstrip("/")
+    return f"{root}/approvals/app/{quote(app, safe='')}/{approval_id}"
+
+
 @dataclass(frozen=True)
 class ApprovalDecision:
     approval_id: str

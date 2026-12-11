@@ -7,6 +7,14 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- **Aprovações** in the platform menu for every role, with the count of requests the person decides now.
+- Stable link to a request by the app's own id: `/approvals/app/{app}/{approval_id}` (303 to the request's page;
+  404 to non-participants) and `hub_sdk.approvals.approval_url()`.
+- The app can style the approval e-mail: `approval_request(..., mail_subject=, mail_html=)` with `{{link}}`,
+  `{{title}}`, `{{body}}`, `{{requester}}`, `{{app}}`, `{{stage}}`, `{{stage_count}}`; the hub keeps the
+  recipients, the link and the outcome e-mails.
+
 ## [0.28.2] - 2026-12-11
 
 ### Fixed
