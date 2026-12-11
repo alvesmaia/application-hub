@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-11
+
 ### Added
 - **Aprovações** in the platform menu for every role, with the count of requests the person decides now.
 - Stable link to a request by the app's own id: `/approvals/app/{app}/{approval_id}` (303 to the request's page;
