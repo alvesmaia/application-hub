@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.28.2] - 2026-12-11
+
 ### Fixed
 - A variable deleted (or unbound) in Administração › Variáveis stayed in the app's container after the next
   "Aplicar": the blue/green candidate carried it as if compose had injected it. The hub now labels the containers
