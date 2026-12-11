@@ -328,3 +328,8 @@
   - ✅ 2 · GitHub Actions: instalação, variável+secret sem parada, "nada mudou" e senha protegida recusada
   - ✅ 3 · limpar (app registration, repo, runner, instâncias)
   - ✅ 4 · bug: variável apagada continuava no container após Aplicar (rótulo hub.vars)
+- ✅ 187 · Aprovações: item no menu da plataforma, link estável por id do app e e-mail personalizável pelo app
+  - ✅ 1 · menu "Aprovações" (todos os papéis) com contador do que a pessoa decide agora
+  - ✅ 2 · `/approvals/app/{app}/{id}` + SDK `approval_url()`
+  - ✅ 3 · e-mail do pedido com modelo do app (assunto/HTML, marcadores), o hub mantém o link e os destinatários
+  - ✅ 4 · testes, guia, ui-sweep, release

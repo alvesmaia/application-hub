@@ -16,6 +16,7 @@ _KEYED = {
     "Início": "shell.home",
     "Aplicações": "shell.apps",
     "Status": "shell.status",
+    "Aprovações": "shell.approvals",
     "Inbox": "shell.inbox",
 }
 

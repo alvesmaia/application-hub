@@ -1067,3 +1067,4 @@ select option{background:var(--color-surface);color:var(--color-text-ink)}
 .hub-drop-indicator{box-sizing:border-box;border:2px dashed var(--color-border-strong,#9aa5b1);border-radius:8px;margin:4px 0}
 /* Connections: the name + description cell wraps (a long description pushed the page wider than the screen). */
 .conn-table td:first-child{white-space:normal;min-width:16rem}
+.rail-count{position:absolute;right:1px;top:1px;min-width:16px;height:16px;padding:0 var(--space-4);border-radius:var(--radius-xl);background:var(--c-red-40);color:var(--color-text-inverse);font-size:var(--font-size-2xs);font-weight:700;display:grid;place-items:center;border:1px solid var(--color-border-inverse)}.rail-count:empty{display:none}.rail-expanded .rail-count{position:static;margin-left:auto;border:0}

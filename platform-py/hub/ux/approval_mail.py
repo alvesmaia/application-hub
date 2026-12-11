@@ -123,12 +123,57 @@ def _line(s: str) -> str:
     return "".join(c for c in s if c.isprintable())
 
 
+MAX_TEMPLATE = 200_000
+
+
+def template_of(raw: Any) -> dict[str, str] | None:
+    """The app's template for the pending e-mail (`{"subject", "html"}`); `None` (the hub's own e-mail) when it is
+    missing or out of shape. Same trust as `POST /_hub/mail`: the app already sends any HTML through the hub."""
+    if not isinstance(raw, dict):
+        return None
+    subject, html = raw.get("subject", ""), raw.get("html", "")
+    if not isinstance(subject, str) or not isinstance(html, str) or not html.strip():
+        return None
+    return {"subject": subject[:255], "html": html} if len(html) <= MAX_TEMPLATE else None
+
+
+def _fill(text: str, values: dict[str, str], html: bool) -> str:
+    for k, v in values.items():
+        text = text.replace("{{" + k + "}}", str(escape(v)) if html else v)
+    return text
+
+
+def _button(url: str, lang: str) -> str:
+    return f'<p><a href="{escape(url)}" style="{_BUTTON}">{escape(t("mail.ap_open", lang))}</a></p>'
+
+
+def styled(tpl: dict[str, str], it: dict[str, Any], url: str, app_name: str, lang: str) -> tuple[str, str]:
+    """The app's template filled in: `{{link}}` (the request's page in the hub), `{{title}}`, `{{body}}`,
+    `{{requester}}`, `{{app}}`, `{{stage}}`, `{{stage_count}}`; without `{{link}}`, the hub's button goes last."""
+    ap = it["approval"]
+    staged = flow.is_staged(ap)
+    values = {
+        "link": url, "title": it["title"], "body": it.get("body", ""), "requester": it["by"], "app": app_name,
+        "stage": str(ap["stage"] + 1 if staged else 1), "stage_count": str(len(ap["stages"]) if staged else 1),
+    }  # fmt: skip
+    subject = _line(_fill(tpl["subject"], values, False))[:255] or default_subject("pending", it, lang)
+    html = _fill(tpl["html"], values, True)
+    return subject, html if "{{link}}" in tpl["html"] else html + _button(url, lang)
+
+
+def default_subject(event: str, it: dict[str, Any], lang: str) -> str:
+    return t(f"mail.ap_{event}", lang).replace("{n}", _line(it["title"]))[:255]
+
+
 def message(
     event: str, it: dict[str, Any], item_id: int, base: str, app_name: str, lang: str
 ) -> tuple[str, str]:
-    """(subject, HTML) of `event` (`pending`, `approved`, `rejected`) in `lang`."""
-    subject = t(f"mail.ap_{event}", lang).replace("{n}", _line(it["title"]))[:255]
+    """(subject, HTML) of `event` (`pending`, `approved`, `rejected`) in `lang`; a pending one with the app's
+    template (`approval_request(..., mail_html=…)`) uses it."""
     url = f"{base.rstrip('/')}/approvals/i:{item_id}"
+    if event == "pending" and (tpl := (it["approval"] or {}).get("mail")):
+        return styled(tpl, it, url, app_name, lang)
+    subject = default_subject(event, it, lang)
     by = t("inbox.by", lang).replace("{n}", it["by"]) if it["by"] else ""
     parts = [
         f"<p>{escape(t(f'mail.ap_{event}_intro', lang))}</p>",
@@ -138,7 +183,7 @@ def message(
         parts.append(f"<p>{escape(t('approvals.comment', lang))}: {escape(it['approval']['comment'])}</p>")
     if n := len((it["approval"] or {}).get("attachments", [])):  # the files stay in the hub: only the count
         parts.append(f"<p>{escape(tn('mail.ap_attachments', n, lang))}</p>")
-    parts.append(f'<p><a href="{escape(url)}" style="{_BUTTON}">{escape(t("mail.ap_open", lang))}</a></p>')
+    parts.append(_button(url, lang))
     return subject, "".join(parts)
 
 

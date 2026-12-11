@@ -8,7 +8,7 @@ from typing import Any, cast
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 
 from hub.storage import StorageError
 from hub.ux import approval_flow as flow
@@ -155,6 +155,31 @@ async def approval_page(request: Request, item_id: str, c: InboxCtx = Depends(ct
     a = view.detail_view(d, request.state.lang, now_ms()) if d else None
     page = c.page_ctx(request) | {"a": a}
     return c.templates.TemplateResponse(request, "approval_detail.html", page, status_code=200 if a else 404)
+
+
+@router.get("/approvals/app/{app_id}/{ext_id}", response_class=HTMLResponse)
+async def approval_by_app_id(
+    request: Request, app_id: str, ext_id: str, c: InboxCtx = Depends(ctx)
+) -> Response:
+    """Stable link by the app's own id (`approval_url()` in the SDK): the app never learns the hub's `i:N`. Same
+    visibility as the page: a non-participant gets its 404."""
+    n = next(
+        (
+            i
+            for i, it in _approvals(request)
+            if it["app"] == app_id and it["approval"].get("ext_id") == ext_id
+        ),
+        None,
+    )
+    if n is not None and _visible(request, f"i:{n}"):
+        return RedirectResponse(f"/approvals/i:{n}", status_code=303)
+    return await approval_page(request, "-", c)
+
+
+def to_decide(request: Request) -> int:
+    """Requests the person decides now (the platform menu's counter)."""
+    who = who_of(request)
+    return sum(1 for _, it in _approvals(request) if _decides(it, who))
 
 
 @router.get("/approvals/{item_id}/attachments/{att_id}")

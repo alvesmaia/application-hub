@@ -18,6 +18,7 @@ from hub.config import Settings
 from hub.gateway.env_path import env_of
 from hub.gateway.proxy import Gateway
 from hub.insight.runtime import Insight
+from hub.ux.approval_routes import to_decide
 from hub.ux.inbox_routes import bell_of
 from hub.ux.shell import can_open, i18n_for, nav_for, tabs_for, theme_of, visible_nav
 from hub.ux.texts import t, tn, tr
@@ -157,6 +158,7 @@ class WebCtx:
             else "done",
             "unread": unread,
             "bell": bell,
+            "to_decide": to_decide(request) if hasattr(request.state, "user") else 0,
             "rail_label": f"{t('js.rail_menu', lang)}: {t(f'js.rail_{mode}', lang)}",
         }
 

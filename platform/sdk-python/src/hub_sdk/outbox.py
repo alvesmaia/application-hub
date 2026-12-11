@@ -125,6 +125,9 @@ def notification(
     )
 
 
+MAX_MAIL_HTML = 200_000  # same ceiling as the hub's (larger: the hub sends its own e-mail)
+
+
 def approval_request(
     user: str,
     approval_id: str,
@@ -136,19 +139,29 @@ def approval_request(
     level: str = "warning",
     stages: list[dict[str, Any]] | None = None,
     attachments: list[str] | tuple[str, ...] = (),
+    mail_subject: str = "",
+    mail_html: str = "",
 ) -> Event:
     """Approval request: the decision comes back at ``POST /{app}/_hub/approvals/{approval_id}``
     (ver :mod:`hub_sdk.approvals`). ``stages`` (from :func:`hub_sdk.approvals.stage`, at most 10, in order)
     makes it a multi-stage request: the hub validates them and ignores ``to_users``/``to_roles``.
     ``attachments``: ids from :func:`hub_sdk.approvals.upload_attachment` (at most 10); an id the hub does not
-    know for this app makes it drop the request (with a warning in its logs)."""
+    know for this app makes it drop the request (with a warning in its logs).
+    ``mail_html``/``mail_subject``: the app's own layout for the "pending" e-mail the hub sends to each approver,
+    with ``{{link}}`` (the request's page in the hub), ``{{title}}``, ``{{body}}``, ``{{requester}}``, ``{{app}}``,
+    ``{{stage}}``, ``{{stage_count}}`` (values HTML-escaped); without ``{{link}}`` the hub appends its button, an
+    empty subject keeps the hub's. The hub still picks the recipients and sends the outcome e-mails."""
     if len(attachments) > 10:
         raise ValueError(f"at most 10 attachments per request, got {len(attachments)}")
+    if len(mail_html) > MAX_MAIL_HTML:
+        raise ValueError(f"mail_html has {len(mail_html)} characters, expected at most {MAX_MAIL_HTML}")
     meta = _notice_meta(title, body, link, to_users, to_roles, level, approval_id)
     if stages is not None:
         meta["stages"] = stages
     if attachments:
         meta["attachments"] = list(attachments)
+    if mail_html.strip():
+        meta["mail"] = {"subject": _cut(mail_subject, 255), "html": mail_html}
     return Event(
         kind=APPROVAL_REQUEST,
         user=_cut(user, 120),
