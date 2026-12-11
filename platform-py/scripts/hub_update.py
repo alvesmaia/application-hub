@@ -4,6 +4,7 @@
     python platform-py/scripts/hub_update.py --build            # rebuilds from the current code and swaps
     python platform-py/scripts/hub_update.py --image <image>   # uses a ready image (e.g. from GHCR)
     python platform-py/scripts/hub_update.py --rollback         # goes back to the previous version
+    python platform-py/scripts/hub_update.py --build --config   # also when only .prod.env changed (same image)
 
 How it works (the `<proj>-edge` edge only sends traffic to whoever answers /healthz):
   1. backup (databases + data volume) and the current image becomes `<proj>-web:rollback`;
@@ -314,6 +315,11 @@ def _parse_args() -> argparse.Namespace:
         help="backups de atualização mantidos após o sucesso (padrão 2; 0 = todos)",
     )
     ap.add_argument(
+        "--config",
+        action="store_true",
+        help="com a mesma imagem, troca o hub mesmo assim (aplica o .prod.env alterado; usado pelo deploy.sh)",
+    )
+    ap.add_argument(
         "--hub-only", action="store_true", help="troca só o hub; não aplica o compose aos apps e à borda"
     )
     return ap.parse_args()
@@ -367,6 +373,9 @@ def _new_image(
             run("docker", "pull", a.image)
         run("docker", "tag", a.image, f"{repo}:latest")
     new = _image_id(f"{repo}:latest")
+    if new == current and a.config:  # only .prod.env changed: same image, no data migration, so no backup
+        say("mesma imagem: trocando o hub para aplicar o .prod.env")
+        return new
     if new == current:
         say("a imagem nova é a que já está no ar; nada a fazer")
         return None

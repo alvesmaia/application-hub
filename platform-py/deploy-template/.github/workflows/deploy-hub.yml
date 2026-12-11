@@ -1,0 +1,59 @@
+# Deploys the Application Hub: the version in hub-version + environments/<environment>.env + the GitHub Environment's
+# variables and secrets. Runs on a self-hosted runner on each server (label app-hub-<environment>).
+# Setup and rules: docs/IMPLANTACAO.md of the hub, "Deploy from a GitHub repository".
+name: Deploy hub
+
+on:
+  push:
+    branches: [main]
+    paths: [hub-version, "environments/**", ".github/workflows/deploy-hub.yml"]
+  workflow_dispatch: # after changing a secret or variable of an Environment (GitHub fires no event for that)
+    inputs:
+      environment:
+        description: Environment
+        type: environment
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  deploy:
+    strategy:
+      max-parallel: 1 # in the listed order (e.g. staging before production); a failure stops the next ones
+      matrix:
+        environment: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', inputs.environment)) || fromJSON(vars.DEPLOY_ENVIRONMENTS || '["production"]') }}
+    environment: ${{ matrix.environment }}
+    runs-on: [self-hosted, "app-hub-${{ matrix.environment }}"]
+    concurrency:
+      group: deploy-hub-${{ matrix.environment }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Hub code at the pinned version
+        env:
+          DEPLOY_HUB_DIR: ${{ vars.DEPLOY_HUB_DIR }}
+          DEPLOY_HUB_REPO: ${{ vars.DEPLOY_HUB_REPO }}
+        run: |
+          set -euo pipefail
+          ver=$(tr -d ' \r\n' < hub-version)
+          dir=${DEPLOY_HUB_DIR:-$HOME/application-hub}
+          repo=${DEPLOY_HUB_REPO:-https://github.com/alvesmaia/application-hub.git}
+          if [ ! -d "$dir/.git" ]; then git init -q "$dir" && git -C "$dir" remote add origin "$repo"; fi
+          git -C "$dir" fetch -q --depth 1 origin "refs/tags/$ver:refs/tags/$ver"
+          git -C "$dir" checkout -q --detach "$ver"
+          echo "HUB_DIR=$dir" >> "$GITHUB_ENV"
+
+      - name: Apply configuration and version
+        env:
+          ENVIRONMENT: ${{ matrix.environment }}
+          HUB_VARS_JSON: ${{ toJSON(vars) }}
+          HUB_SECRETS_JSON: ${{ toJSON(secrets) }}
+          DEPLOY_INSTALL_ARGS: ${{ vars.DEPLOY_INSTALL_ARGS }}
+        # DEPLOY_INSTALL_ARGS: install.sh options, used only on the first install (word-split on purpose)
+        run: bash "$HUB_DIR/platform-py/scripts/deploy.sh" --base "$GITHUB_WORKSPACE/environments/$ENVIRONMENT.env" -- $DEPLOY_INSTALL_ARGS

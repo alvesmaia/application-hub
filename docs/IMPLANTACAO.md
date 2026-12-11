@@ -7,7 +7,7 @@ network range, sample apps), shows a summary and asks for confirmation. With opt
 still shows what it will do and asks `Continuar? (s/N)` (default no); `--yes` counts as that consent (required
 without a terminal): `bash scripts/install.sh --yes --admin-email voce@empresa.com --public-url https://hub.empresa.com` does the
 steps below (new secrets, images built from source, master key, first administrator, start-up). Then follow from the
-item "Tunnel/TLS proxy" onwards. Updates: [`ATUALIZACAO.md`](ATUALIZACAO.md). Behind a corporate proxy, with an
+item "Tunnel/TLS proxy" onwards. Managed from git (GitHub Environments): [below](#deploy-from-a-github-repository-recommended). Updates: [`ATUALIZACAO.md`](ATUALIZACAO.md). Behind a corporate proxy, with an
 inspecting CA, internal mirrors or without a systemd user session: [`REDE-CORPORATIVA.md`](REDE-CORPORATIVA.md)
 (start with `install.sh --doctor`).
 
@@ -16,6 +16,46 @@ volumes, networks and images; `app-hub`), `HUB_PORT` (8090), `HUB_BIND` (127.0.0
 `10.231.<n>.0/24` for the apps), debug ports `HUB_APPDB_PORT`/`HUB_APP_PORT_<APP>`, `HUB_MINIO_IMAGE`/`HUB_MC_IMAGE`.
 **Sample apps** (ativos, fornecedores, servicos, coletor) only start with `COMPOSE_PROFILES=demo-apps`; without them use
 `HUB_APPS_JSON=./apps.empty.json` (empty catalog). The apps' database (`app-hub-app-db`) always starts.
+
+## Deploy from a GitHub repository (recommended)
+
+The server's configuration (`platform-py/.prod.env`) and the hub version live in a **private deployment repository**
+of the company; nobody edits the server by hand. It is not a fork: this repository stays the upstream.
+
+1. Create the repository from `platform-py/deploy-template/` (copy its content, `.github/` included):
+   `hub-version` (the pinned release, e.g. `v0.28.0`), `environments/<environment>.env` (plain settings only),
+   `.github/workflows/deploy-hub.yml` and `.github/CODEOWNERS` (set your team).
+2. In the repository settings: one **Environment** per server (`production`, `staging`), with required reviewers on
+   `production`; secrets (passwords, tokens) as **Environment secrets** with the `.prod.env` name
+   (e.g. `HUB_AUDIT_HEAD_TOKEN`); protect `main` (pull request + review).
+3. On each server, a **self-hosted runner** with the label `app-hub-<environment>`, run by the user that owns the
+   engine (Docker/rootless Podman), with `git` and `python3`.
+4. Repository variables (optional): `DEPLOY_ENVIRONMENTS` (default `["production"]`, e.g. `["staging","production"]`:
+   deployed in that order, a failure stops the next), `DEPLOY_HUB_DIR` (hub checkout on the server, default
+   `~/application-hub`), `DEPLOY_HUB_REPO` (internal mirror of this repository), `DEPLOY_INSTALL_ARGS` (`install.sh`
+   options for the first install, e.g. `--project app-hub --port 8090 --public-url https://hub.empresa.com
+   --admin-email voce@empresa.com`).
+
+**When it runs:** a push to `main` that touches `hub-version` or `environments/` deploys at once. GitHub fires no event
+when an Environment secret or variable changes: after changing one, run the workflow by hand (Actions › Deploy hub ›
+Run workflow). Each run checks out the pinned version and runs `platform-py/scripts/deploy.sh`:
+
+- `.prod.env` = what is on the server < `environments/<environment>.env` < Environment variables < Environment secrets.
+  Keys the repository does not mention keep their value (the secrets `install.sh` generated stay on the server).
+  Only `HUB_*`, `APP_HUB_*`, `OTEL_*`, `COMPOSE_PROFILES` and `DOCKER_GID` are taken (`.prod.env` is the hub
+  container's environment; organization secrets never reach it). The log shows key names, never values.
+- First run on an empty server: `install.sh --config-only` + the repository's values + `install.sh --yes`. The first
+  administrator's password stays in `platform-py/.secrets/primeiro-acesso.txt` on the server.
+- Later runs: when the version or `.prod.env` changed, `hub_update.py --build` (no downtime, automatic rollback,
+  [`ATUALIZACAO.md`](ATUALIZACAO.md)); otherwise nothing.
+
+**Refused (nothing is applied):** a key with a secret-looking name (`PASSWORD`, `TOKEN`, `SECRET`, `*_KEY`) in the
+repository file; a value with spaces, quotes, `$`, `` ` ``, `;`, `&`, `|`, `<`, `>`, `\`, parentheses or a leading
+`~` (URL-encode it, `%xx`); and, after the first install, a new value for `APP_HUB_APP_DB_PASSWORD*`,
+`APP_HUB_OBJSTORE_PASSWORD`, `HUB_INTERNAL_TOKEN_*`, `HUB_PROJECT` or `HUB_SUBNET` - the database, MinIO and the
+apps keep the old one, so changing only the file breaks the stack. Rotate those on the server first (procedure in
+`prod.env.example`), then store the new value in GitHub. The vault master key (`/data/master.key`) never goes to
+GitHub.
 
 ## Postgres: one server
 

@@ -34,7 +34,12 @@ COV = [
 # that matters changed. Docs and the release's version bump do not count. HUB_CHECK_FORCE=1 runs anyway.
 STAMP = ROOT / ".hub-check-ok"
 _DOCS = re.compile(r"(\.md$|^platform/docs/dev/dates\.json$)")
-_VERSIONED = ("platform-py/hub/__init__.py", "platform-py/pyproject.toml", "platform-py/uv.lock")
+_VERSIONED = (
+    "platform-py/hub/__init__.py",
+    "platform-py/pyproject.toml",
+    "platform-py/uv.lock",
+    "platform-py/deploy-template/hub-version",
+)
 
 
 def _version() -> str:
@@ -53,7 +58,8 @@ def code_identity() -> str:
             continue
         data = p.read_bytes()
         if name in _VERSIONED:  # the release bump changes only the line with the version
-            data = b"\n".join(x for x in data.splitlines() if version.encode() not in x)
+            pin = f"v{_version()}".encode()  # deploy-template/hub-version: a bare v<version> line
+            data = b"\n".join(x for x in data.splitlines() if version.encode() not in x and x.strip() != pin)
         h.update(name.encode() + b"\0" + data + b"\0")
     return h.hexdigest()
 

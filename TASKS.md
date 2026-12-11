@@ -312,3 +312,8 @@
 - ✅ 181 · Aprovações: página `/approvals/{id}`, lista por app (sidebar), Inbox e e-mail com link
 - ✅ 182 · Aprovações: anexos (armazenamento do hub, só participantes)
 - ✅ 183 · Aprovações: SDK, guia de port, validação e release
+- ✅ 184 · Implantação via GitHub: repo de deploy + GitHub Environments aplicam o `.prod.env`
+  - ✅ 1 · `deploy_env.py`: monta o `.prod.env` a partir do arquivo do repo + vars/secrets (protege senhas de infra)
+  - ✅ 2 · `deploy.sh`: instala na 1ª vez, depois atualiza sem parada só quando algo mudou
+  - ✅ 3 · template do repo de deploy (workflow, `hub-version`, `environments/`, CODEOWNERS)
+  - ✅ 4 · docs (IMPLANTACAO.md), testes, teste real e release
