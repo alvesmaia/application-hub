@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-11
+
 ### Added
 
 - Deployment from a GitHub repository (docs/IMPLANTACAO.md "Deploy from a GitHub repository"):
