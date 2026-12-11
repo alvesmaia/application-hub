@@ -267,3 +267,42 @@ def test_a_healthy_update_prunes_the_backups_but_no_backup_leaves_them(monkeypat
     pruned.clear()
     _fake_stack(monkeypatch, ["--build"])  # --no-backup: nothing was written, nothing is rotated
     assert pruned == []
+
+
+def _same_image_update(monkeypatch, tmp_path, *flags: str) -> tuple[int, list[str], list[str]]:
+    """main() where the rebuild yields the image already running; returns (exit, backups, swapped images)."""
+    main_c = {
+        "Image": "sha256:same",
+        "State": {"Status": "running"},
+        "Config": {"Labels": {"com.docker.compose.service": "app-hub-web"}},
+    }
+
+    def run(*args, check=True, quiet=False, env=None):
+        out = "sha256:same\n" if args[:3] == ("docker", "image", "inspect") else ""
+        return subprocess.CompletedProcess(args, 0, out, "")
+
+    monkeypatch.setattr(hu, "run", run)
+    monkeypatch.setattr(hu, "inspect", lambda n: None if n == "app-hub-db" else main_c)
+    monkeypatch.setattr(hu, "compose_cmd", lambda c, *_: ("docker", "compose"))
+    monkeypatch.setattr(hu, "apply_rest", lambda *a: None)
+    backups: list[str] = []
+    swapped: list[str] = []
+    monkeypatch.setattr(hu, "backup", lambda proj, image, dest: backups.append(image))
+    monkeypatch.setattr(hu, "swap", lambda main, nxt, image, t: swapped.append(image) or "x")
+    monkeypatch.setattr(hu, "watch", lambda *a: True)
+    monkeypatch.setattr(sys, "argv", ["hub_update", "--build", *flags, "--backup-dir", str(tmp_path)])
+    code = hu.main()
+    assert isinstance(code, int)
+    return code, backups, swapped
+
+
+def test_same_image_without_config_does_nothing(monkeypatch, tmp_path) -> None:
+    assert _same_image_update(monkeypatch, tmp_path) == (0, [], [])
+
+
+def test_config_swaps_the_hub_even_with_the_same_image_so_it_reads_the_new_prod_env(
+    monkeypatch, tmp_path
+) -> None:
+    # only .prod.env changed (deploy.sh): compose recreates the hub with it; no data migration, so no backup
+    code, backups, swapped = _same_image_update(monkeypatch, tmp_path, "--config")
+    assert code == 0 and backups == [] and swapped == ["sha256:same"]

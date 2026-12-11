@@ -71,6 +71,7 @@ command below makes the backup, starts a copy with the new version, replaces the
 ```bash
 git fetch --tags && git checkout v<version>      # or: git pull on main
 python scripts/hub_update.py --build             # builds from the current code
+python scripts/hub_update.py --build --config    # also when only .prod.env changed (same image): the hub reads the new values
 python scripts/hub_update.py --image <image>    # or: ready-made image (GHCR)
 python scripts/hub_update.py --rollback          # roll back later, by hand
 ```

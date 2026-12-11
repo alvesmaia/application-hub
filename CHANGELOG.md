@@ -7,6 +7,24 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+
+- Deployment from a GitHub repository (docs/IMPLANTACAO.md "Deploy from a GitHub repository"):
+  `platform-py/deploy-template/` is the private deployment repo a company copies. It holds `hub-version`,
+  `environments/<environment>.env`, the `Deploy hub` workflow (self-hosted runner per server) and CODEOWNERS.
+  Secrets go in GitHub Environment secrets.
+- `scripts/deploy.sh`: installs on the first run. Afterwards it runs `hub_update.py --build` (no downtime) only
+  when the hub version or `.prod.env` changed; otherwise it does nothing.
+- `scripts/deploy_env.py` applies the repo file, GitHub variables and secrets to `.prod.env`:
+  - takes only `HUB_*`/`APP_HUB_*`/`OTEL_*`/`COMPOSE_PROFILES`/`DOCKER_GID`;
+  - prints key names, never values;
+  - refuses secrets in the repo file and values unsafe for bash/compose;
+  - after the install, refuses changes to the infrastructure passwords and tokens.
+- `hub_update.py --config`: swaps the hub without downtime even when the image is the same, so a change made only to
+  `.prod.env` reaches it. Before, `--build` with unchanged code answered "nada a fazer" and the new value never
+  arrived. `deploy.sh` always passes it.
+- `release.sh` also bumps `deploy-template/hub-version`.
+
 ## [0.27.0] - 2026-12-10
 
 ### Added
