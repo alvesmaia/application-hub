@@ -323,3 +323,8 @@
   - ✅ 3 · ui-sweep completo: 0 achados fora da allowlist (404 de aprovação para não participante = regra)
   - ✅ 4 · DR, zero downtime e chaos: bug de 502 no blue/green corrigido (rota por IP)
   - ✅ 5 · derrubar e limpar
+- ✅ 186 · Testes reais: GitHub Actions (deploy-hub.yml) e 1º login SSO de aprovador só por e-mail
+  - ✅ 1 · SSO: 1º login Entra cria a conta e liga a etapa por e-mail; aprovação em 2 etapas concluída
+  - ✅ 2 · GitHub Actions: instalação, variável+secret sem parada, "nada mudou" e senha protegida recusada
+  - ✅ 3 · limpar (app registration, repo, runner, instâncias)
+  - ✅ 4 · bug: variável apagada continuava no container após Aplicar (rótulo hub.vars)

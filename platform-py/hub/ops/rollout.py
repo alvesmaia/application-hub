@@ -17,6 +17,7 @@ from hub.ops import runtime as rt
 from hub.ops.model import OpsError
 
 Progress = Callable[[int, str], None]
+VARS_LABEL = "hub.vars"  # names (never values) of the variables the hub injected into the container
 _DROP_HOST = ("PortBindings", "Links", "VolumesFrom", "PublishAllPorts", "ExtraHosts")
 
 
@@ -142,14 +143,16 @@ class Rollout:
                       limits: dict[str, Any], version: str, say: Progress) -> None:  # fmt: skip
         staging = k == "staging"
         carried = {} if staging or not base.get("Image") else await self._carried(base)
-        env = {**carried, "HUB_APP_ID": app, "PORT": "8080", **await self.app_env(app, k)}
+        mine = await self.app_env(app, k)
+        env = {**carried, "HUB_APP_ID": app, "PORT": "8080", **mine}
         await self.engine.remove(cand, 1)
         host = host_for(base.get("HostConfig") or {}, limits, staging)
         nets = list(
             (base.get("NetworkSettings", {}).get("Networks") or {}) or [host.get("NetworkMode", "default")]
         )
         say(15, f"Criando o candidato {cand}")
-        await self.engine.launch(cand, img_id, env, _labels(base, app, k, version), host, nets,
+        labels = _labels(base, app, k, version) | {VARS_LABEL: ",".join(sorted(mine))}
+        await self.engine.launch(cand, img_id, env, labels, host, nets,
                                  aliases=candidate_aliases(base, nets, cand.removesuffix("__new")))  # fmt: skip
 
     async def _apply(self, app: str, k: str, limits: dict[str, Any], version: str, image: str | None,
@@ -196,13 +199,16 @@ class Rollout:
         self.route(app, k, self.url_of(name), version)
 
     async def _carried(self, base: dict[str, Any]) -> dict[str, str]:
-        """What compose/the operator injected into the current container (beyond the image)."""
+        """What compose/the operator injected into the current container (beyond the image), without the hub's own
+        variables (label `hub.vars`): one deleted or unbound in the hub must leave the container, not be carried."""
         try:
             _, old_img = await self.engine.image_ref(str(base.get("Image", "")))
         except OpsError:
             old_img = {}
         had = env_dict(old_img.get("Config", {}).get("Env") or [])
-        return {a: b for a, b in env_dict(base.get("Config", {}).get("Env") or []).items() if had.get(a) != b}
+        ours = set(str((base.get("Config", {}).get("Labels") or {}).get(VARS_LABEL, "")).split(","))
+        cur = env_dict(base.get("Config", {}).get("Env") or [])
+        return {a: b for a, b in cur.items() if had.get(a) != b and a not in ours}
 
     async def _pin(self, old: dict[str, Any], app: str, k: str) -> None:
         """Previous image pinned by name: rollback never depends on it escaping a prune."""
