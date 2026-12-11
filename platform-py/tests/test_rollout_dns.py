@@ -104,3 +104,28 @@ def test_no_request_reaches_a_candidate_that_is_not_ready(hub: TestClient, fake:
     r = hub.post(f"/api/ops/deployments/{dep['id']}/approve?wait=true", headers=JSON).json()
     assert r["status"] == m.IMPLANTADO, r
     assert seen == ["http://10.9.0.4:8080", "http://10.9.0.9:8080", "http://app-hub-app-inventory:8080"]
+
+
+def _env_of(fake: FD) -> dict[str, str]:
+    create = [c for c in fake.calls if c[0] == "create"][-1]
+    return dict(i.split("=", 1) for i in create[3]["environment"])
+
+
+def test_a_deleted_variable_leaves_the_container_on_the_next_apply(hub: TestClient, fake: FD) -> None:
+    """The candidate keeps what compose injected (not in the image), but a variable the hub injected and the
+    admin then deleted stayed forever: it looked like compose's. The hub labels the keys it injected."""
+    var = {
+        "name": "TEMP_FLAG",
+        "value": "1",
+        "kind": "publica",
+        "bindings": [{"app": "inventory", "env": "producao"}],
+    }
+    assert hub.post("/api/admin/env", json=var, headers=JSON).status_code == 201
+    apply = lambda: hub.post("/api/ops/runtime/inventory/apply?env=producao", json={}, headers=JSON)  # noqa: E731
+    assert apply().status_code == 200
+    assert _env_of(fake)["TEMP_FLAG"] == "1"
+    assert hub.delete("/api/admin/env/TEMP_FLAG", headers=JSON).status_code == 204
+    assert apply().status_code == 200
+    env = _env_of(fake)
+    assert "TEMP_FLAG" not in env
+    assert env["HUB_DB_URL"] == "postgres://prod"  # compose's value is still carried

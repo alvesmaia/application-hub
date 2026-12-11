@@ -7,6 +7,18 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+- A variable deleted (or unbound) in Administração › Variáveis stayed in the app's container after the next
+  "Aplicar": the blue/green candidate carried it as if compose had injected it. The hub now labels the containers
+  with the names (never the values) of the variables it injected (`hub.vars`) and carries only the rest.
+
+### Validated
+- Real GitHub Actions run of `deploy-hub.yml` (private repository, self-hosted Windows runner, 11/12/2026): first
+  install, Environment variable + secret applied with no downtime (553 health checks, all 200), "nothing changed"
+  rerun, and a protected infrastructure password refused (exit 2, nothing written).
+- First sign-in through Microsoft Entra ID (real tenant) of an approver known only by e-mail: the account is
+  created on that sign-in, the request's e-mail stage becomes theirs and the 2-stage approval completes in the app.
+
 ## [0.28.1] - 2026-12-11
 
 ### Fixed
