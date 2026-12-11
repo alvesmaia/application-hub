@@ -86,6 +86,14 @@ class Rollout:
     def url_of(self, container: str) -> str:
         return os.getenv("HUB_RUNTIME_UPSTREAM", "http://{name}:8080").format(name=container)
 
+    def ip_url(self, attrs: dict[str, Any] | None) -> str | None:
+        """The container's own address on the apps' network. While the candidate boots it already answers to the
+        shared names (final name, compose aliases) and Docker's DNS splits them with the active container: routing
+        by IP is the only way no request reaches a candidate that is not ready (it got 502)."""
+        nets = ((attrs or {}).get("NetworkSettings") or {}).get("Networks") or {}
+        ip = (nets.get(os.getenv("HUB_APP_NETWORK", "app-hub_default")) or {}).get("IPAddress")
+        return self.url_of(ip) if ip else None
+
     async def probe(self, url: str, app: str, name: str, timeout: float) -> None:
         """Waits for readiness; a 404 (missing route) is refused right away; so is a container that goes down first."""
         end, last = time.monotonic() + timeout, "sem resposta"
@@ -155,6 +163,7 @@ class Rollout:
         if k == "staging":
             staging_env_check(await self.env_vars(), app)
         cand = f"{name}__new"
+        self._hold(app, k, old)
         await self._launch(app, k, cand, base, img_id, limits, version, say)
         await self._switch(app, k, cand, version, say)
         if old is not None:
@@ -166,6 +175,11 @@ class Rollout:
         await self._settle(app, k, cand, name, version)
         say(100, "Concluído")
         return {"container": name, "image": ref, "upstream": self.url_of(name)}
+
+    def _hold(self, app: str, k: str, old: dict[str, Any] | None) -> None:
+        """Before the candidate exists (and answers to the shared names): the route goes to the active container's IP."""
+        if url := self.ip_url(old):
+            self.route(app, k, url, None)
 
     async def _settle(self, app: str, k: str, cand: str, name: str, version: str) -> None:
         """Renames the candidate and routes to its final name only once the hub reaches it by that name; else the
@@ -202,12 +216,12 @@ class Rollout:
             say(35, "Aguardando a prontidão do candidato")
             await self.probe(self.url_of(cand), app, cand, _num("HUB_ROLLOUT_TIMEOUT_S", 90))
             say(65, "Trocando o tráfego para o candidato")
-            self.route(app, k, self.url_of(cand), version)
+            self.route(app, k, self.ip_url(await self.engine.raw(cand)) or self.url_of(cand), version)
         except BaseException:
             await self.engine.remove(cand, 1)
             raise
 
-    def route(self, app: str, k: str, url: str, version: str) -> None:
+    def route(self, app: str, k: str, url: str, version: str | None) -> None:
         if k == "staging":
             self.registry.staging[app] = url
         else:

@@ -7,6 +7,20 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+- Blue/green rollout dropped requests (HTTP 502, 3 to 98 of ~3,000 under load per run) while the candidate booted:
+  it already answered to the shared names (the final name and the compose aliases), and Docker's DNS split them
+  between the active container and the candidate that was not ready yet. The route now goes by IP on the apps'
+  network: the active container's before the candidate exists, then the ready candidate's.
+- Resilience and DR scripts (`platform/loadtest/py-dr.mjs`, `py-resilience.mjs`) still used the app ids from before
+  the English rename; E2E tests out of date with the approvals sidebar item and the copied prompt's CLI fallback.
+
+### Validated
+- Heavy validation (11/12/2026, isolated instance): E2E 165 passed (3 skipped: no SharePoint simulator or source
+  URL); full ui-sweep (2,212 visits, 4 roles × 4 themes) with no finding outside the allowlist; DR (database
+  530 MB restored in 36 s, attachments byte by byte); zero downtime 3 × ~3,250 requests with no error after the fix;
+  chaos (app kill, hub and database restart) with no data loss.
+
 ## [0.28.0] - 2026-12-11
 
 ### Added
