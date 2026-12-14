@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.29.3] - 2026-12-14
+
 ### Added
 - SDK: app sidebar with sections and nested pages. `AppInfo(nav=(NavSection("Operação", items), …))` gives
   sections that fold under their title (the one holding the current page opens; `collapsed=True` starts folded;
