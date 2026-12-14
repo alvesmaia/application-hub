@@ -5,10 +5,12 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
 from hub_sdk.identity import Identity
+from hub_sdk.render import NavItem, NavSection
 
 from automations.i18n import load
 from tests.conftest import AS_ADMIN, Running
@@ -54,6 +56,12 @@ async def test_sidebar_depends_on_the_role(running: Running) -> None:
         assert f'href="/apps/automations/{s}"' in user and f'href="/apps/automations/{s}"' in admin
     for s in ("processes", "packages", "triggers"):
         assert f'href="/apps/automations/{s}"' not in user and f'href="/apps/automations/{s}"' in admin
+    # admins get sections: Operação, and Administração with nested pages (under the item and in a menu beside it)
+    assert "data-hub-nav-group" not in user
+    assert 'data-hub-nav-group="automations:Operação" open>' in admin
+    assert 'data-hub-nav-group="automations:Administração"' in admin
+    assert '<div class="nav-children" role="group" aria-label="Cadastros">' in admin
+    assert '<details class="nav-tree nav-popup" open><summary class="nav-item" title="Agendamento">' in admin
 
 
 async def test_admin_roles_come_from_the_environment(
@@ -149,6 +157,14 @@ async def test_pages_in_english(running: Running) -> None:
 TEXT_CALL = re.compile(r"""\bt\(\s*(['"])(.+?)(?<!\\)\1""")
 
 
+def nav_labels(nav: Sequence[NavItem | NavSection]) -> set[str]:
+    out: set[str] = set()
+    for n in nav:
+        kids = n.items if isinstance(n, NavSection) else n.children
+        out |= {n.label} | nav_labels(kids)
+    return out
+
+
 def literal_texts() -> set[str]:
     """Every ``t('…')`` literal in the templates and the Python code, the status/origin labels,
     the sidebar and the sample packages' texts."""
@@ -159,7 +175,7 @@ def literal_texts() -> set[str]:
     found: set[str] = set()
     for p in [*SRC.rglob("*.html"), *SRC.rglob("*.py")]:
         found |= {m[1] for m in TEXT_CALL.findall(p.read_text("utf-8"))}
-    found |= set(STATUS_LABELS.values()) | set(TRIGGER_LABELS.values()) | {n.label for n in ADMIN_NAV}
+    found |= set(STATUS_LABELS.values()) | set(TRIGGER_LABELS.values()) | nav_labels(ADMIN_NAV)
     found |= {"Automações", "Orquestrador de automações"}
     for folder in (p for p in SAMPLES.iterdir() if p.is_dir()):
         m = manifest(folder.name)

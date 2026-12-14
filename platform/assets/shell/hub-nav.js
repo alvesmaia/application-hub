@@ -132,8 +132,11 @@
     content.classList.add('component-loading');
     content.setAttribute('aria-busy', 'true');
     content.setAttribute('aria-label', tr('js.loading_components', 'Carregando componentes da aplicação'));
-    root.querySelectorAll('.app-sidebar .nav-item').forEach((a) => {
+    root.querySelectorAll('.app-sidebar a.nav-item').forEach((a) => {
       a.classList.toggle('active', sectionOf(new URL(a.href, location.href).pathname) === section);
+    });
+    root.querySelectorAll('.app-sidebar details.nav-tree').forEach((d) => {
+      d.classList.toggle('has-active', !!d.querySelector('.nav-item.active'));
     });
   }
 

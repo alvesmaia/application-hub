@@ -7,6 +7,17 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- SDK: app sidebar with sections and nested pages. `AppInfo(nav=(NavSection("Operação", items), …))` gives
+  sections that fold under their title (the one holding the current page opens; `collapsed=True` starts folded;
+  the shell keeps the person's choice). `NavItem(children=…)` nests pages: under the item (opened while one is
+  current) or, with `popup=True`, in a menu beside it. In the collapsed sidebar every item with subpages opens as
+  that menu. Automations gives admins both kinds.
+
+### Fixed
+- Metric cards (`metric-card`): a label and number written as `<span>`/`<strong>` sat glued on one line; they
+  now stack like the `<div>` ones.
+
 ### Removed
 - SDK: the "Precisa de ajuda?" card at the bottom of the app sidebar (`workspace.html`). Its button only showed a
   toast and contacted no one. An app that needs a help card writes its own; "Conectado como …" stays and

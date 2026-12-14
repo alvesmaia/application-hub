@@ -24,7 +24,7 @@ from typing import Any, cast
 
 from fastapi import FastAPI
 from hub_sdk.app import HubSdk, scratch_dir
-from hub_sdk.render import AppInfo, NavItem, Renderer
+from hub_sdk.render import AppInfo, NavItem, NavSection, Renderer
 
 from automations import api, present, scheduler
 from automations.model import SCHEMA_SQL, STATUS_CLASS, STATUS_LABELS, TRIGGER_LABELS
@@ -34,11 +34,27 @@ from automations.seed import seed
 from automations.state import APP_ID, HERE, State
 
 USER_NAV = (NavItem("catalog", "Automações", "wrench"), NavItem("runs", "Execuções", "list"))
+# Admins get sections; Administração shows both kinds of nested pages: under the item and in a menu beside it.
 ADMIN_NAV = (
-    *USER_NAV,
-    NavItem("processes", "Processos", "settings"),
-    NavItem("packages", "Pacotes", "box"),
-    NavItem("triggers", "Gatilhos", "calendar"),
+    NavSection("Operação", USER_NAV),
+    NavSection(
+        "Administração",
+        (
+            NavItem(
+                "_catalogs",
+                "Cadastros",
+                "box",
+                children=(NavItem("processes", "Processos"), NavItem("packages", "Pacotes")),
+            ),
+            NavItem(
+                "_schedule",
+                "Agendamento",
+                "calendar",
+                popup=True,
+                children=(NavItem("triggers", "Gatilhos"),),
+            ),
+        ),
+    ),
 )
 
 VIEW_HELPERS: dict[str, Any] = {
@@ -50,12 +66,12 @@ VIEW_HELPERS: dict[str, Any] = {
 }
 
 
-def info(nav: Sequence[NavItem]) -> AppInfo:
+def info(nav: Sequence[NavItem] | Sequence[NavSection]) -> AppInfo:
     return AppInfo(APP_ID, "Automações", icon="wrench", color="#e4ebfb", ink="#2f4fa3", nav=tuple(nav),
                    tagline="Orquestrador de automações")  # fmt: skip
 
 
-def renderer(nav: Sequence[NavItem]) -> Renderer:
+def renderer(nav: Sequence[NavItem] | Sequence[NavSection]) -> Renderer:
     r = Renderer(info(nav), HERE / "templates")
     cast(Any, r.env.globals).update(VIEW_HELPERS)
     return r

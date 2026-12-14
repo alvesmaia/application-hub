@@ -40,6 +40,30 @@ The SDK's sidebar has no help card (removed in hub 0.29.3: its button only showe
 An app that needs one writes it in its own `{% block sidebar %}`, with a real destination (its help page, a support
 link). The bottom keeps "Conectado como …" (`AppInfo(help_card=False)` hides it in an adapted app).
 
+## Sidebar sections and nested pages
+
+`AppInfo.nav` takes items (`NavItem`, under the single "Navegação" title) or sections (`NavSection`), not both:
+
+```python
+from hub_sdk.render import AppInfo, NavItem, NavSection
+
+nav = (
+    NavSection("Operação", (
+        NavItem("panel", "Painel", "dashboard"),
+        NavItem("_seals", "Lacres", "box", children=(NavItem("stock", "Em estoque"), NavItem("used", "Aplicados"))),
+    )),
+    NavSection("Administração", (
+        NavItem("_access", "Acessos", "users", popup=True, children=(NavItem("users", "Usuários"),)),
+    ), collapsed=True),
+)
+```
+
+- A section folds under its title; the one holding the current page opens, `collapsed=True` starts folded, and
+  the hub keeps what the person folded.
+- An item with `children` is a toggle, not a page: its subpages show under it while one of them is current, or
+  with `popup=True` in a menu beside it (on hover or keyboard focus). On a phone the menu shows under the item.
+- With the sidebar collapsed, the section titles become a divider and every item with subpages opens as that menu.
+
 Full list and rules: Contract §25 ([Contract](/developers/contrato)).
 
 ## Test without a browser

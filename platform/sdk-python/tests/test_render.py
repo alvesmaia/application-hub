@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 
 import pytest
 from starlette.requests import Request
@@ -7,6 +8,7 @@ from hub_sdk.identity import Identity
 from hub_sdk.render import (
     AppInfo,
     NavItem,
+    NavSection,
     Renderer,
     busy,
     csv_field,
@@ -186,3 +188,88 @@ def test_sidebar_item_to_the_hub_approvals_page(tmp_path: Path) -> None:
         locale._current.reset(tok)
     with pytest.raises(ValueError, match="x y"):
         approvals_nav("x y")
+
+
+def _sidebar(app: AppInfo, tmp_path: Path, active: str) -> str:
+    (tmp_path / "page.html").write_text(
+        '{% extends "workspace.html" %}{% block content %}x{% endblock %}', "utf-8"
+    )
+    body = bytes(Renderer(app, tmp_path).page(req("ana"), "page.html", active).body).decode()
+    return body.split('<aside class="app-sidebar"', 1)[1].split("</aside>", 1)[0]
+
+
+SECTIONED = AppInfo(
+    id="demo",
+    name="Demo",
+    nav=(
+        NavSection(
+            "Operação",
+            (
+                NavItem("panel", "Painel", "dashboard"),
+                NavItem(
+                    "_seals",
+                    "Lacres",
+                    "box",
+                    children=(NavItem("stock", "Em estoque"), NavItem("used", "Aplicados")),
+                ),
+            ),
+        ),
+        NavSection(
+            "Administração",
+            (NavItem("_access", "Acessos", "users", popup=True, children=(NavItem("users", "Usuários"),)),),
+            collapsed=True,
+        ),
+    ),
+)
+
+
+def test_sidebar_sections_fold_and_open_the_one_holding_the_current_page(tmp_path: Path) -> None:
+    side = _sidebar(SECTIONED, tmp_path, "panel")
+    assert side.count('<details class="sidebar-group"') == 2
+    assert '<summary class="sidebar-caption"><span>Operação</span>' in side
+    assert 'data-hub-nav-group="demo:Operação" open>' in side
+    assert 'data-hub-nav-group="demo:Administração">' in side  # collapsed=True: starts closed
+    # ...unless it holds the current page
+    assert 'data-hub-nav-group="demo:Administração" open>' in _sidebar(SECTIONED, tmp_path, "users")
+    assert ">Navegação<" not in side  # the sections replace the single "Navegação" caption
+
+
+def test_nested_pages_open_under_their_item_when_one_is_current(tmp_path: Path) -> None:
+    closed = _sidebar(SECTIONED, tmp_path, "panel")
+    assert '<details class="nav-tree">' in closed
+    side = _sidebar(SECTIONED, tmp_path, "used")
+    assert '<details class="nav-tree has-active" open>' in side
+    assert '<div class="nav-children" role="group" aria-label="Lacres">' in side
+    assert (
+        '<a class="nav-item nav-child active" href="/apps/demo/used" title="Aplicados" aria-current="page">'
+        in side
+    )
+    assert '<summary class="nav-item" title="Lacres">' in side  # the parent is a toggle, not a page
+
+
+def test_popup_children_open_beside_the_item(tmp_path: Path) -> None:
+    side = _sidebar(SECTIONED, tmp_path, "users")
+    # always `open`: the shell's CSS shows the menu on hover/focus; a click does not fold it (hub-kit-mount.js)
+    assert '<details class="nav-tree nav-popup has-active" open>' in side
+    assert 'href="/apps/demo/users"' in side
+
+
+def test_nav_mixes_sections_and_loose_items_never() -> None:
+    with pytest.raises(ValueError, match="NavSection"):
+        mixed: Any = (
+            NavItem("a", "A"),
+            NavSection("S", (NavItem("b", "B"),)),
+        )  # ty rejects it too; Python apps may not run ty
+        AppInfo(id="x", name="X", nav=mixed)
+
+
+def test_has_section_sees_nested_pages() -> None:
+    assert SECTIONED.has_section("used") and SECTIONED.has_section("users") and SECTIONED.has_section("panel")
+    assert not SECTIONED.has_section("_seals")  # a parent with children is a toggle, not a page
+    assert not SECTIONED.has_section("nope")
+
+
+def test_flat_nav_keeps_its_markup(tmp_path: Path) -> None:
+    side = _sidebar(APP, tmp_path, "dashboard")
+    assert '<div class="sidebar-caption">Navegação</div><nav class="sidebar-nav"' in side
+    assert "<details" not in side

@@ -62,6 +62,7 @@ ICONS: dict[str, str] = {
     "collapse": '<path d="m11 17-5-5 5-5M18 17l-5-5 5-5"></path>',
     "check": '<path d="m4 12 5 5L20 6"></path>',
     "bell": '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 21h4"></path>',
+    "chevron": '<path d="m9 6 6 6-6 6"></path>',
 }
 
 
@@ -80,6 +81,26 @@ class NavItem:
     icon: str | Markup = "file"
     #: A link out of the app (a hub page such as ``/approvals?app=…``); empty = ``{base}/{section}``.
     href: str = ""
+    #: Subpages. The item becomes a toggle (its ``section`` is not a page): the subpages show under it, opened
+    #: while one of them is the current page, or with ``popup=True`` in a menu beside it.
+    children: Sequence[NavItem] = ()
+    popup: bool = False
+
+    def holds(self, s: str) -> bool:
+        return any(c.section == s for c in self.children)
+
+
+@dataclass(frozen=True)
+class NavSection:
+    """A titled group of sidebar items that the person folds and unfolds (``AppInfo.nav`` of sections)."""
+
+    label: str
+    items: Sequence[NavItem]
+    #: Starts folded, unless it holds the current page. The person's choice is kept by the shell.
+    collapsed: bool = False
+
+    def holds(self, s: str) -> bool:
+        return any(i.section == s or i.holds(s) for i in self.items)
 
 
 def approvals_nav(app_id: str, label: str = "Aprovações", icon: str | Markup = "check") -> NavItem:
@@ -97,7 +118,8 @@ class AppInfo:
     icon: str = "file"
     color: str = "#e3f2ea"
     ink: str = "#2f7d57"
-    nav: Sequence[NavItem] = field(default_factory=tuple)
+    #: Sidebar items, or sections of items (``NavSection``) - one or the other, not both.
+    nav: Sequence[NavItem] | Sequence[NavSection] = field(default_factory=tuple)
     #: Short line under the name in the sidebar (e.g. "Contracts and suppliers"); empty = name only.
     tagline: str = ""
     #: "Signed in as" at the bottom of the sidebar; False keeps an adapted app's sidebar as it was. (The name is
@@ -106,8 +128,18 @@ class AppInfo:
     #: Sidebar collapsed (a rail) until the person expands it; for an adapted app whose original opens that way.
     nav_collapsed: bool = False
 
+    def __post_init__(self) -> None:
+        kinds = {type(n) for n in self.nav}
+        if len(kinds) > 1:
+            raise ValueError(f"app {self.id!r}: nav mixes NavItem and NavSection; expected only one of them")
+
+    @property
+    def sections(self) -> bool:
+        return any(isinstance(n, NavSection) for n in self.nav)
+
     def has_section(self, s: str) -> bool:
-        return any(n.section == s for n in self.nav)
+        items = [i for n in self.nav for i in (n.items if isinstance(n, NavSection) else (n,))]
+        return any((i.section == s and not i.children) or i.holds(s) for i in items)
 
 
 def html(body: str, status: int = 200, headers: dict[str, str] | None = None) -> HTMLResponse:

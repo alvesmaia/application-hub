@@ -641,6 +641,23 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
 #workspace .app-sidebar .sidebar-caption{font-size:11px!important;font-weight:600!important;letter-spacing:.05em!important;text-transform:uppercase;margin:0 10px 6px!important;padding:0!important}
 #workspace .app-sidebar .sidebar-app-row>span:last-child{min-width:0;flex:1}
 #workspace .app-sidebar .sidebar-app .app-icon{flex:none;background:var(--app-brand,var(--c-blue-93-4))!important;color:var(--app-on-brand,var(--color-accent))!important}
+/* Metric card: label above the number whatever the tags (`<span>`/`<strong>` sat side by side, glued). */
+.metric-label,.metric-value{display:block}
+/* Sidebar sections (SDK NavSection: a folding title with a chevron, white while open) and nested pages (NavItem
+   children: under the item, or with `popup` in a menu beside it on the desktop). Markup: hub_sdk/templates/_nav.html. */
+#workspace .app-sidebar details>summary{list-style:none;cursor:pointer}
+#workspace .app-sidebar details>summary::-webkit-details-marker{display:none}
+#workspace .app-sidebar .nav-chevron{display:flex;margin-left:auto;flex:none;opacity:.7;transition:transform .15s}
+#workspace .app-sidebar .nav-chevron svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#workspace .app-sidebar details[open]>summary .nav-chevron{transform:rotate(90deg)}
+#workspace .app-sidebar summary.sidebar-caption{display:flex;align-items:center;gap:6px;border-radius:4px}
+#workspace .app-sidebar summary.sidebar-caption .nav-chevron svg{width:12px;height:12px;stroke-width:2.2}
+#workspace .app-sidebar summary.sidebar-caption:hover,#workspace .app-sidebar details.sidebar-group[open]>summary{color:var(--color-chrome-text)}
+#workspace .app-sidebar details.sidebar-group:not([open])>summary{opacity:.65;margin-bottom:0!important}
+#workspace .app-sidebar details.sidebar-group+details.sidebar-group{margin-top:14px}
+#workspace .app-sidebar details.has-active>summary{color:var(--color-chrome-text);font-weight:600}
+#workspace .app-sidebar .nav-children{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px}
+#workspace .app-sidebar .nav-children .nav-item{min-height:28px;font-size:12.5px!important;padding:5px 10px 5px 36px!important}
 /* App sidebar collapsed on the desktop (data-hub-menu="collapse", hub-kit-mount.js): icons only, the
    same targets; the labels stay for screen readers and as the `title` hint. Phones keep the drawer. */
 .app-nav-toggle{display:none}
@@ -655,6 +672,27 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
   .app-nav-collapsed #workspace .app-sidebar :is(.sidebar-caption,.help-card,.hub-user-note){display:none}
   .app-nav-collapsed #workspace .app-sidebar :is(.nav-item,.back-link,.app-nav-toggle,.sidebar-app-row){justify-content:center}
   .app-nav-collapsed #workspace .app-sidebar .sidebar-app{padding-left:0;padding-right:0}
+  /* Menus beside the item: a `popup` item, and every item with subpages in the collapsed rail. They leave the
+     sidebar, so it stops clipping (it grows with the page; a sidebar taller than the window is not expected).
+     The ::after bridges the gap so the menu stays open on the way to it. */
+  #workspace .app-sidebar:has(.nav-popup),#workspace .app-sidebar:has(.nav-popup) .sidebar-nav,
+  .app-nav-collapsed #workspace .app-sidebar:has(.nav-tree),.app-nav-collapsed #workspace .app-sidebar:has(.nav-tree) .sidebar-nav{overflow:visible}
+  /* gap from the item to its menu: the sidebar's side padding + 8px, so the menu starts past the sidebar's edge */
+  #workspace .app-sidebar details.nav-tree{position:relative;--nav-pop-gap:23px}
+  .app-nav-collapsed #workspace .app-sidebar details.nav-tree{--nav-pop-gap:16px}
+  #workspace .app-sidebar details.nav-popup>summary .nav-chevron{transform:none}
+  #workspace .app-sidebar details.nav-popup>.nav-children,.app-nav-collapsed #workspace details.nav-tree>.nav-children{display:none}
+  #workspace .app-sidebar details.nav-popup:is(:hover,:focus-within)>.nav-children{display:flex;position:absolute;left:calc(100% + var(--nav-pop-gap));top:-6px;margin:0;padding:6px;min-width:180px;border-radius:8px;background:var(--color-brand);box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:50}
+  .app-nav-collapsed #workspace details.nav-tree:is(:hover,:focus-within)>.nav-children{display:flex;position:absolute;left:calc(100% + var(--nav-pop-gap));top:-6px;margin:0;padding:6px;min-width:180px;border-radius:8px;background:var(--color-brand);box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:50}
+  #workspace .app-sidebar details.nav-popup>.nav-children::after,.app-nav-collapsed #workspace details.nav-tree>.nav-children::after{content:"";position:absolute;left:calc(-2px - var(--nav-pop-gap));top:0;bottom:0;width:calc(2px + var(--nav-pop-gap))}
+  #workspace .app-sidebar details.nav-popup>.nav-children .nav-item,.app-nav-collapsed #workspace details.nav-tree>.nav-children .nav-item{justify-content:flex-start;font-size:13px!important;padding-left:10px!important}
+  .app-nav-collapsed #workspace details.nav-tree>.nav-children .nav-item>span{position:static;width:auto;height:auto;clip-path:none}
+  .app-nav-collapsed #workspace details.nav-tree>.nav-children::before{content:attr(aria-label);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--color-chrome-text-2);padding:4px 10px 6px}
+  /* Rail: no section titles (a divider between sections) and every page reachable, folded or not. */
+  .app-nav-collapsed #workspace .app-sidebar .nav-chevron{display:none}
+  .app-nav-collapsed #workspace details:is(.sidebar-group,.nav-tree)::details-content{content-visibility:visible;display:contents}
+  .app-nav-collapsed #workspace details.sidebar-group+details.sidebar-group{border-top:1px solid color-mix(in srgb,var(--color-chrome-text-2) 25%,transparent);padding-top:10px;margin-top:10px}
+  .app-nav-collapsed #workspace details.has-active>summary{background:var(--color-chrome-active-bg);box-shadow:inset 3px 0 0 var(--color-chrome-active-bar)}
 }
 #workspace .app-sidebar .sidebar-app strong{color:var(--color-chrome-text);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;font-size:13px;line-height:1.25;white-space:normal;overflow:hidden;overflow-wrap:break-word}
 /* Dark: saturated indigo primary button with white text (the light lavender weighed next to

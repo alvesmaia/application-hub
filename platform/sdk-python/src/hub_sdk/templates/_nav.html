@@ -1,0 +1,13 @@
+{#- App sidebar navigation (workspace.html): flat items under "Navegação", or folding sections (`NavSection`).
+    An item with `children` is a toggle: its subpages show under it or, with `popup`, in a menu beside it
+    (hub.css). The shell keeps the sections folded/unfolded by the person (hub-kit-mount.js). -#}
+{% macro link(item, child=False) -%}
+<a class="nav-item{{ ' nav-child' if child }}{{ ' active' if item.section == active }}" href="{{ item.href or base ~ '/' ~ item.section }}" title="{{ t(item.label) }}"{{ ' aria-current="page"'|safe if item.section == active }}>{% if not child %}{{ icon(item.icon) }}{% endif %}<span>{{ t(item.label) }}</span></a>
+{%- endmacro %}
+{% macro entry(item) -%}
+{% if item.children %}{% set here = item.holds(active) %}<details class="nav-tree{{ ' nav-popup' if item.popup }}{{ ' has-active' if here }}"{{ ' open' if here or item.popup }}><summary class="nav-item" title="{{ t(item.label) }}">{{ icon(item.icon) }}<span>{{ t(item.label) }}</span><span class="nav-chevron">{{ icon('chevron') }}</span></summary><div class="nav-children" role="group" aria-label="{{ t(item.label) }}">{% for c in item.children %}{{ link(c, True) }}{% endfor %}</div></details>{% else %}{{ link(item) }}{% endif %}
+{%- endmacro %}
+{% macro nav() -%}
+{% if app.sections %}{% for s in app.nav %}<details class="sidebar-group" data-hub-nav-group="{{ app.id }}:{{ s.label }}"{{ ' open' if not s.collapsed or s.holds(active) }}><summary class="sidebar-caption"><span>{{ t(s.label) }}</span><span class="nav-chevron">{{ icon('chevron') }}</span></summary><nav class="sidebar-nav" aria-label="{{ t(s.label) }}">{% for i in s.items %}{{ entry(i) }}{% endfor %}</nav></details>{% endfor %}
+{%- else %}<div class="sidebar-caption">{{ t('Navegação') }}</div><nav class="sidebar-nav" aria-label="{{ t('Navegação da aplicação') }}">{% for i in app.nav %}{{ entry(i) }}{% endfor %}</nav>{% endif %}
+{%- endmacro %}

@@ -669,6 +669,14 @@ icons of an app being adapted. The body is the app's own constant, never user in
 
 ### class `NavItem`
 
+- `holds(s: str) -> bool`
+
+### class `NavSection`
+
+A titled group of sidebar items that the person folds and unfolds (``AppInfo.nav`` of sections).
+
+- `holds(s: str) -> bool`
+
 ### `approvals_nav(app_id: str, label: str='Aprovações', icon: str | Markup='check') -> NavItem`
 
 Sidebar item to the hub's Approvals page filtered by this app (``/approvals?app={app_id}``): the requests
@@ -676,6 +684,7 @@ the person decides, asked for or decided. A hub page, so the link is the hub's o
 
 ### class `AppInfo`
 
+- `sections() -> bool`
 - `has_section(s: str) -> bool`
 
 ### `html(body: str, status: int=200, headers: dict[str, str] | None=None) -> HTMLResponse`

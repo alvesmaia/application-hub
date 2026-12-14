@@ -27,6 +27,7 @@
     try { saved = localStorage.getItem(NAV_KEY); } catch (_) { /* no storage */ }
     if (!saved) setNav(side.getAttribute('data-hub-menu-default') === 'collapsed', false);
     side.querySelectorAll('.nav-item').forEach((it) => { if (!it.title) it.title = (it.textContent || '').trim(); });
+    keepGroups(side);
     if (side.querySelector('[data-hub-menu="collapse"]')) return;
     const label = t('js.app_nav_collapse', 'Recolher menu');
     const b = document.createElement('button');
@@ -40,6 +41,24 @@
     b.append(svg, span);
     const bottom = side.querySelector('.sidebar-bottom');
     if (bottom) bottom.prepend(b); else side.append(b);
+  }
+  // Sidebar sections (SDK NavSection): the person's folding is kept per app and section; the one holding the
+  // current page stays open. A `popup` item opens on hover/focus (hub.css), so a click on it folds nothing.
+  const GROUPS_KEY = 'hub-app-nav-groups';
+  function keepGroups(side) {
+    let closed = {};
+    try { closed = JSON.parse(localStorage.getItem(GROUPS_KEY) || '{}') || {}; } catch (_) { /* no storage */ }
+    side.querySelectorAll('details[data-hub-nav-group]').forEach((d) => {
+      const k = d.getAttribute('data-hub-nav-group');
+      if (k in closed && !d.querySelector('.nav-item.active')) d.open = !closed[k];
+      d.addEventListener('toggle', () => {
+        closed[k] = !d.open;
+        try { localStorage.setItem(GROUPS_KEY, JSON.stringify(closed)); } catch (_) { /* no storage */ }
+      });
+    });
+    side.querySelectorAll('details.nav-popup>summary').forEach((s) => s.addEventListener('click', (e) => {
+      if (matchMedia('(min-width:1024px)').matches) e.preventDefault();
+    }));
   }
   // ---- tabelas ----
   function rowsOf(container) {
