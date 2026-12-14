@@ -36,6 +36,10 @@ model from `hub project create` uses all of them. Colors only through tokens (`v
 
 Fields inside `form-field` (`input`, `select`, `textarea`) take their height, padding and chevron from the hub: do not set `height`, `padding` or `line-height` on them in the app's CSS. Before hub 0.29.1 a `select` there showed its text cut in half; an app that patched it with its own `height`/`padding` rule should drop that rule.
 
+The SDK's sidebar has no help card (removed in hub 0.29.3: its button only showed a toast and contacted no one).
+An app that needs one writes it in its own `{% block sidebar %}`, with a real destination (its help page, a support
+link). The bottom keeps "Conectado como …" (`AppInfo(help_card=False)` hides it in an adapted app).
+
 Full list and rules: Contract §25 ([Contract](/developers/contrato)).
 
 ## Test without a browser

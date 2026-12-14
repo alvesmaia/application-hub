@@ -100,7 +100,8 @@ class AppInfo:
     nav: Sequence[NavItem] = field(default_factory=tuple)
     #: Short line under the name in the sidebar (e.g. "Contracts and suppliers"); empty = name only.
     tagline: str = ""
-    #: "Signed in as" and the help card at the bottom of the sidebar; False keeps an adapted app's sidebar as it was.
+    #: "Signed in as" at the bottom of the sidebar; False keeps an adapted app's sidebar as it was. (The name is
+    #: historical: the help card is gone; an app that wants one writes it in its own `sidebar` block.)
     help_card: bool = True
     #: Sidebar collapsed (a rail) until the person expands it; for an adapted app whose original opens that way.
     nav_collapsed: bool = False

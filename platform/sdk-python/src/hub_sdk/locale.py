@@ -166,14 +166,6 @@ register(
         "Workspace": {"en": "Workspace"},
         "Navegação": {"en": "Navigation"},
         "Conectado como": {"en": "Signed in as"},
-        "Precisa de ajuda?": {"en": "Need help?"},
-        "Consulte a documentação ou fale com o time de suporte.": {
-            "en": "Check the documentation or talk to the support team.",
-        },
-        "O suporte entrará em contato em breve.": {
-            "en": "Support will contact you shortly.",
-        },
-        "Acessar central de ajuda →": {"en": "Open help center →"},
         "Voltar à plataforma": {"en": "Back to the platform"},
         "Recolher menu": {"en": "Collapse menu"},
         "Aprovações": {"en": "Approvals"},

@@ -120,14 +120,15 @@ def test_sidebar_icons_cover_common_domains_and_accept_the_apps_own_svg() -> Non
     assert ICONS["file"] in str(icon("nao-existe"))
 
 
-def test_sidebar_help_card_can_be_left_out(tmp_path: Path) -> None:
+def test_sidebar_has_no_help_card_and_the_user_note_can_be_left_out(tmp_path: Path) -> None:
     from dataclasses import replace
 
     (tmp_path / "page.html").write_text(
         '{% extends "workspace.html" %}{% block content %}x{% endblock %}', "utf-8"
     )
     full = bytes(Renderer(APP, tmp_path).page(req("ana"), "page.html", "dashboard").body).decode()
-    assert "help-card" in full and "hub-user-note" in full
+    # the help card's button promised a contact nobody made: gone; an app that needs one writes its own
+    assert "help-card" not in full and "Precisa de ajuda?" not in full and "hub-user-note" in full
     lean = Renderer(replace(APP, help_card=False), tmp_path)  # an adapted app keeps its sidebar as it was
     body = bytes(lean.page(req("ana"), "page.html", "dashboard").body).decode()
     assert "help-card" not in body and "hub-user-note" not in body and "back-link" in body

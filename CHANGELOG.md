@@ -7,6 +7,11 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Removed
+- SDK: the "Precisa de ajuda?" card at the bottom of the app sidebar (`workspace.html`). Its button only showed a
+  toast and contacted no one. An app that needs a help card writes its own; "Conectado como …" stays and
+  `AppInfo(help_card=False)` still hides it.
+
 ## [0.29.2] - 2026-12-14
 
 ### Changed
