@@ -7,6 +7,11 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+- A `<select>` inside an app's `.form-field` showed the chosen option cut in half and stood lower than the
+  text field beside it (the shell's fixed 32px height plus the form's 10px padding). It now matches the text field.
+  Apps need no change; drop any own `height`/`padding` workaround on those selects.
+
 ## [0.29.0] - 2026-12-11
 
 ### Added

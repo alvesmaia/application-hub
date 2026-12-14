@@ -333,3 +333,5 @@
   - ✅ 2 · `/approvals/app/{app}/{id}` + SDK `approval_url()`
   - ✅ 3 · e-mail do pedido com modelo do app (assunto/HTML, marcadores), o hub mantém o link e os destinatários
   - ✅ 4 · testes, guia, ui-sweep, release
+- ✅ 188 · SCL (controle de lacres) como app do hub a partir do UAT, só em dev (`hub dev`)
+- ✅ 189 · `<select>` em `.form-field` com o texto cortado (CSS do shell) + teste E2E + guia de telas

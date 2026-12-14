@@ -229,7 +229,7 @@ code,kbd,pre,samp,.mono,.hub-mono{font-family:var(--font-mono)}
 .hub-badge,.env-chip-all{background:var(--color-neutral-soft);color:var(--color-text-secondary)}
 /* Campos: raio 8, altura 36–40, borda de controle (3:1). */
 .form-field input,.form-field select,.form-field textarea,.table-search,.log-field select,.log-field input{border:1px solid var(--color-border-control);border-radius:8px;background:var(--color-surface);color:var(--color-text-ink)}
-.form-field input,.form-field select,.table-search{min-height:32px;font-size:13px}
+.form-field input,.form-field select,.table-search{min-height:32px;font-size:13px}.form-field select:not([multiple]){height:auto}
 .form-field input:focus,.form-field select:focus,.form-field textarea:focus,.table-search:focus{border-color:var(--color-accent-shape)}
 /* Dense tables: row ~38–40px, header 13px/700, numbers right-aligned. */
 .data-table th{background:var(--color-surface-muted);color:var(--color-text-secondary);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;padding:8px 12px;border-bottom:1px solid var(--color-border)}

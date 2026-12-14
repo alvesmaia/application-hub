@@ -34,6 +34,8 @@ panels `hub-panel` and `hub-panel-head`; forms `hub-form-grid`, `form-field` and
 `hub-notice` (+ `hub-notice-error`; in apps only - hub screens use a muted line, never a banner); tables `data-table` inside `hub-table-scroll`; empty `empty-state`. The
 model from `hub project create` uses all of them. Colors only through tokens (`var(--…)`).
 
+Fields inside `form-field` (`input`, `select`, `textarea`) take their height, padding and chevron from the hub: do not set `height`, `padding` or `line-height` on them in the app's CSS. Before hub 0.29.1 a `select` there showed its text cut in half; an app that patched it with its own `height`/`padding` rule should drop that rule.
+
 Full list and rules: Contract §25 ([Contract](/developers/contrato)).
 
 ## Test without a browser
