@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.29.2] - 2026-12-14
+
 ### Changed
 - The approval e-mails link to the stable address by the app's id (`/approvals/app/{app}/{approval_id}`) instead
   of `/approvals/i:N`: a restored Inbox that reissues numbers can no longer send an old e-mail to another request.
