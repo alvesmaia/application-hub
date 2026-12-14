@@ -1,9 +1,9 @@
-"""Ways into a request: the platform menu's "Aprovações" (with what the person decides now), the stable link by the
-app's own id (`/approvals/app/{app}/{id}`) and the pending e-mail styled by the app (its template, the hub's link)."""
+"""Ways into a request: the stable link by the app's own id (`/approvals/app/{app}/{id}`), which the e-mails carry,
+and the pending e-mail styled by the app (its template, the hub's link). The platform menu has no "Aprovações": the
+apps link to it (`approvals_nav`) and the Inbox lists the requests."""
 
 from __future__ import annotations
 
-import re
 from typing import Any, cast
 
 from admin_helper import add_user
@@ -14,20 +14,9 @@ from hub.ops.outbox import Outbox
 from hub.ux import approval_mail
 
 
-def _rail_item(page: str) -> str:
-    m = re.search(r'<a class="rail-item[^"]*" href="/approvals"[^>]*>.*?</a>', page, re.S)
-    assert m, "the platform menu has no Aprovações item"
-    return m.group(0)
-
-
-def test_platform_menu_has_approvals_with_what_to_decide_now(hub: TestClient) -> None:  # noqa: F811
-    item = two_stages(hub)  # stage 1 is mine
-    entry = _rail_item(hub.get("/").text)
-    assert "Aprovações" in entry and 'data-hub-approvals="1"' in entry and ">1<" in entry
-    assert " active" in _rail_item(hub.get(f"/approvals/i:{item}").text)  # lit on a request's page too
-    other = add_user(hub, "leitor", ["User"])
-    quiet = _rail_item(other.get("/").text)
-    assert 'data-hub-approvals="0"' in quiet and ">0<" not in quiet  # the item stays, no counter
+def test_platform_menu_has_no_approvals_item(hub: TestClient) -> None:  # noqa: F811
+    two_stages(hub)
+    assert 'href="/approvals"' not in hub.get("/").text
 
 
 def test_stable_link_by_the_apps_own_id(hub: TestClient) -> None:  # noqa: F811
@@ -64,8 +53,7 @@ async def test_the_app_styles_the_pending_email_and_the_hub_keeps_the_link(hub: 
     await _sent(hub)
     assert sent_to(fg) == [("ana@fora.com", "Compras: Notebook <i> aguarda você")]
     body = fg.sent[0][1]["message"]["body"]["content"]
-    item = next(i for i, it in inbox_of(hub).items.items() if it["approval"]["ext_id"] == "c-1")
-    assert "<h1>Compras</h1>" in body and f'href="https://hub.corp.com/approvals/i:{item}"' in body
+    assert "<h1>Compras</h1>" in body and 'href="https://hub.corp.com/approvals/app/servicedesk/c-1"' in body
     assert "Notebook &lt;i&gt; · etapa 1 de 2 · req@fora.com · App Servicedesk" in body  # values escaped
 
 
@@ -76,7 +64,10 @@ async def test_a_template_without_the_link_gets_the_hubs_button(hub: TestClient)
     await _sent(hub)
     assert sent_to(fg) == [("ana@fora.com", "Aprovação pendente: Monitor")]  # empty subject: the hub's
     body = fg.sent[0][1]["message"]["body"]["content"]
-    assert "<p>Pedido da área de compras</p>" in body and "https://hub.corp.com/approvals/i:" in body
+    assert (
+        "<p>Pedido da área de compras</p>" in body
+        and "https://hub.corp.com/approvals/app/servicedesk/c-2" in body
+    )
 
 
 async def test_an_invalid_template_falls_back_to_the_hubs_email(hub: TestClient) -> None:  # noqa: F811

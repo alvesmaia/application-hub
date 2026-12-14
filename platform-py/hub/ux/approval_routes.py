@@ -176,12 +176,6 @@ async def approval_by_app_id(
     return await approval_page(request, "-", c)
 
 
-def to_decide(request: Request) -> int:
-    """Requests the person decides now (the platform menu's counter)."""
-    who = who_of(request)
-    return sum(1 for _, it in _approvals(request) if _decides(it, who))
-
-
 @router.get("/approvals/{item_id}/attachments/{att_id}")
 async def approval_attachment(request: Request, item_id: str, att_id: str) -> Response:
     """One attachment of a request, for its participants only (else 404); always a download, never shown inline."""

@@ -14,6 +14,7 @@ import os
 from collections.abc import Callable
 from html import escape
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 from fastapi import FastAPI
@@ -165,12 +166,20 @@ def default_subject(event: str, it: dict[str, Any], lang: str) -> str:
     return t(f"mail.ap_{event}", lang).replace("{n}", _line(it["title"]))[:255]
 
 
+def request_url(it: dict[str, Any], item_id: int, base: str) -> str:
+    """The stable link by the app's own id (`/approvals/app/{app}/{id}`): `i:N` comes back after a restored inbox
+    reissues it, so an old e-mail could open another request; a request without the app's id keeps `i:N`."""
+    if ext := (it["approval"] or {}).get("ext_id"):
+        return f"{base.rstrip('/')}/approvals/app/{quote(it['app'], safe='')}/{quote(ext, safe='')}"
+    return f"{base.rstrip('/')}/approvals/i:{item_id}"
+
+
 def message(
     event: str, it: dict[str, Any], item_id: int, base: str, app_name: str, lang: str
 ) -> tuple[str, str]:
     """(subject, HTML) of `event` (`pending`, `approved`, `rejected`) in `lang`; a pending one with the app's
     template (`approval_request(..., mail_html=…)`) uses it."""
-    url = f"{base.rstrip('/')}/approvals/i:{item_id}"
+    url = request_url(it, item_id, base)
     if event == "pending" and (tpl := (it["approval"] or {}).get("mail")):
         return styled(tpl, it, url, app_name, lang)
     subject = default_subject(event, it, lang)

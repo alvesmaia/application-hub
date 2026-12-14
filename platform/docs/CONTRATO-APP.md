@@ -528,15 +528,16 @@ language, else pt-BR. Each send (or failure) is audited with the count, never th
 
 **The app's own layout for the "pending" e-mail.** `approval_request(..., mail_subject=…, mail_html=…)` (at most
 200 000 characters) replaces the hub's text for that request's pending e-mails; the hub fills `{{link}}` (the
-request's page), `{{title}}`, `{{body}}`, `{{requester}}`, `{{app}}`, `{{stage}}`, `{{stage_count}}` (values
+stable link below), `{{title}}`, `{{body}}`, `{{requester}}`, `{{app}}`, `{{stage}}`, `{{stage_count}}` (values
 HTML-escaped). Without `{{link}}` the hub appends its "Abrir o pedido" button; an empty subject keeps the hub's;
 an invalid template falls back to the hub's e-mail. Recipients, preferences and the final-result e-mails stay
 the hub's.
 
 **Stable link by the app's id.** `GET /approvals/app/{app}/{approval_id}` redirects (303) to the request's page;
 404 when it does not exist or the person is not a participant. SDK: `hub_sdk.approvals.approval_url(approval_id)`
-(base `HUB_PUBLIC_URL` when set, else a path) - for the app's own e-mails, screens or buttons. The platform menu
-also has **Aprovações** for every role, with the count of requests the person decides now.
+(base `HUB_PUBLIC_URL` when set, else a path) - for the app's own e-mails, screens or buttons. The hub's
+own e-mails carry this link too (only a request without the app's id gets `/approvals/i:N`). The platform menu has
+no "Aprovações" item: people reach requests through the e-mail, the Inbox or the app's own sidebar item.
 
 **In the app's sidebar**, two options: (a) the hub page, with the SDK item
 `hub_sdk.render.approvals_nav(app_id)` (`NavItem` with `href="/approvals?app=<id>"`) in `AppInfo.nav`; or (b) its own

@@ -66,7 +66,13 @@ def test_pending_message_subject_link_and_language() -> None:
     it = staged([{"approvers": [{"user": "ana@corp.com"}]}])
     subject, html = am.message("pending", it, 7, "https://hub.corp.com", "Central", "pt-BR")
     assert subject == "Aprovação pendente: Compra <b>"
-    assert 'href="https://hub.corp.com/approvals/i:7"' in html
+    # the stable link by the app's id: a restored inbox that reissues `i:N` never sends anyone to another request
+    assert 'href="https://hub.corp.com/approvals/app/servicedesk/ap-1"' in html
+    no_ext = it | {"approval": it["approval"] | {"ext_id": ""}}
+    assert (
+        'href="https://hub.corp.com/approvals/i:7"'
+        in am.message("pending", no_ext, 7, "https://hub.corp.com", "C", "pt-BR")[1]
+    )
     assert "Compra &lt;b&gt;" in html and "Central" in html
     assert "approve" not in html and "decide" not in html  # no action links: the page asks for login
     en_subject, en_html = am.message("pending", it, 7, "https://hub.corp.com", "Central", "en")

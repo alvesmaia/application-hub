@@ -114,7 +114,7 @@ def test_deciding_hands_over_to_stage_two_by_email(hub: TestClient) -> None:
         ("gestor1@demo.local", "Aprovação pendente: Compra"),
     ]
     html = fg.sent[0][1]["message"]["body"]["content"]
-    assert f"https://hub.corp.com/approvals/i:{item}" in html
+    assert "https://hub.corp.com/approvals/app/servicedesk/ap-Compra" in html  # the stable link
     page = hub.get(f"/approvals/i:{item}").text  # the history shows the decision, no longer decidable by me
     assert "ok" in page and 'data-decide="approve"' not in page
 

@@ -7,6 +7,14 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Changed
+- The approval e-mails link to the stable address by the app's id (`/approvals/app/{app}/{approval_id}`) instead
+  of `/approvals/i:N`: a restored Inbox that reissues numbers can no longer send an old e-mail to another request.
+
+### Removed
+- The platform menu's **Aprovações** item and its counter (0.29.0). Requests are reached through the e-mail, the
+  Inbox and the app's own sidebar item (`approvals_nav`); the `/approvals` pages are unchanged.
+
 ## [0.29.1] - 2026-12-14
 
 ### Fixed
