@@ -337,9 +337,9 @@
 - ✅ 189 · `<select>` em `.form-field` com o texto cortado (CSS do shell) + teste E2E + guia de telas
 - ✅ 190 · Aprovações: e-mail com o link estável; sem item no menu da plataforma
 - ✅ 191 · SDK: sem o cartão "Precisa de ajuda?" na barra lateral dos apps
-- ▶️ 192 · Barra lateral dos apps: seções recolhíveis e páginas aninhadas (abaixo do item ou em menu flutuante)
+- ✅ 192 · Barra lateral dos apps: seções recolhíveis e páginas aninhadas (abaixo do item ou em menu flutuante)
   - ✅ 1 · SDK: `NavSection`, `NavItem(children, popup)`, template e testes
   - ✅ 2 · Shell: CSS (expandido, recolhido, celular) e JS (estado das seções, ativo no esqueleto)
   - ✅ 3 · Automações usa seções (admin), E2E, guia, CHANGELOG
-  - ▶️ 4 · hub-check --all, ui-sweep, release
+  - ✅ 4 · hub-check --all, ui-sweep, release
 - ✅ 193 · SCL (dev, fora do repo): cadastros próprios — usuários, grupos e permissões, status (rótulo e cor), filiais
