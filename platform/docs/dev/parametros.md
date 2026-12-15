@@ -154,6 +154,7 @@ are set in Administração › Variáveis. Values marked "secret - never commit"
 | `HUB_ROLLOUT_INTERVAL_S` | `1` | Probe interval during a rollout. |
 | `HUB_ALLOW_WITHOUT_API` | (off) | `1` = deployment pipeline accepts apps without an API. |
 | `HUB_SCRIPTS_ALLOW_SELF_APPROVAL` | (off) | `1` = the author may approve their own deploy scripts (single-admin installs). |
+| `HUB_APPROVALS_ALLOW_SELF` | (off) | `1` = the requester may decide their own approval request (testing a flow with one account); marked in the audit trail. Access requests stay locked. |
 | `HUB_HOST_CPU` | detected | Host vCPUs used for capacity planning. |
 | `HUB_HOST_MEMORY_GIB` | detected / `16` | Host memory used for capacity planning. |
 | `HUB_RESERVE_SYSTEM_CPU` | `0.5` | vCPU reserved for the OS. |

@@ -203,7 +203,8 @@ class InboxCtx:
             await self.deliver(it, request, who, item_id)
         status = str(self.inbox.items[item_id]["approval"]["status"])
         self.inbox.set_state(who, [item_id], True, None)
-        await self.audit(request, AUDIT_TITLES.get(status, AUDIT_TITLES["rejected"]), it["title"])
+        own = " · auto-aprovação (HUB_APPROVALS_ALLOW_SELF)" if flow.requester(it, who) else ""
+        await self.audit(request, AUDIT_TITLES.get(status, AUDIT_TITLES["rejected"]), it["title"] + own)
         return status
 
 

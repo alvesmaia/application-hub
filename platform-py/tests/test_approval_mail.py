@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
 from hub.ux import approval_flow as flow
 from hub.ux import approval_mail as am
 from hub.ux.inbox import approval_of, item_of
@@ -112,3 +114,11 @@ def test_event_after_a_decision() -> None:
     assert am.event_after(1, it | {"approval": ap | {"status": "error"}}) is None
     access = item_of("access", "servicedesk", "t", approval=approval_of("x") | {"status": "approved"})
     assert am.event_after(None, access) is None  # access requests already answer in the Inbox
+
+
+def test_self_approval_switch_also_mails_the_requester(monkeypatch: pytest.MonkeyPatch) -> None:
+    it = staged([{"approvers": [{"user": "req@corp.com"}, {"user": "ana@corp.com"}]}])
+    assert [e for e, _ in am.recipients(am.wanted(it), it, USERS, FakePrefs())] == ["ana@corp.com"]
+    monkeypatch.setenv("HUB_APPROVALS_ALLOW_SELF", "1")
+    got = am.recipients(am.wanted(it), it, USERS, FakePrefs())
+    assert [e for e, _ in got] == ["req@corp.com", "ana@corp.com"]

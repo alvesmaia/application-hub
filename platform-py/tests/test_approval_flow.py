@@ -151,3 +151,16 @@ def test_roles_not_allowed_for_the_app_are_dropped() -> None:
     assert ap is not None and ap["stages"][0]["approvers"] == [{"user": "a@x"}]
     only_role = [{"approvers": [{"role": "Admin"}]}]
     assert flow.staged_approval(approval_of("a"), only_role, lambda rs: []) is None
+
+
+def test_self_approval_switch_frees_approvals_but_never_access(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`HUB_APPROVALS_ALLOW_SELF=1` (off by default) lets the requester decide their own approval, staged or
+    single-step - for testing a flow with one account. Access requests stay locked: that would be self-granting."""
+    me = Who(id="u-req", email="req@x", perms=["aprovar_solicitacoes", "gerenciar_usuarios"], apps=None)
+    staged = staged_item([{"approvers": users("req@x")}])
+    single = item_of("approval", "servicedesk", "t", by="req@x", to_users=["req@x"])
+    access = item_of("access", "servicedesk", "t", by="req@x", by_id="u-req")
+    assert not flow.eligible(staged, me) and not can_decide(single, me)
+    monkeypatch.setenv("HUB_APPROVALS_ALLOW_SELF", "1")
+    assert flow.eligible(staged, me) and can_decide(single, me)
+    assert not can_decide(access, me)

@@ -7,7 +7,9 @@ decide, the e-mails and the history.
 - The request goes in the outbox, in the same transaction as the action that needs it.
 - People decide at `/approvals/{id}` in the hub (from the e-mail, the Inbox or the app's sidebar).
 - The app receives the final decision at `POST /<id>/_hub/approvals/<approval_id>`.
-- The requester **never** decides their own request. There is no setting to allow it.
+- The requester does not decide their own request. To test a flow with a single account, the hub may set
+  `HUB_APPROVALS_ALLOW_SELF=1` (off by default): the requester then decides and receives the "pending" e-mail,
+  and the audit trail marks it. Access requests are never self-granted.
 
 Rules in full: Contract §20 ([Contract](/developers/contrato)).
 
@@ -76,7 +78,8 @@ sdk.approvals = decide
   (`stage`, `email`, `name`, `decision`, `comment`, `at`).
 - Apply it **once**, in one transaction: state, business effect, audit and, if you want, a notification to the
   requester (`outbox.notification`).
-- Raise `approvals.Forbidden("reason")` for a business rule (403).
+- Raise `approvals.Forbidden("reason")` for a business rule (403). An app that refuses the requester as approver
+  (like the Service Desk sample) also refuses it with the hub switch on.
 - Return the same result as the decision. A different one shows "Falha ao avisar o app" (Failed to notify the app)
   and alerts the administrators.
 - No answer, or a 5xx: the request shows "Falha ao avisar o app" and can be decided again. That is why the handler

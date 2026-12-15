@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from pathlib import Path
 from typing import Any, cast
@@ -155,3 +156,18 @@ def test_legacy_approvals_show_in_the_list(tmp_path: Path, monkeypatch: pytest.M
     assert row["id"] == f"i:{item_id}" and row["can_decide"] and row["stage_count"] == 0
     d = c.get(f"/api/me/approvals/i:{item_id}").json()
     assert d["stages"] == [] and d["history"] == [] and d["status"] == "pending"
+
+
+def test_self_approval_switch_lets_the_requester_close_it_and_marks_the_audit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One account tests the whole flow with `HUB_APPROVALS_ALLOW_SELF=1`; the audit says it was self-decided."""
+    c = make_client(tmp_path, monkeypatch, lambda req: httpx.Response(200, json={"status": "approved"}))
+    item_id = store_of(c).push(staged([{"approvers": [{"user": ME}]}], by=ME))
+    url = f"/api/me/inbox/i:{item_id}/decide"
+    assert c.post(url, json={"decision": "approve"}, headers=HDR).status_code != 200  # locked by default
+    monkeypatch.setenv("HUB_APPROVALS_ALLOW_SELF", "1")
+    r = c.post(url, json={"decision": "approve"}, headers=HDR)
+    assert r.json() == {"ok": True, "status": "approved"}
+    audit = asyncio.run(c.app.state.admin.cfg.read())["audit"]  # type: ignore[attr-defined]
+    assert any(e["detail"].endswith("auto-aprovação (HUB_APPROVALS_ALLOW_SELF)") for e in audit)

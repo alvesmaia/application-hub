@@ -91,10 +91,12 @@ def recipients(
     prefs: PrefsOf,
     may_decide: Callable[[dict[str, Any]], bool] = _anyone,
 ) -> list[Recipient]:
-    """Listed e-mails/ids first, then the active members of the listed roles; no repeats, never the requester."""
+    """Listed e-mails/ids first, then the active members of the listed roles; no repeats, never the requester
+    (unless `HUB_APPROVALS_ALLOW_SELF=1`)."""
     accounts, roles = _accounts(users), {_norm(r) for r in want["roles"]}
     members = [u["id"] for u in users if roles & {_norm(r) for r in u["roles"]}]
-    skip, out = _requester_email(it, accounts), dict[str, str]()
+    skip = "" if flow.self_allowed() else _requester_email(it, accounts)
+    out: dict[str, str] = {}
     for key in [*want["users"], *members]:
         r = _recipient(key, accounts, prefs, may_decide)
         if r and r[0] != skip:

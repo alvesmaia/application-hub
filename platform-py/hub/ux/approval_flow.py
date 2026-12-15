@@ -3,12 +3,14 @@
 A staged request keeps, in its `approval`: `stages` (ordered; each `{"approvers": [{"user": e-mail} |
 {"role": name}], "rule": "any" | "all" | {"min": N}}`), `stage` (current index), `history` (every decision),
 `outcome` (`""` until final: `approved` / `rejected`) and `attachments` (reserved). Who may decide: whoever is
-listed in the current stage (e-mail, case-insensitive, or role), has not decided in it and is not the requester.
+listed in the current stage (e-mail, case-insensitive, or role), has not decided in it and is not the requester
+(unless `HUB_APPROVALS_ALLOW_SELF=1`).
 No `aprovar_solicitacoes` and no app access needed: the approver may be someone whose hub account only appears
 at the first SSO sign-in, matched by e-mail. Any rejection is final; a met rule advances; the last stage approves."""
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Annotated, Any, Literal
 
@@ -118,6 +120,16 @@ def requester(item: dict[str, Any], who: Who) -> bool:
     return bool(item["by_id"] and item["by_id"] == who.id) or bool(by and _norm(by) in _me(who))
 
 
+def self_allowed() -> bool:
+    """`HUB_APPROVALS_ALLOW_SELF=1` (off by default): the requester may decide their own approval - to test a
+    flow with one account. Access requests never follow it (that would be self-granting)."""
+    return os.getenv("HUB_APPROVALS_ALLOW_SELF", "").strip() == "1"
+
+
+def locked_requester(item: dict[str, Any], who: Who) -> bool:
+    return requester(item, who) and not self_allowed()
+
+
 def _decided(ap: dict[str, Any], who: Who, stage: int | None = None) -> bool:
     me = _me(who)
     return any(h["who"] in me and stage in (None, h["stage"]) for h in ap["history"])
@@ -127,7 +139,7 @@ def eligible(item: dict[str, Any], who: Who) -> bool:
     """May `who` decide now? In `error` (the app did not take the final result) a current-stage approver
     may resend it."""
     ap = item["approval"]
-    if requester(item, who) or ap["status"] not in ("pending", "error"):
+    if locked_requester(item, who) or ap["status"] not in ("pending", "error"):
         return False
     if not matched(ap["stages"][ap["stage"]], who):
         return False

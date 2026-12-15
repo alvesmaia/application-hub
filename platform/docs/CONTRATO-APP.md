@@ -464,7 +464,7 @@ both empty → only whoever caused it (the event's `user`). The hub delivers to 
 
 **Approval request**: `kind: "approval_request"` with `meta.approval_id` (the app's id, 1–80
 characters `[A-Za-z0-9_.:-]`). In the Inbox, only the target decides, who has the permission
-`aprovar_solicitacoes`, can reach the app and is **not** the requester. When deciding, the hub calls the app
+`aprovar_solicitacoes`, can reach the app and is **not** the requester (see `HUB_APPROVALS_ALLOW_SELF` below). When deciding, the hub calls the app
 over the internal network:
 
 ```
@@ -489,7 +489,8 @@ permission again; everything goes into the hub's and the app's audit trail. Stag
 `N` from 1 to the number of approvers, or more when a role is listed). `any`: the first approval closes the stage;
 `all`: every listed user and one member of each listed role; `{"min": N}`: N approvals. Any rejection is final;
 a met rule moves to the next stage; the last one approves. Who decides: whoever is listed in the **current** stage
-(e-mail, case-insensitive, or role), has not decided in it yet and is not the requester - **no**
+(e-mail, case-insensitive, or role), has not decided in it yet and is not the requester (unless the hub sets `HUB_APPROVALS_ALLOW_SELF=1`, off by
+default, for testing with one account; audited; access requests never) - **no**
 `aprovar_solicitacoes` and no access to the app required, so an e-mail approver with no hub account sees the item
 on the first SSO sign-in. `to_users`/`to_roles` are ignored; stage roles pass the same allow list below (a stage
 left empty, or invalid stages, discard the item). The app is called **once**, with the final result and

@@ -79,11 +79,12 @@ def targets(item: dict[str, Any], who: Who) -> bool:
 def can_decide(item: dict[str, Any], who: Who) -> bool:
     if flow.is_staged(item["approval"]):
         return flow.eligible(item, who)
-    not_self = not flow.requester(item, who)
     match item["kind"]:
         case "approval":
-            return bool(not_self and "aprovar_solicitacoes" in who.perms and targets(item, who))
-        case "access":
+            free = not flow.locked_requester(item, who)
+            return bool(free and "aprovar_solicitacoes" in who.perms and targets(item, who))
+        case "access":  # never self-granted, whatever the approvals switch says
+            not_self = not flow.requester(item, who)
             return bool(not_self and "gerenciar_usuarios" in who.perms and who.can_app(item["app"]))
     return False
 

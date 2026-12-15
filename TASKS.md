@@ -366,3 +366,4 @@
   - ✅ 2 · Guia de aprovações (/developers/guias/aprovacoes)
   - ✅ 3 · Seção Parâmetros (hub, SDK/apps, CLI) + teste que exige todo parâmetro lido no código documentado
   - ✅ 4 · Portal, testes, hub-check, ui-sweep, CHANGELOG, release
+- ✅ 199 · Aprovações: HUB_APPROVALS_ALLOW_SELF=1 (desligado por padrão) deixa o solicitante decidir o próprio pedido
