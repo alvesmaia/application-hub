@@ -223,7 +223,9 @@ In the hub: scheduling, retention, on-demand backup (UI, `hub backup`, API); ful
 
 Limits:
 - Without hooks, the backup is only crash-consistent.
-- External databases only if registered in the manifest with a backup credential.
+- Only what the hub provisions for the app (its database, bucket and volumes) is backed up. External databases
+  reached through Connections are never backed up by the hub: their owner's own backup (snapshots, PITR, replicas)
+  covers them, and a restore does not roll them back to the same point in time.
 - Local dev: `hub dev --seed` for sample data.
 
 **Wave 5 - implemented:** scheduler (5-field cron in the time zone `HUB_BACKUP_TZ`, default America/Sao_Paulo; per app × environment; jitter; one job per app; lost run `executar`/`pular` (run/skip)); each backup is a package with the app's database (`pg_dump -Fc`), the bucket (`mc mirror`), the files and a manifest with sha256 of everything, produced by disposable task containers on the `hub-data` network (administration credentials never on the apps' network); manifest hooks `backup.pre/post`; restore with the app stopped and restarted with a health check; optional off-site copy (`HUB_BACKUP_OFFSITE_URL`: any S3, or `sharepoint://<connection>/<folder>` through a SharePoint connection - useful when there is no S3 besides the local MinIO), read back and checked by sha256; failures become alerts. DR test: `platform/loadtest/results/2026-09-27/dr.md` (1.79 M rows + 15 attachments restored byte by byte, RTO ≈ 51 s, RPO = schedule interval). **Review fixes:** the restore is atomic - it holds the app's lock, shows "In maintenance (restore)" (blocks deployment, apply, start, backup and supervision), takes a safety snapshot beforehand, sets the current database aside and only deletes it at the end; any failure undoes everything and, if even that fails, the app stays stopped in maintenance with an alert (it never comes back with half the data); an app stopped by the operator stays stopped; task credentials only in 0600 files. DR rerun with the fixes: RTO ≈ 57 s.
