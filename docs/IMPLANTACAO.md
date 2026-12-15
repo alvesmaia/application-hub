@@ -257,13 +257,7 @@ Requirements: `HUB_PUBLIC_URL` on `https://` (it is the token issuer) and `[mcp.
 configuration (default). In all clients the URL is `<HUB_PUBLIC_URL>/mcp`, **without** an `Authorization` header: without a token,
 the client receives the 401 with the discovery and starts the sign-in in the browser.
 
-- **Claude Code:** `claude mcp add --transport http application-hub https://hub.empresa.com.br/mcp`; then, in the session, `/mcp` › `application-hub` › *Authenticate*.
-- **GitHub Copilot CLI:** in the session, `/mcp add` › type *HTTP* › URL `https://hub.empresa.com.br/mcp` (no headers) › save (Ctrl+S); on the first call the browser opens for sign-in. Via file
-  (`~/.copilot/mcp-config.json`): `{"mcpServers": {"application-hub": {"type": "http", "url": "https://hub.empresa.com.br/mcp", "tools": ["*"]}}}`.
-  In GitHub organizations, MCP use may need to be enabled by the organization's administrator.
-- **Copilot in VS Code / desktop app:** *MCP: Add Server* › *HTTP* › the same URL; via file, `.vscode/mcp.json`
-  with `{"servers": {"application-hub": {"type": "http", "url": "https://hub.empresa.com.br/mcp"}}}`. The client
-  asks to authenticate and opens the browser.
+Client setup (Claude Code, GitHub Copilot CLI, VS Code): in the developer portal, `/developers/mcp/connect-a-client`.
 
 The user sees and revokes the connections in **Conta › Acessos › Apps autorizados** (Account › Access › Authorized apps); the administrator cuts every access of a person (sessions, tokens, authorized apps) with **Revogar todos os acessos** in Users, and deactivating the account ends them too. The CLI signs in with `hub login` (device code approved in the browser; 30 days unused, 90 days at most). Client without OAuth support: personal token (`hubt_…`) in the
 `Authorization: Bearer` header. Scenario covered by `platform-py/tests/test_oauth_entra.py`.

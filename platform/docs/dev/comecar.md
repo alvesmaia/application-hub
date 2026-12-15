@@ -67,5 +67,7 @@ In CI there is nobody to approve: create a personal token with the deploy action
 ## Next steps
 
 - [CLI reference](/developers/cli) and [SDK reference](/developers/sdk)
-- [Guides](/developers/guias): first app, publishing, database, storage, screens, API and MCP
+- [MCP](/developers/mcp): connect an AI client to the hub, publish and operate through it
+- [Guides](/developers/guias): first app, publishing, database, storage, screens, app API, approvals
+- [Parameters](/developers/parametros): every environment variable of the hub, the apps and the CLI
 - [App contract](/developers/contrato): what the hub requires of every app

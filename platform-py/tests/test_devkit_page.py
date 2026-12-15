@@ -106,7 +106,9 @@ def test_developers_page_and_docs(hub: TestClient) -> None:
     assert "http://testserver/dev/cli/simple/" in raw and devdocs.HUB_MARK not in raw
 
 
-@pytest.mark.parametrize("slug", ["cli", "sdk", "guias", "contrato", *[g.slug for g in devdocs.GUIDES]])
+@pytest.mark.parametrize(
+    "slug", ["cli", "sdk", "guias", "mcp", "parametros", "contrato", *[g.slug for g in devdocs.GUIDES]]
+)
 def test_developers_sections(hub: TestClient, slug: str) -> None:
     r = hub.get(f"/developers/{slug}")
     assert r.status_code == 200 and 'class="dev-doc"' in r.text and "data-hub-copy-prompt=" not in r.text
@@ -170,9 +172,9 @@ def test_docs_never_show_the_rail_and_bash_flow(hub: TestClient) -> None:
 
 def test_split_docs_one_page_per_section(hub: TestClient) -> None:
     kids = [d for d in devdocs.all_docs() if d.part]
-    assert {d.section for d in kids} == {"cli", "sdk", "contrato"} and len({d.slug for d in kids}) == len(
-        kids
-    )
+    assert {d.section for d in kids} == {"cli", "sdk", "mcp", "parametros", "contrato"} and len(
+        {d.slug for d in kids}
+    ) == len(kids)
     page = hub.get("/developers/contrato/2-health-and-readiness").text
     assert (
         "<h1" in page and "Health and readiness" in page and "Routes, fragments" in page
@@ -222,6 +224,25 @@ def test_mcp_guide_lists_every_hub_tool() -> None:
 
     from hub.api import ops
 
-    guide = (Path(__file__).parents[2] / "platform/docs/dev/guias/mcp-api.md").read_text(encoding="utf-8")
+    guide = (Path(__file__).parents[2] / "platform/docs/dev/mcp.md").read_text(encoding="utf-8")
     missing = [o.id for o in ops.OPS if o.mcp and f"`{o.id}`" not in guide and f"`{o.id}*`" not in guide]
-    assert not missing, f"tools missing from mcp-api.md: {missing}"
+    assert not missing, f"tools missing from mcp.md: {missing}"
+
+
+def test_new_sections_in_the_menu(hub: TestClient) -> None:
+    """MCP and Parameters are sections of their own; approvals is a guide."""
+    page = hub.get("/developers").text
+    for href in ("/developers/mcp", "/developers/parametros", "/developers/guias/aprovacoes"):
+        assert f'href="{href}"' in page, href
+    assert hub.get("/developers/mcp/tools").status_code == 200
+
+
+def test_every_internal_docs_link_resolves(hub: TestClient) -> None:
+    """A moved or renamed page must not leave a dead `/developers/...` link behind."""
+    dead = set()
+    for d in devdocs.all_docs():
+        text = devdocs.source(d, "") or ""
+        for link in re.findall(r"\]\((/developers[^)#\s]*)", text):
+            if hub.get(link).status_code != 200:
+                dead.add(f"{d.file}: {link}")
+    assert not dead, sorted(dead)

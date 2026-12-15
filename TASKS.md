@@ -361,3 +361,8 @@
   - ✅ 3 · Barra do hub: menus em balão, opção única sem menu/dica
   - ✅ 4 · Testes (pytest, E2E 21/22), docs, CHANGELOG, hub-check --all, ui-sweep, conformance, release
 - ✅ 197 · Doc de teclado (A11Y-TECLADO) atualizada para o menu de apps, botão de recolher e Ctrl+B
+- ✅ 198 · Portal /developers: seções MCP e Parâmetros, guia de Aprovações
+  - ✅ 1 · Seção MCP (/developers/mcp): conectar clientes, ferramentas, MCP local e do app
+  - ✅ 2 · Guia de aprovações (/developers/guias/aprovacoes)
+  - ✅ 3 · Seção Parâmetros (hub, SDK/apps, CLI) + teste que exige todo parâmetro lido no código documentado
+  - ✅ 4 · Portal, testes, hub-check, ui-sweep, CHANGELOG, release

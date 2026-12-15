@@ -27,7 +27,7 @@ HUB_MARK = "@HUB@"
 @dataclass(frozen=True)
 class Doc:
     slug: str  # path under /developers ("" = Getting started)
-    section: str  # comecar | cli | sdk | guias | contrato
+    section: str  # comecar | cli | sdk | mcp | guias | parametros | contrato
     title: str
     file: str  # relativo a platform/docs
     raw: str  # name in /dev/docs/<raw>.md
@@ -57,6 +57,7 @@ GUIDES = (
         "guia-tempo-real",
     ),
     Doc("guias/mcp-api", "guias", "API e MCP do app", "dev/guias/mcp-api.md", "guia-mcp-api"),
+    Doc("guias/aprovacoes", "guias", "Aprovações", "dev/guias/aprovacoes.md", "guia-aprovacoes"),
     Doc("guias/dashboards", "guias", "Dashboards", "dev/guias/dashboards.md", "guia-dashboards"),
     Doc(
         "guias/adaptar-app",
@@ -78,11 +79,14 @@ DOCS = (
     Doc("agente", "comecar", "Instruções para agentes", "dev/AGENTS.md", "AGENTS"),
     Doc("cli", "cli", "CLI", "dev/cli.md", "cli", split=True),
     Doc("sdk", "sdk", "SDK", "dev/sdk.md", "sdk", split=True),
+    Doc("mcp", "mcp", "MCP", "dev/mcp.md", "mcp", split=True),
     *GUIDES,
+    Doc("parametros", "parametros", "Parâmetros", "dev/parametros.md", "parametros", split=True),
     Doc("contrato", "contrato", "Contrato do app", "CONTRATO-APP.md", "contrato", split=True),
 )
-SECTIONS = (("comecar", "Começar", ""), ("cli", "CLI", "cli"), ("sdk", "SDK", "sdk"),
-            ("guias", "Guias", "guias"), ("contrato", "Contrato", "contrato"))  # fmt: skip
+SECTIONS = (("comecar", "Começar", ""), ("cli", "CLI", "cli"), ("sdk", "SDK", "sdk"), ("mcp", "MCP", "mcp"),
+            ("guias", "Guias", "guias"), ("parametros", "Parâmetros", "parametros"),
+            ("contrato", "Contrato", "contrato"))  # fmt: skip
 
 
 def docs_root() -> Path:

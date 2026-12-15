@@ -1,0 +1,125 @@
+# Approvals
+
+An app asks the hub for a person's approval; the hub shows the request, collects the decision (in one or more
+stages) and calls the app back **once** with the result. The app keeps the business effect; the hub keeps who may
+decide, the e-mails and the history.
+
+- The request goes in the outbox, in the same transaction as the action that needs it.
+- People decide at `/approvals/{id}` in the hub (from the e-mail, the Inbox or the app's sidebar).
+- The app receives the final decision at `POST /<id>/_hub/approvals/<approval_id>`.
+- The requester **never** decides their own request. There is no setting to allow it.
+
+Rules in full: Contract §20 ([Contract](/developers/contrato)).
+
+## Ask for an approval
+
+`approval_id` is the app's own id for the request (1 to 80 characters, `[A-Za-z0-9_.:-]`). Write the event with the
+same connection as the action:
+
+```python
+from hub_sdk import approvals, outbox
+
+ev = outbox.approval_request(
+    user.login,                      # requester
+    f"sd-{ticket_id}",               # approval_id
+    f"Aprovar chamado {protocol}",   # title
+    f"{user.name} pediu aprovação",  # body
+    f"{base('servicedesk')}/requests?protocolo={protocol}",  # link into the app
+    to_roles=["Gestor"],
+)
+await outbox.write(conn, ev)
+```
+
+Single step: the targets are `to_users` (login or e-mail) and/or `to_roles`. Only a target with the permission
+**Aprovar solicitações** (Approve requests) who can open the app decides.
+
+The roles an app may address come from `notify_roles` in the manifest; without it, any non-administrative role.
+
+## Stages
+
+Up to 10 ordered stages, each with users (e-mail) and/or roles and a rule:
+
+```python
+stages = [
+    approvals.stage(roles=["Gestor"]),                         # any: the first approval closes the stage
+    approvals.stage(users=["diretoria@empresa.com"], rule="all"),  # all: every user, one member per role
+    approvals.stage(roles=["Financeiro"], rule=2),             # N approvals
+]
+ev = outbox.approval_request(user.login, approval_id, title, body, link, stages=stages)
+```
+
+- Any rejection is final; a met rule moves to the next stage; the last one approves.
+- Who decides: whoever is listed in the **current** stage, has not decided in it yet and is not the requester.
+  No permission and no access to the app needed.
+- An e-mail approver without a hub account sees the request at their first sign-in (SSO).
+- With `stages`, `to_users`/`to_roles` are ignored. At most 50 approvers per stage.
+
+## Receive the decision
+
+Set the handler before `sdk.install(app)`. It runs once per request, with the final result:
+
+```python
+async def decide(d: approvals.ApprovalDecision) -> str:
+    async with sdk.pool.acquire() as c, c.transaction():
+        row = await load_pending(c, d.approval_id)   # lock the row
+        if row is None:
+            raise approvals.NotFound                  # 404
+        if row["status"] != "pending":
+            raise approvals.AlreadyDecided(row["status"])  # 409 with the current state
+        await apply(c, row, d.status)                 # "approved" | "rejected"
+    return d.status
+
+sdk.approvals = decide
+```
+
+- `d.approver` is whoever closed it; `d.comment` their comment; `d.history` every decision of a staged request
+  (`stage`, `email`, `name`, `decision`, `comment`, `at`).
+- Apply it **once**, in one transaction: state, business effect, audit and, if you want, a notification to the
+  requester (`outbox.notification`).
+- Raise `approvals.Forbidden("reason")` for a business rule (403).
+- Return the same result as the decision. A different one shows "Falha ao avisar o app" (Failed to notify the app)
+  and alerts the administrators.
+- No answer, or a 5xx: the request shows "Falha ao avisar o app" and can be decided again. That is why the handler
+  must answer 409 when called twice.
+
+## Attachments
+
+Upload each file before the request (up to 10 per request, 25 MB each) and list the ids:
+
+```python
+att = await approvals.upload_attachment("resumo.txt", content, "text/plain")
+ev = outbox.approval_request(..., attachments=[att])
+```
+
+The hub keeps the files in its own storage. Participants download them from the request page, and each download is
+audited. An unknown id makes the hub drop the whole request (a warning in its logs). An upload not used within
+24 h is deleted.
+
+## E-mail
+
+With a `mail` connection, the hub e-mails the approvers of each stage the request reaches (never the requester)
+and the requester at the final result. The e-mail links to the request page and has no approve/reject button:
+deciding requires signing in. People with an account can turn it off in their notification preferences.
+
+The app can style the "pending" e-mail:
+
+```python
+ev = outbox.approval_request(
+    ...,
+    mail_subject="Aprovação: {{title}}",
+    mail_html="<p>{{requester}} pediu: {{body}}</p><p><a href='{{link}}'>Abrir</a></p>",
+)
+```
+
+Placeholders: `{{link}}`, `{{title}}`, `{{body}}`, `{{requester}}`, `{{app}}`, `{{stage}}`, `{{stage_count}}`.
+Without `{{link}}` the hub adds its button. Recipients and the final-result e-mails stay the hub's.
+
+## Where people decide
+
+- **Sidebar:** `hub_sdk.render.approvals_nav(app_id)` in `AppInfo.nav` opens `/approvals?app=<id>`.
+- **Link from the app:** `approvals.approval_url(approval_id)` gives `/approvals/app/<id>/<approval_id>`, the stable
+  page of that request.
+- **JSON:** `GET /api/me/approvals` and `GET /api/me/approvals/{id}` for participants.
+
+Example: the Service Desk sample app (`platform/demo-apps-py/servicedesk`, `approvals.py`) asks a single-step
+approval when a ticket opens and a two-stage one, with an attachment, from the ticket's menu.

@@ -7,6 +7,15 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- Developer portal: **MCP** section (`/developers/mcp`) - connect Claude Code, GitHub Copilot or VS Code to the hub,
+  personal token and `hub mcp`, publish and operate, destructive tools, errors, the tool list and the app's tools.
+  The app guide (`/developers/guias/mcp-api`) keeps only the app's side.
+- Developer portal: **Aprovações** guide (`/developers/guias/aprovacoes`) - asking, stages, receiving the decision,
+  attachments, e-mail and where people decide.
+- Developer portal: **Parâmetros** section (`/developers/parametros`) - every environment variable of the hub, the
+  apps (SDK), the CLI and the installation. A test fails when the code reads a variable the page does not list.
+
 ## [0.31.1] - 2026-12-15
 
 ### Changed
