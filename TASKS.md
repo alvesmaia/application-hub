@@ -369,4 +369,4 @@
 - ✅ 199 · Aprovações: HUB_APPROVALS_ALLOW_SELF=1 (desligado por padrão) deixa o solicitante decidir o próprio pedido
 - ✅ 200 · Aplicar (reiniciar) por app × ambiente: alvo explícito, container mostrado, sem criar container, pendente por ambiente
 - ✅ 201 · Menu de usuário: Abrir em staging / Voltar à produção (mesma página, só com permissão)
-- ▶️ 202 · Validação completa: E2E inteiro + ui-sweep (instância padrão) e E2E da liberação do solicitante (instância com a chave)
+- ✅ 202 · Validação completa: E2E inteiro + ui-sweep (instância padrão) e E2E da liberação do solicitante (instância com a chave)

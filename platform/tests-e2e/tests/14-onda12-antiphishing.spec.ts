@@ -292,7 +292,8 @@ test('H1: data-hub-* com seletor malicioso não alcança o shell (só ids dentro
     return {
       same: !!h && h.outerHTML === before,
       hidden: !h || h.hidden || getComputedStyle(h).display === 'none',
-      bodyOk: !!document.getElementById('app-root') && !!document.querySelector('.platform-rail'),
+      // the shell around the app (an app page has no hub rail since 0.31: the apps menu stands for it)
+      bodyOk: !!document.getElementById('app-root') && !!document.querySelector('.platform-header [data-hub-apps]'),
       rootKept: !!document.querySelector('#app-root .workspace'),
     };
   });
