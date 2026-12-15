@@ -869,7 +869,8 @@ def test_tour_state_reaches_the_shell(hub: TestClient) -> None:
 
 
 def test_rail_mode_cookie_is_per_context_and_loader_texts(hub: TestClient) -> None:
-    """F7a: the server draws the page in the rail mode stored in the cookie (`hub_rail_<ctx>`, separate in the apps)."""
+    """The server draws hub pages in the rail mode of the `hub_rail_hub` cookie (2 modes: the round button); app
+    pages have no hub rail, whatever the cookies say."""
 
     def get(path: str, **cookies: str) -> str:
         jar = "; ".join(["hub_session=test-session", *[f"hub_rail_{k}={v}" for k, v in cookies.items()]])
@@ -877,12 +878,12 @@ def test_rail_mode_cookie_is_per_context_and_loader_texts(hub: TestClient) -> No
 
     assert 'class="rail-expanded' in get("/applications") and 'data-rail-ctx="hub"' in get("/applications")
     app_page = get("/apps/inventory")
-    assert 'class="rail-hidden in-app' in app_page and 'data-rail-ctx="app"' in app_page
+    assert 'class="rail-hidden in-app' in app_page and "data-hub-rail-toggle" not in app_page
     assert "Carregando workspace" in app_page
-    assert 'class="rail-collapsed in-app' in get("/apps/inventory", app="collapsed")
-    assert 'class="rail-expanded' in get(
-        "/applications", app="collapsed"
-    )  # what is chosen inside does not leak outside
+    assert 'class="rail-hidden in-app' in get("/apps/inventory", app="collapsed", hub="collapsed")
+    assert 'class="rail-collapsed' in get("/applications", hub="collapsed")
+    assert 'class="rail-collapsed' in get("/applications", hub="hidden")  # the 3rd mode of older versions
+    assert 'class="rail-expanded' in get("/applications", app="collapsed")
     assert 'class="rail-expanded' in get("/applications", hub="bogus")
 
 

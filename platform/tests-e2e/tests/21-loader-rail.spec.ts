@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stateFile } from './helpers';
 
-// Loading indicator of the apps and the platform rail button (3 modes).
+// Loading indicator of the apps, the platform rail's round button (2 modes) and the app page header.
 test.use({ storageState: stateFile('admin') });
 
 /** Delays the app's fragment responses (slow network). */
@@ -83,66 +83,86 @@ test('loader: troca de página no app mostra só o skeleton (~0,7 s) @core', asy
 
 const mode = (page: Page) => page.evaluate(() => ['expanded', 'collapsed', 'hidden'].find((m) => document.body.classList.contains(`rail-${m}`)));
 
-test('rail: 3 modos dentro e fora dos apps, lembrados à parte @core', async ({ browser }) => {
+test('rail do hub: botão redondo na borda alterna 2 modos, lembrados entre páginas @core', async ({ browser }) => {
   const ctx = await browser.newContext({ storageState: stateFile('admin'), viewport: { width: 1280, height: 720 } });
   const page = await ctx.newPage();
-  const toggle = page.locator('[data-hub-rail-toggle]');
+  const toggle = page.locator('#hub-rail > [data-hub-rail-toggle]');
   const rail = page.locator('#hub-rail');
 
-  // Outside the apps: expanded by default.
   await page.goto('/applications');
   expect(await mode(page)).toBe('expanded');
+  await expect(page.locator('.platform-header [data-hub-rail-toggle]')).toHaveCount(0); // no longer in the header
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(rail.locator('.rail-name').first()).toBeVisible();
-
-  // Inside the app: hidden by default; the button opens the rail.
-  await page.goto('/apps/inventory');
-  await expect(page.locator('#app-root .component-loading')).toHaveCount(0, { timeout: 20_000 });
-  await expect(page.locator('#app-root .app-sidebar')).toBeVisible();
-  expect(await mode(page)).toBe('hidden');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(rail).toBeHidden();
-  await toggle.click(); // → expandido
-  expect(await mode(page)).toBe('expanded');
-  await expect(rail).toBeVisible();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#app-root .app-sidebar')).toBeVisible();
-  // No horizontal overflow at 1280.
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  // The app sidebar starts after the rail (end of the transition).
-  await expect.poll(async () => {
-    const sb = await page.locator('#app-root .app-sidebar').boundingBox();
-    const rb = await rail.boundingBox();
-    return sb && rb ? sb.x - (rb.x + rb.width) : -1;
-  }).toBeGreaterThanOrEqual(-1);
-
-  // Ctrl+B → collapsed: icons only, hint on hover.
-  await page.locator('body').press('Control+b');
+  // Shows only with the pointer over the rail; it straddles the rail's right edge.
+  await expect(toggle).toHaveCSS('opacity', '0');
+  await rail.hover();
+  await expect(toggle).toHaveCSS('opacity', '1');
+  const edge = async () => {
+    const b = await toggle.boundingBox(); const r = await rail.boundingBox();
+    return b && r ? Math.round(b.x + b.width / 2 - (r.x + r.width)) : 99;
+  };
+  await expect.poll(edge).toBe(0);
+  await toggle.click();
   expect(await mode(page)).toBe('collapsed');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect.poll(async () => (await rail.boundingBox())?.width ?? 999).toBeLessThanOrEqual(60);
+  await expect.poll(edge).toBe(0);
+  await expect(toggle.locator('svg')).toHaveCSS('transform', 'none'); // chevron points outwards
+  // A section with a single page opens it directly (no menu nor hint beside it).
+  const single = rail.locator('.rail-group-single').first();
+  if (await single.count()) {
+    await single.locator('.rail-group-label').hover();
+    await expect(single.locator('.rail-group-items')).toBeHidden();
+    await expect(single.locator('.rail-group-label .rail-tooltip')).toBeHidden();
+  }
   const home = rail.locator('.rail-item').first();
   await home.hover();
-  await expect(home.locator('.rail-tooltip')).toBeVisible();
-  // Administrative group becomes a marker with an icon.
-  await expect(rail.locator('.rail-group-label .rail-group-icon').first()).toBeVisible();
-
-  // Persistence inside the app (a new app page opens collapsed).
-  await page.goto('/apps/suppliers');
-  await expect(page.locator('#app-root .app-sidebar')).toBeVisible({ timeout: 20_000 });
-  expect(await mode(page)).toBe('collapsed');
-  // … and outside the app the choice from outside remains (expanded).
-  await page.goto('/applications');
-  expect(await mode(page)).toBe('expanded');
-  await toggle.click(); // outside: → collapsed
-  await toggle.click(); // → oculto
-  expect(await mode(page)).toBe('hidden');
-  await expect(rail).toBeHidden();
+  await expect(home.locator('.rail-tooltip')).toBeHidden(); // a single page: no hint beside it
   await page.reload();
-  expect(await mode(page)).toBe('hidden');
-  await expect(toggle).toHaveAttribute('aria-label', /oculto/);
-  await toggle.click(); // → expandido (ciclo)
-  expect(await mode(page)).toBe('expanded');
-  await page.goto('/apps/inventory');
   expect(await mode(page)).toBe('collapsed');
+  await page.locator('body').press('Control+b');
+  expect(await mode(page)).toBe('expanded');
+  // An app page has no hub rail, whatever was chosen outside.
+  await page.locator('body').press('Control+b');
+  await page.goto('/apps/inventory');
+  await expect(page.locator('#app-root .app-sidebar')).toBeVisible({ timeout: 20_000 });
+  expect(await mode(page)).toBe('hidden');
+  await expect(rail).toHaveCount(0);
+  await page.goto('/applications');
+  expect(await mode(page)).toBe('collapsed');
+  await page.locator('body').press('Control+b');
+  await ctx.close();
+});
+
+test('app aberto: menu de apps (9 pontos), nome do app no header e botão redondo do sidebar @core', async ({ browser }) => {
+  const ctx = await browser.newContext({ storageState: stateFile('admin'), viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  await page.goto('/apps/inventory');
+  const side = page.locator('#app-root .app-sidebar');
+  await expect(side).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.hub-app-crumb')).toBeVisible();
+  // Apps menu: Home, the apps the user sees (current one marked) and all apps.
+  const menu = page.locator('[data-hub-apps]');
+  await menu.locator('summary').click();
+  await expect(menu.locator('.hub-apps-item[aria-current="page"]')).toHaveCount(1);
+  await expect(menu.locator('a[href="/"]').first()).toBeVisible();
+  await expect(menu.locator('a.hub-apps-all')).toHaveAttribute('href', '/applications');
+  await page.keyboard.press('Escape');
+  // Round collapse button: shows on sidebar hover, one chevron, toggles the app sidebar.
+  const btn = side.locator('[data-hub-menu="collapse"]');
+  await expect(btn).toHaveCSS('opacity', '0');
+  await side.hover();
+  await expect(btn).toHaveCSS('opacity', '1');
+  await expect(btn.locator('svg path')).toHaveCount(1);
+  const shownMenus = () => page.evaluate(() => [...document.querySelectorAll('#workspace .app-sidebar .nav-children, #workspace .app-sidebar details.has-icon>.sidebar-nav')]
+    .filter((n) => { const c = getComputedStyle(n); return c.position === 'fixed' && c.visibility === 'visible' && n.getBoundingClientRect().width > 0; }).length);
+  await btn.click();
+  await expect(page.locator('html')).toHaveClass(/app-nav-collapsed/);
+  expect(await shownMenus()).toBe(0); // no flash of every flyout while switching
+  await page.mouse.move(900, 500);
+  await page.locator('body').press('Control+b');
+  await expect(page.locator('html')).not.toHaveClass(/app-nav-collapsed/);
+  // Admin gets "Manage this app" in the user menu.
+  await expect(page.locator('[data-hub-manage-app]')).toHaveAttribute('href', '/admin/deploys?app=inventory');
   await ctx.close();
 });

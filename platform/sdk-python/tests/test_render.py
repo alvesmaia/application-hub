@@ -134,6 +134,10 @@ def test_sidebar_has_no_help_card_and_the_user_note_can_be_left_out(tmp_path: Pa
     lean = Renderer(replace(APP, help_card=False), tmp_path)  # an adapted app keeps its sidebar as it was
     body = bytes(lean.page(req("ana"), "page.html", "dashboard").body).decode()
     assert "help-card" not in body and "hub-user-note" not in body and "back-link" in body
+    # the way back leads Home (same as the brand); collapsing is a round button with a chevron on the sidebar's edge
+    assert '<a class="back-link" href="/">' in body
+    toggle = body.split('class="app-nav-toggle"', 1)[1].split("</button>", 1)[0]
+    assert '<path d="m9 6 6 6-6 6"></path>' in toggle
 
 
 def test_an_app_can_open_its_sidebar_collapsed_by_default(tmp_path: Path) -> None:

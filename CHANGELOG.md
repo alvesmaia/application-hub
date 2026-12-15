@@ -7,6 +7,20 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Changed
+- App page: only the app's own sidebar shows; the hub's rail and its header button are gone there. The header
+  carries an apps menu (9 dots: Home, the apps the user can open with the current one marked, all applications), the
+  app's name after the brand and, for whoever manages apps, "Manage this app" in the user menu. The app's back link
+  goes to Home.
+- Collapse button: a round button on the right edge of the bar, near the top, shown while the bar is pointed at, for
+  the hub's rail and for every app sidebar (apps of older SDKs get it too). The hub's rail has two modes, expanded and
+  collapsed (a stored "hidden" reads as collapsed); Ctrl+B also folds the app's sidebar.
+- Hub rail, collapsed: the menus beside a section look like a speech balloon pointing at it; a single page (Home,
+  Applications, a section with one page) opens with no menu or hint beside it.
+
+### Fixed
+- Collapsing an app sidebar no longer flashes every menu beside it for a moment.
+
 ## [0.30.0] - 2026-12-15
 
 ### Added

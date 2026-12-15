@@ -1117,6 +1117,11 @@ title of the app's own, a label loose in an item) sticks out of it, cut. `hub ch
 lateral fora do contrato"); the shell still hides such text in the collapsed sidebar and never scrolls it sideways.
 An adapted app's original sidebar inside `data-hub-original` (§29) is not checked.
 
+The collapse control is `<button class="app-nav-toggle" data-hub-menu="collapse">` inside the sidebar (the SDK writes
+it; the shell adds it when missing). On the desktop the hub draws it as a round button on the sidebar's right edge,
+shown while the sidebar is pointed at; Ctrl+B does the same. Inside an app the hub shows no rail of its own: the
+header's apps menu leads back to the hub and to the other apps.
+
 ## 31. Material Symbols icons
 
 The hub serves the full Material Symbols font (`Outlined`, `Rounded`, `Sharp`; weight 400, the `FILL` axis kept) and

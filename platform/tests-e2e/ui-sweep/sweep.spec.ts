@@ -34,7 +34,7 @@ const UNITS: Unit[] = QUICK
       { role: 'admin', theme: 'auto', vw: 1440, vh: 900, interact: false, focus: false },
       { role: 'admin', theme: 'light', vw: 1280, vh: 720, interact: false, focus: false },
       { role: 'leitor', theme: 'dark', vw: 1280, vh: 720, interact: false, focus: false },
-      // Platform rail: collapsed (inside and outside the apps) and expanded inside the apps.
+      // Platform rail (hub pages only; an app page shows only its own sidebar): collapsed and expanded.
       { role: 'admin', theme: 'light', vw: 1280, vh: 720, interact: true, focus: false, rail: 'collapsed' },
       { role: 'admin', theme: 'dark', vw: 1280, vh: 720, interact: false, focus: false, rail: 'expanded' },
       ...MOBILE_UNITS, ...ANON_UNITS,
@@ -143,7 +143,8 @@ for (const u of UNITS) {
         await push('página', { check: 'http-status', selector: '', message: `redirecionou para o login (sessão perdida?)` }, status);
       }
       const shell = await page.evaluate(() => ({
-        header: !!document.querySelector('.platform-header'), rail: !!document.querySelector('.platform-rail'),
+        // an app page has no hub rail: the header's apps menu leads back to the hub
+        header: !!document.querySelector('.platform-header'), rail: !!document.querySelector('.platform-rail, [data-hub-apps]'),
         text: (document.body?.innerText || '').trim().slice(0, 120),
       }));
       const credential = CREDENTIAL_PAGES.some((re) => re.test(finalPath));

@@ -667,12 +667,21 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
    same targets; the labels stay for screen readers and as the `title` hint. Phones keep the drawer. */
 .app-nav-toggle{display:none}
 @media(min-width:1024px){
-  #workspace .app-nav-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;margin:0 0 4px;padding:6px 10px;border:0;border-radius:var(--radius-lg);background:transparent;color:var(--color-chrome-text-2);font-size:13px;text-align:left}
-  #workspace .app-sidebar>.app-nav-toggle{margin-top:auto}
-  #workspace .app-nav-toggle:hover{background:var(--color-chrome-raised);color:var(--color-chrome-text)}
-  #workspace .app-nav-toggle svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  /* Collapse (the app's sidebar and the hub's rail): a round button half over the right edge, near the top (position:fixed,
+     so the bar's own scroll does not cut its outer half; the width comes from hub-kit-sidebar.js / hub-ux-rail.js). Shown on hover or keyboard focus. */
+  #workspace .app-nav-toggle{--edge-x:var(--app-side-w,240px)}
+  .platform-rail>.rail-toggle{--edge-x:var(--hub-rail-w,204px)}
+  /* `will-change:transform` (styles.css) would make the rail the button's containing block and cut its outer half */
+  .platform-rail{will-change:width}
+  body:is(.rail-expanded,.rail-collapsed) .platform-rail{transform:none!important}
+  :is(#workspace .app-nav-toggle,.platform-rail>.rail-toggle){position:fixed;top:calc(var(--hub-header-h,41px) + 16px);left:calc(var(--edge-x) - 13px);z-index:calc(var(--z-popover) - 1);display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin:0;padding:0;border:1px solid color-mix(in srgb,var(--color-chrome-text) 22%,transparent);border-radius:50%;background:var(--color-chrome);color:var(--color-chrome-text);box-shadow:0 8px 22px rgba(16,42,67,.18);cursor:pointer;opacity:0;transition:opacity .15s,background .15s}
+  :is(#workspace .app-sidebar:hover .app-nav-toggle,.platform-rail:hover>.rail-toggle,#workspace .app-nav-toggle:focus-visible,.platform-rail>.rail-toggle:focus-visible){opacity:1}
+  :is(#workspace .app-nav-toggle,.platform-rail>.rail-toggle):hover{background:color-mix(in srgb,var(--color-chrome) 86%,#fff)}
+  :is(#workspace .app-nav-toggle,.platform-rail>.rail-toggle):focus-visible{outline:2px solid color-mix(in srgb,var(--color-chrome-text) 70%,transparent);outline-offset:2px}
+  :is(#workspace .app-nav-toggle,.platform-rail>.rail-toggle)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  :is(#workspace .app-nav-toggle,.platform-rail>.rail-toggle) svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(180deg);transition:transform .2s ease}
   .app-nav-collapsed body.in-app .app-sidebar{width:64px!important;padding-left:8px!important;padding-right:8px!important}
-  .app-nav-collapsed #workspace .app-nav-toggle svg{transform:rotate(180deg)}
+  :is(.app-nav-collapsed #workspace .app-nav-toggle,.rail-collapsed .platform-rail>.rail-toggle) svg{transform:none}
   .app-nav-collapsed #workspace .app-sidebar :is(.nav-item,.back-link,.app-nav-toggle)>span,.app-nav-collapsed #workspace .sidebar-app-row>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .app-nav-collapsed #workspace .app-sidebar :is(.sidebar-caption,.help-card,.hub-user-note){display:none}
   .app-nav-collapsed #workspace .app-sidebar :is(.nav-item,.back-link,.app-nav-toggle,.sidebar-app-row){justify-content:center}
@@ -685,6 +694,7 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
   #workspace .app-sidebar details.nav-popup>summary .nav-chevron{transform:none}
   #workspace .app-sidebar details.nav-popup>.nav-children,.app-nav-collapsed #workspace details.nav-tree:not(.has-icon *)>.nav-children,
   .app-nav-collapsed #workspace details.has-icon>.sidebar-nav{visibility:hidden;opacity:0;transition:visibility 0s linear .35s,opacity .12s linear .23s;display:flex;flex-direction:column;gap:2px;position:fixed;left:calc(var(--pop-x,0px) - var(--pop-bridge,0px));top:var(--pop-y,0px);margin:0;padding:6px;min-width:180px;max-height:calc(100vh - var(--pop-y,0px) - 8px);overflow-y:auto;overscroll-behavior:contain;border:0 solid transparent;border-left-width:var(--pop-bridge,0px);background:var(--color-brand) padding-box;border-radius:0 8px 8px 0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.28));z-index:60;font-size:13px}
+  .app-nav-switching #workspace .app-sidebar *{transition:none!important}
   /* shown on hover/focus; hidden after a short grace, so a diagonal move from the item to an option keeps it */
   #workspace .app-sidebar details.nav-popup:is(:hover,:focus-within)>.nav-children,
   .app-nav-collapsed #workspace details.nav-tree:not(.has-icon *):is(:hover,:focus-within)>.nav-children,
@@ -738,9 +748,6 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
 .env-table td{vertical-align:middle}
 /* Rail inside the apps (header button): the app's fixed workspace starts after the expanded/
    collapsed rail; hidden = full width (the default inside the apps). */
-.rail-toggle{flex:none;margin-right:var(--space-4)}
-.rail-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.rail-hidden .rail-toggle{color:var(--color-chrome-icon)}
 body.in-app .workspace{transition:left .28s var(--ease-emphasized)}
 body.in-app.rail-expanded .workspace{left:204px}
 body.in-app.rail-collapsed .workspace{left:56px}
@@ -758,9 +765,15 @@ body.in-app.rail-collapsed .workspace{left:56px}
 .rail-collapsed .rail-group-label{width:40px;height:34px;border-radius:var(--radius-md);color:var(--color-chrome-icon);cursor:pointer}
 .rail-collapsed .rail-group-label .rail-tooltip{display:none!important}
 .rail-collapsed .rail-group:has(.rail-subitem.active)>.rail-group-label{background:var(--color-chrome-active-bg);color:var(--color-chrome-text);box-shadow:inset 3px 0 0 var(--color-chrome-active-bar)}
-.rail-collapsed .rail-group-items{display:none!important;position:absolute;left:100%;top:-6px;z-index:5;min-width:210px;padding:6px;border-left:12px solid transparent;background:var(--color-chrome-raised);background-clip:padding-box;border-radius:0 var(--radius-xl) var(--radius-xl) 0;box-shadow:var(--shadow-popover)}
-.rail-collapsed .rail-group:hover>.rail-group-items,.rail-collapsed .rail-group:focus-within>.rail-group-items{display:grid!important;gap:2px}
-.rail-collapsed .rail-group-items::before{content:attr(data-rail-title);display:block;padding:4px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--color-chrome-text-2)}
+.rail-collapsed .rail-group-items{display:none!important;position:absolute;left:100%;top:12px;z-index:5;min-width:210px;padding:6px;border-left:12px solid transparent;background:var(--color-chrome-raised);background-clip:padding-box;border-radius:0 var(--radius-xl) var(--radius-xl) var(--radius-xl);box-shadow:none;filter:drop-shadow(0 10px 18px rgba(16,42,67,.28))}
+.rail-collapsed .rail-group:hover>.rail-group-items,.rail-collapsed .rail-group:focus-within>.rail-group-items{display:grid!important;gap:2px;overflow:visible}
+/* Dialog look: a tip pointing at the hovered option (the section icon / the item). */
+.rail-collapsed .rail-group-items::after{content:"";position:absolute;top:0;left:-9px;width:0;height:0;border-top:10px solid var(--color-chrome-raised);border-left:9px solid transparent;pointer-events:none}
+/* a single page (top items, a section with one page) shows no menu nor hint beside its icon; the section's icon
+   opens its page (hub-ux-rail.js) */
+.rail-collapsed .rail-group.rail-group-single:is(:hover,:focus-within)>.rail-group-items,.rail-collapsed .rail-group-single>.rail-group-items{display:none!important}
+.rail-collapsed :is(.rail-item,.rail-group-single) .rail-tooltip{display:none!important}
+.rail-collapsed .rail-group-items::before{content:attr(data-rail-title);display:block;padding:4px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--color-chrome-text-2);border-bottom:1px solid color-mix(in srgb,var(--color-chrome-text-2) 30%,transparent);margin:-6px -6px 4px;padding-top:10px;justify-self:stretch;text-align:center}
 .rail-collapsed .rail-group-items .rail-subitem{width:100%;height:32px;display:flex;justify-content:flex-start;gap:var(--space-10);padding:0 var(--space-10)}
 .rail-collapsed .rail-group-items .rail-name{position:static;display:inline;max-width:none;opacity:1;transform:none;font-size:var(--font-size-sm)}
 .rail-collapsed .rail-group-items .rail-tooltip{display:none!important}
@@ -834,7 +847,7 @@ body.in-app.rail-collapsed .workspace{left:56px}
 .hub-drawer-toggle,.hub-drawer-only{display:none}
 @media(max-width:1023px),(pointer:coarse) and (max-height:600px){
   .platform-header{gap:var(--space-4);flex-wrap:nowrap;min-width:0}
-  .platform-header .rail-toggle{display:none!important}
+  .platform-header .rail-toggle,.platform-rail>.rail-toggle{display:none!important}
   .platform-header .brand{min-width:0;flex:1 1 auto;overflow:hidden}
   .platform-header .brand-text{min-width:0}
   .platform-header .brand-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1138,3 +1151,33 @@ select option{background:var(--color-surface);color:var(--color-text-ink)}
 .material-symbols-outlined{font-family:"Material Symbols Outlined"}
 .material-symbols-rounded{font-family:"Material Symbols Rounded"}
 .material-symbols-sharp{font-family:"Material Symbols Sharp"}
+
+/* App page header (CONTRATO-APP §3): no hub rail inside an app - the apps menu (9 dots, centred over the app's
+   64 px sidebar column) leads back to Home and to the other apps the person can open; the app's name follows the
+   brand. */
+.hub-apps{position:relative;flex:none;margin:0 var(--space-4) 0 -17px}
+.hub-apps>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:var(--radius-lg);color:var(--color-chrome-text)}
+.hub-apps>summary::-webkit-details-marker{display:none}
+.hub-apps>summary:hover,.hub-apps[open]>summary{background:var(--color-chrome-raised)}
+.hub-apps>summary svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:1.6}
+.hub-apps-popover{left:0;right:auto;top:42px;width:300px;padding:var(--space-8)}
+.hub-apps-popover .popover-section-label{margin:var(--space-6) var(--space-8) var(--space-4);padding-top:var(--space-6);border-top:1px solid var(--color-border)}
+.hub-apps-list{max-height:min(50vh,360px);overflow-y:auto}
+.hub-apps-item{display:flex;align-items:center;gap:10px;min-height:44px;padding:var(--space-6) var(--space-8);border-radius:var(--radius-lg);color:var(--color-text);font-size:13.5px;text-decoration:none}
+.hub-apps-item:hover,.hub-apps-item:focus-visible{background:var(--color-surface-hover);color:var(--color-text-strong)}
+.hub-apps-item[aria-current="page"]{font-weight:600}
+.hub-apps-item small{margin-left:auto;color:var(--color-text-muted);font-size:11px}
+.hub-apps-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hub-apps-tile{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;background:var(--color-accent-soft);color:var(--color-accent);font-size:12px;font-weight:700}
+.hub-apps-tile svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hub-apps-all{margin-top:var(--space-6);border-top:1px solid var(--color-border);border-radius:0 0 var(--radius-lg) var(--radius-lg)}
+.hub-app-crumb{display:inline-flex;align-items:center;gap:10px;margin-left:var(--space-10);min-width:0;color:var(--color-chrome-text);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-app-crumb::before{content:"";flex:none;width:1px;height:20px;background:color-mix(in srgb,var(--color-chrome-text) 30%,transparent)}
+@media(max-width:1023px),(pointer:coarse) and (max-height:600px){
+  .hub-apps{margin-left:calc(-1 * var(--space-8))}
+  .hub-apps>summary{width:44px;height:44px}
+  .hub-app-crumb{display:none}
+  /* no ☰ menu inside an app: the avatar stays in the header */
+  body.in-app .platform-header .hub-user-menu{display:block!important}
+  body.in-app .platform-header .user-copy,body.in-app .platform-header .user-button .chevron{display:none}
+}

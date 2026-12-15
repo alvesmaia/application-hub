@@ -186,11 +186,12 @@ test.describe('celular 390×844', () => {
     await page.evaluate(() => window.scrollTo(0, 400));
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
     await page.evaluate(() => window.scrollTo(0, 0));
-    // Shell ☰ menu: locks only while open.
-    const burger = page.locator('[data-hub-drawer-toggle]');
-    await burger.click();
-    expect((await state()).bodyOv).toBe('hidden');
-    await burger.click();
+    // No shell ☰ inside an app (the apps menu takes its place) and the apps menu does not lock the page.
+    await expect(page.locator('[data-hub-drawer-toggle]')).toHaveCount(0);
+    const apps = page.locator('[data-hub-apps] > summary');
+    await apps.click();
+    await expect(page.locator('.hub-apps-popover')).toBeVisible();
+    await apps.click();
     await ok();
     // App menu ("App · Section" bar).
     const bar = page.locator('[data-hub-menu="open"]').first();
@@ -198,9 +199,9 @@ test.describe('celular 390×844', () => {
     expect((await state()).bodyOv).toBe('hidden');
     await page.keyboard.press('Escape');
     await ok();
-    // Abrir o ☰ e navegar: a trava some.
-    await burger.click();
-    await page.locator('#hub-rail').getByRole('link', { name: 'Aplicações', exact: true }).click();
+    // Leaving through the apps menu: the next page is not locked.
+    await apps.click();
+    await page.locator('.hub-apps-all').click();
     await expect(page).toHaveURL(/\/applications$/);
     expect(await page.evaluate(() => document.body.classList.contains('hub-drawer-open'))).toBe(false);
   });

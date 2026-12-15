@@ -37,32 +37,35 @@
     share.start();
     window.addEventListener('pagehide', () => share.stop());
   }
-  // ---- Platform rail: expanded / collapsed / hidden ------------------------------
-  // The button at the start of the header (and Ctrl+B outside text fields) toggles the 3 modes in
-  // a cycle. The choice is kept separately inside apps (`app`) and outside them (`hub`): localStorage
-  // (failures ignored) mirrored in the `hub_rail_<ctx>` cookie, which the server uses to
-  // already draw the next page in the right mode.
+  // ---- Platform rail: expanded / collapsed ------------------------------
+  // The round button on the rail's right edge (and Ctrl+B outside text fields) switches the 2 modes. The choice
+  // is kept in localStorage (failures ignored) mirrored in the `hub_rail_hub` cookie, which the server uses to
+  // already draw the next page in the right mode. App pages have no hub rail (their own sidebar has the button).
   const NARROW_Q = '(max-width: 1023px), (pointer: coarse) and (max-height: 600px)';
   (function railToggle() {
     const btn = document.querySelector('[data-hub-rail-toggle]');
     if (!btn) return;
-    const ctx = btn.dataset.railCtx === 'app' ? 'app' : 'hub';
-    const MODES = ['expanded', 'collapsed', 'hidden'];
+    const ctx = 'hub';
+    const MODES = ['expanded', 'collapsed'];
     const key = `hub-rail-mode:${ctx}`;
-    const current = () => MODES.find((m) => body.classList.contains(`rail-${m}`)) || (ctx === 'app' ? 'hidden' : 'expanded');
-    const nextOf = (m) => MODES[(MODES.indexOf(m) + 1) % MODES.length];
+    const current = () => (body.classList.contains('rail-expanded') ? 'expanded' : 'collapsed');
+    const nextOf = (m) => (m === 'expanded' ? 'collapsed' : 'expanded');
     function apply(m, persist) {
-      MODES.forEach((x) => body.classList.toggle(`rail-${x}`, x === m));
-      btn.setAttribute('aria-expanded', String(m !== 'hidden'));
+      ['expanded', 'collapsed', 'hidden'].forEach((x) => body.classList.toggle(`rail-${x}`, x === m));
+      btn.setAttribute('aria-expanded', String(m === 'expanded'));
       const label = `${t('js.rail_menu')}: ${t(`js.rail_${m}`)}; ${t('js.rail_next', { next: t(`js.rail_${nextOf(m)}`) })}`;
       btn.setAttribute('aria-label', label);
-      btn.title = label;
       if (!persist) return;
       try { localStorage.setItem(key, m); } catch (_) { /* no storage */ }
       try { document.cookie = `hub_rail_${ctx}=${m}; path=/; max-age=31536000; samesite=lax`; } catch (_) { /* no cookies */ }
     }
     let saved = null;
     try { saved = localStorage.getItem(key); } catch (_) { saved = null; }
+    if (saved === 'hidden') saved = 'collapsed'; // the 3rd mode of older versions
+    // The round button sits on the rail's edge with position:fixed (hub.css): it follows the rail's width.
+    const rail = document.getElementById('hub-rail');
+    const putWidth = () => document.documentElement.style.setProperty('--hub-rail-w', `${rail.getBoundingClientRect().width}px`);
+    if (rail) { putWidth(); if (typeof ResizeObserver !== 'undefined') new ResizeObserver(putWidth).observe(rail); }
     // Cookie lost (or another browser) but the choice is in localStorage: reapplies it.
     if (MODES.includes(saved) && saved !== current()) apply(saved, true);
     else apply(current(), false);
@@ -177,6 +180,8 @@
       // user's choice (open/close) is remembered.
       set(btn, hasActive || saved[g.dataset.railGroup] === true);
       btn.addEventListener('click', () => {
+        // collapsed rail: a section with one page has no menu beside it, its icon opens that page
+        if (btn.dataset.railSingle && body.classList.contains('rail-collapsed')) { window.location.assign(btn.dataset.railSingle); return; }
         const open = btn.getAttribute('aria-expanded') !== 'true';
         set(btn, open);
         saved[g.dataset.railGroup] = open;

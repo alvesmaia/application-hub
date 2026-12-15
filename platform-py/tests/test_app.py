@@ -75,7 +75,7 @@ def test_shell_renders(client: TestClient) -> None:
         "data-hub-drawer-toggle",
     ):
         assert needle in h, needle
-    assert h.count('class="rail-group"') == 4
+    assert h.count('class="rail-group"') + h.count('class="rail-group rail-group-single"') == 4
 
 
 def test_pwa_manifest_start_shortcuts_and_offline(client: TestClient) -> None:

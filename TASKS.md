@@ -355,3 +355,8 @@
   - ✅ 3 · `hub check` (§31) e aviso no terminal do `hub dev`
   - ✅ 4 · E2E 47, contrato §31, guia Telas, AGENTS do modelo, CHANGELOG
   - ✅ 5 · hub-check --all, ui-sweep, release (junto com 194)
+- ✅ 196 · App aberto só com o próprio sidebar: menu de apps (9 pontos), nome do app no header, botão redondo de recolher no hub e nos apps
+  - ✅ 1 · Sem rail do hub dentro do app; menu de apps respeita a visibilidade; "Gerenciar este app" (admin)
+  - ✅ 2 · Botão redondo (hub e apps), 2 modos na barra do hub, Ctrl+B no app, sem piscar menus ao recolher
+  - ✅ 3 · Barra do hub: menus em balão, opção única sem menu/dica
+  - ✅ 4 · Testes (pytest, E2E 21/22), docs, CHANGELOG, hub-check --all, ui-sweep, conformance, release

@@ -21,7 +21,12 @@
   const desktop = () => matchMedia('(min-width:1024px)').matches;
 
   function setNav(isCollapsed, persist) {
-    document.documentElement.classList.toggle('app-nav-collapsed', isCollapsed);
+    const root = document.documentElement;
+    // While switching, the menus beside the sidebar skip their closing grace (hub.css): else, for that grace,
+    // every one of them would show at once.
+    root.classList.add('app-nav-switching');
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('app-nav-switching')));
+    root.classList.toggle('app-nav-collapsed', isCollapsed);
     document.querySelectorAll('[data-hub-menu="collapse"]').forEach((b) => b.setAttribute('aria-expanded', String(!isCollapsed)));
     if (!persist) return;
     try { localStorage.setItem(NAV_KEY, isCollapsed ? 'collapsed' : 'expanded'); } catch (_) { /* no storage */ }
@@ -32,11 +37,11 @@
     if (side.querySelector('[data-hub-menu="collapse"]')) return;
     const label = P.t('js.app_nav_collapse', 'Recolher menu');
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'app-nav-toggle'; b.title = label;
+    b.type = 'button'; b.className = 'app-nav-toggle';
     b.setAttribute('data-hub-menu', 'collapse');
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
-    const path = document.createElementNS(NS, 'path'); path.setAttribute('d', 'm11 17-5-5 5-5M18 17l-5-5 5-5');
+    const path = document.createElementNS(NS, 'path'); path.setAttribute('d', 'm9 6 6 6-6 6');
     svg.append(path);
     const span = document.createElement('span'); span.textContent = label;
     b.append(svg, span);
@@ -106,7 +111,40 @@
     keepGroups(side);
     bindPops(side);
     addToggle(side);
+    trackWidth(side);
+    side.querySelectorAll('[data-hub-menu="collapse"] svg').forEach(oneChevron);
+    // no hover tip on the round button (older SDKs set one); its name stays in the hidden text
+    side.querySelectorAll('[data-hub-menu="collapse"][title]').forEach((b) => b.removeAttribute('title'));
   }
 
-  P.sidebar = { mount, collapsed, toggle: () => setNav(!collapsed(), true) };
+  // The round button shows one chevron (hub.css turns it); apps built with an older SDK sent a double one.
+  function oneChevron(svg) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'm9 6 6 6-6 6');
+    svg.replaceChildren(path);
+  }
+
+  // The round collapse button sits on the sidebar's right edge with position:fixed (hub.css): it follows the width.
+  let widthWatch = null;
+  function trackWidth(side) {
+    const put = () => document.documentElement.style.setProperty('--app-side-w', `${side.getBoundingClientRect().width}px`);
+    put();
+    if (typeof ResizeObserver === 'undefined') return;
+    if (widthWatch) widthWatch.disconnect();
+    widthWatch = new ResizeObserver(put);
+    widthWatch.observe(side);
+  }
+
+  const toggle = () => setNav(!collapsed(), true);
+  // Ctrl+B (outside text fields): the app's sidebar is the only one on an app page.
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key || '').toLowerCase() !== 'b') return;
+    const el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    if (!document.querySelector('#workspace .app-sidebar [data-hub-menu="collapse"]')) return;
+    e.preventDefault();
+    toggle();
+  });
+
+  P.sidebar = { mount, collapsed, toggle };
 })();

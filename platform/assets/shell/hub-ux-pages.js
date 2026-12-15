@@ -139,6 +139,10 @@
       const tr = e.target.closest('tr[data-detail-row]');
       if (tr && !e.target.closest('button,a,details,input,select,form')) open(tr);
     });
+    // `?app=<id>` ("Gerenciar este app" in an app's user menu): opens that app's row.
+    const wanted = new URLSearchParams(location.search).get('app');
+    const pre = wanted && [...document.querySelectorAll('tr[data-detail-row][data-app]')].find((r) => r.dataset.app === wanted);
+    if (pre) open(pre);
     document.addEventListener('keydown', (e) => {
       const tr = e.target.closest && e.target.closest('tr[data-detail-row]');
       if (tr && e.target === tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(tr); }

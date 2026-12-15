@@ -202,13 +202,18 @@ class WebCtx:
 
 
 def _rail(request: Request, body_class: str) -> tuple[str, str, str]:
-    """(rail context, body classes, mode): the rail mode is stored separately inside and outside apps
-    (cookie `hub_rail_<ctx>`, written by hub-ux.js), so the server already renders the page in the right mode."""
-    in_app = "in-app" in body_class
-    rail_ctx = "app" if in_app else "hub"
-    chosen = request.cookies.get(f"hub_rail_{rail_ctx}", "")
-    default = "hidden" if in_app else "expanded"
-    mode = chosen if chosen in ("expanded", "collapsed", "hidden") else default
+    """(rail context, body classes, mode): outside apps the rail mode is stored in the `hub_rail_hub` cookie
+    (written by hub-ux-rail.js), so the server already renders the page in the right mode."""
+    if "in-app" in body_class:  # inside an app only its own sidebar shows: no hub rail
+        return (
+            "app",
+            " ".join(["rail-hidden", *[c for c in body_class.split() if not c.startswith("rail-")]]),
+            "hidden",
+        )
+    chosen = request.cookies.get("hub_rail_hub", "")
+    # two modes since the round button; "hidden" (older versions) reads as collapsed
+    mode = "collapsed" if chosen in ("collapsed", "hidden") else "expanded"
+    rail_ctx = "hub"
     body_class = " ".join([f"rail-{mode}", *[c for c in body_class.split() if not c.startswith("rail-")]])
     return rail_ctx, body_class, mode
 
