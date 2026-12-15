@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.29.4] - 2026-12-15
+
 ### Fixed
 - Docs: the architecture FAQ said external databases were backed up when registered with a backup credential.
   The hub never backs them up; only the app's own database, bucket and volumes. The FAQ now says so.
