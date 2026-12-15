@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-15
+
 ### Changed
 - App page: only the app's own sidebar shows; the hub's rail and its header button are gone there. The header
   carries an apps menu (9 dots: Home, the apps the user can open with the current one marked, all applications), the
