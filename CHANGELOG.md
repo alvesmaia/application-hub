@@ -7,6 +7,10 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Changed
+- Keyboard walkthrough (`platform/docs/A11Y-TECLADO.md`) covers the app page's apps menu (9 dots), the round
+  collapse button and Ctrl+B.
+
 ## [0.31.0] - 2026-12-15
 
 ### Changed

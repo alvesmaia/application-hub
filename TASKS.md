@@ -360,3 +360,4 @@
   - ✅ 2 · Botão redondo (hub e apps), 2 modos na barra do hub, Ctrl+B no app, sem piscar menus ao recolher
   - ✅ 3 · Barra do hub: menus em balão, opção única sem menu/dica
   - ✅ 4 · Testes (pytest, E2E 21/22), docs, CHANGELOG, hub-check --all, ui-sweep, conformance, release
+- ✅ 197 · Doc de teclado (A11Y-TECLADO) atualizada para o menu de apps, botão de recolher e Ctrl+B

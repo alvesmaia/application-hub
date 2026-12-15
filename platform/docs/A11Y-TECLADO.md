@@ -12,10 +12,11 @@ checking the focus ring in the screenshots. No test with real screen readers (NV
 | # | Where | Keys | Expected | Result |
 |---|---|---|---|---|
 | 1 | Any page | `Tab` (first) | "Pular para o conteúdo" (Skip to content) appears at the top; `Enter` moves focus to the `<main>` | ✅ |
-| 2 | Header | `Tab` … | Order: brand → Inbox → user menu; 3 px focus ring in the brand color on all | ✅ |
+| 2 | Header | `Tab` … | Order: brand → Inbox → user menu; 3 px focus ring in the brand color on all. On an app page: apps menu (9 dots) → brand → app name → Inbox → user menu | ✅ |
+| 3 | Apps menu (app page) | `Enter`/`Espaço` on the 9 dots, `Tab` | Início (Home), the apps the user can open (current one marked "atual"), Todas as aplicações (All applications); `Esc` closes and returns to the button | ✅ |
 | 4 | Inbox (bell) | `Enter`/`Espaço` on the bell | Popover opens; `Tab` goes through items and actions; `Esc` closes and returns to the bell; opening another menu closes this one | ✅ |
 | 5 | User menu | `Enter`, `Tab` | Theme (Sistema/Claro/Escuro, i.e. System/Light/Dark, `aria-pressed`) and language (select + OK) by keyboard; the page reloads with the chosen theme/language and focus returns to the top | ✅ |
-| 6 | Rail | `Tab` | Início (Home), Aplicações (Applications), Status, Administração (Administration) (`aria-expanded`, `aria-controls`); current item with `aria-current="page"` | ✅ |
+| 6 | Rail | `Tab` | Início (Home), Aplicações (Applications), Status, Administração (Administration) (`aria-expanded`, `aria-controls`); current item with `aria-current="page"`; the round collapse button (`aria-expanded`, `aria-keyshortcuts`) and `Ctrl+B` fold/unfold the rail (two modes); on an app page `Ctrl+B` folds the app's sidebar | ✅ |
 | 7 | Início (Home) | `Tab` until "Personalizar" (Customize), `Enter` | Edit mode; on each widget ↑/↓/✕ (labels "Mover para cima · Inbox"…, i.e. Move up · Inbox…); moving announces "Widget movido para a posição N" (Widget moved to position N) (`aria-live`) and keeps focus on the button; ✕ returns focus to "Personalizar"; "Adicionar widget" (Add widget) with select | ✅ |
 | 8 | Tour | first access to Início | Dialog with focus on "Próximo" (Next); `→`/`←` navigate, `Esc` stops (resumed on the next access), `Tab` cycles only between the tour buttons; target highlighted with an outline | ✅ |
 | 9 | Applications | `Tab` | Favorite star (`aria-pressed`, label "Fixar X nos favoritos" (Pin X to favorites)), "Abrir aplicação" (Open application), "Solicitar acesso" (Request access) (apps outside the list) | ✅ |
