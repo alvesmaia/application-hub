@@ -59,7 +59,7 @@ async def test_sidebar_depends_on_the_role(running: Running) -> None:
     # admins get sections: Operação, and Administração with nested pages (under the item and in a menu beside it)
     assert "data-hub-nav-group" not in user
     assert 'data-hub-nav-group="automations:Operação" open>' in admin
-    assert 'data-hub-nav-group="automations:Administração"' in admin
+    assert '<details class="sidebar-group has-icon" data-hub-nav-group="automations:Administração"' in admin
     assert '<div class="nav-children" role="group" aria-label="Cadastros">' in admin
     assert '<details class="nav-tree nav-popup" open><summary class="nav-item" title="Agendamento">' in admin
 

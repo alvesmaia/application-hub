@@ -18,6 +18,8 @@ This product bundles the following third-party components, each under its own li
   published by Cloudflare's agent docs) - platform/assets/web/agents/. Names and logos are trademarks
   of their respective owners (Anthropic, OpenAI, GitHub/Microsoft, Anysphere, SST/OpenCode); used only
   nominatively to indicate the prompt works with those tools. No endorsement implied.
+- Material Symbols (icon fonts, Outlined/Rounded/Sharp; modified, see the file) - Copyright Google LLC.
+  Apache License 2.0 - platform/assets/shell/fonts/MATERIAL-SYMBOLS.txt
 - @zxing/library 0.23.0 (barcode/QR decoding, unmodified UMD build) - Copyright ZXing authors.
   Apache License 2.0 - platform/assets/shell/vendor/LICENSE-zxing.txt
 

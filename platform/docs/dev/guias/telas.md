@@ -54,7 +54,8 @@ nav = (
     )),
     NavSection("Administração", (
         NavItem("_access", "Acessos", "users", popup=True, children=(NavItem("users", "Usuários"),)),
-    ), collapsed=True),
+        NavItem("_reg", "Cadastros", "box", max_visible=6, children=CADASTROS),  # a long list: 6 show, the rest scrolls
+    ), collapsed=True, icon="settings"),
 )
 ```
 
@@ -63,8 +64,28 @@ nav = (
 - An item with `children` is a toggle, not a page: its subpages show under it while one of them is current, or
   with `popup=True` in a menu beside it (on hover or keyboard focus). On a phone the menu shows under the item.
 - With the sidebar collapsed, the section titles become a divider and every item with subpages opens as that menu.
+- `NavSection(..., icon="settings")`: with the sidebar collapsed the section is **one** icon, and its pages open in
+  a menu beside it (the section's name as a header; an item's subpages under the item's name, or alone when the item
+  is the section's only one). Use it for long or rarely used sections; leave the everyday ones without an icon, so
+  each page stays one click away.
+- `max_visible=N` (2 or more) on a `NavSection` or on an item with `children`: N items show, the rest scroll.
+- The sidebar scrolls when it is taller than the window, and a menu beside it always fits in the window.
 
-Full list and rules: Contract §25 ([Contract](/developers/contrato)).
+**Never write the sidebar's HTML yourself** (`{% block sidebar %}` or your own markup): the collapsed sidebar shows
+icons only and hides just what the SDK draws (the section titles, the `<span>` of each item). A title of your own or
+a label outside a `<span>` sticks out of it, cut. `hub check` refuses it (Contract §30). An adapted app's original
+sidebar inside `data-hub-original` is the exception (§29).
+
+Full list and rules: Contract §25 and §30 ([Contract](/developers/contrato)).
+
+## Icons
+
+- The SDK's `icon("box")` draws an SVG (unknown names fall back to `file`); `icon(Markup('<path d="…"/>'))` draws your own.
+- Material Symbols come complete from the hub: `<span class="material-symbols-rounded">toggle_off</span>` (also
+  `-outlined` and `-sharp`; filled: `font-variation-settings:'FILL' 1` in your `app.css`). Do not bring a copy
+  of that font: the hub drops it. A name from data works the same; a name that does not exist shows a marker, and
+  `hub check` / `hub dev` point it out (Contract §31).
+- Any other icon font or image is yours: put it in `assets/files/` (Contract §3).
 
 ## Test without a browser
 

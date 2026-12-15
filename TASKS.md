@@ -343,3 +343,15 @@
   - ✅ 3 · Automações usa seções (admin), E2E, guia, CHANGELOG
   - ✅ 4 · hub-check --all, ui-sweep, release
 - ✅ 193 · SCL (dev, fora do repo): cadastros próprios — usuários, grupos e permissões, status (rótulo e cor), filiais
+- ✅ 194 · Barra lateral dos apps aprimorada: seção com ícone no modo recolhido, limite de itens com rolagem, rolagem com menus flutuantes, proteção contra marcação manual
+  - ✅ 1 · SDK: `NavSection(icon, max_visible)`, `NavItem(max_visible)`, template e testes
+  - ✅ 2 · Shell: menus flutuantes em posição fixa (barra rola), seção com ícone, cabeçalho do menu, limite de itens, proteção do modo recolhido
+  - ✅ 3 · `hub check`: barra lateral fora da marcação do contrato reprova
+  - ✅ 4 · Automações usa ícone/limite, E2E, guia, contrato, AGENTS do modelo, CHANGELOG
+  - ✅ 5 · hub-check --all, ui-sweep, release
+- ✅ 195 · Material Symbols completa servida pelo hub: nome inexistente vira marcador (nunca texto), `hub check`/`hub dev` apontam
+  - ✅ 1 · Fonte do hub (3 estilos, eixo FILL, letras vazias, marcador) + script de geração + licença
+  - ✅ 2 · Shell: `@font-face` + classes padrão; cópia do app da fonte é descartada (`hub-safe.js`)
+  - ✅ 3 · `hub check` (§31) e aviso no terminal do `hub dev`
+  - ✅ 4 · E2E 47, contrato §31, guia Telas, AGENTS do modelo, CHANGELOG
+  - ✅ 5 · hub-check --all, ui-sweep, release (junto com 194)

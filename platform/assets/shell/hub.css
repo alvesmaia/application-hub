@@ -658,6 +658,11 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
 #workspace .app-sidebar details.has-active>summary{color:var(--color-chrome-text);font-weight:600}
 #workspace .app-sidebar .nav-children{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px}
 #workspace .app-sidebar .nav-children .nav-item{min-height:28px;font-size:12.5px!important;padding:5px 10px 5px 36px!important}
+/* `max_visible` (SDK): that many rows, the rest scrolls; an item's subpages are shorter rows. The icon of a section
+   with one only shows in the collapsed rail. */
+#workspace .app-sidebar .sidebar-nav[style*="--nav-max"]{max-height:calc(var(--nav-max) * 34px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#workspace .app-sidebar .nav-children[style*="--nav-max"]{max-height:calc(var(--nav-max) * 30px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#workspace .app-sidebar details.has-icon>summary>svg{display:none}
 /* App sidebar collapsed on the desktop (data-hub-menu="collapse", hub-kit-mount.js): icons only, the
    same targets; the labels stay for screen readers and as the `title` hint. Phones keep the drawer. */
 .app-nav-toggle{display:none}
@@ -672,26 +677,47 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
   .app-nav-collapsed #workspace .app-sidebar :is(.sidebar-caption,.help-card,.hub-user-note){display:none}
   .app-nav-collapsed #workspace .app-sidebar :is(.nav-item,.back-link,.app-nav-toggle,.sidebar-app-row){justify-content:center}
   .app-nav-collapsed #workspace .app-sidebar .sidebar-app{padding-left:0;padding-right:0}
-  /* Menus beside the item: a `popup` item, and every item with subpages in the collapsed rail. They leave the
-     sidebar, so it stops clipping (it grows with the page; a sidebar taller than the window is not expected).
-     The ::after bridges the gap so the menu stays open on the way to it. */
-  #workspace .app-sidebar:has(.nav-popup),#workspace .app-sidebar:has(.nav-popup) .sidebar-nav,
-  .app-nav-collapsed #workspace .app-sidebar:has(.nav-tree),.app-nav-collapsed #workspace .app-sidebar:has(.nav-tree) .sidebar-nav{overflow:visible}
-  /* gap from the item to its menu: the sidebar's side padding + 8px, so the menu starts past the sidebar's edge */
-  #workspace .app-sidebar details.nav-tree{position:relative;--nav-pop-gap:23px}
-  .app-nav-collapsed #workspace .app-sidebar details.nav-tree{--nav-pop-gap:16px}
+  /* Menus beside the item: a `popup` item; in the collapsed rail, every item with subpages and every section with
+     an icon. Fixed beside the sidebar, level with their trigger and inside the window (hub-kit-sidebar.js sets
+     --pop-x/--pop-y and --pop-bridge, the gap from the trigger to the menu): the sidebar keeps its own scroll. The
+     transparent left border spans that gap, so the menu stays open on the way to it; drop-shadow (not
+     box-shadow) leaves that border unshaded. */
   #workspace .app-sidebar details.nav-popup>summary .nav-chevron{transform:none}
-  #workspace .app-sidebar details.nav-popup>.nav-children,.app-nav-collapsed #workspace details.nav-tree>.nav-children{display:none}
-  #workspace .app-sidebar details.nav-popup:is(:hover,:focus-within)>.nav-children{display:flex;position:absolute;left:calc(100% + var(--nav-pop-gap));top:-6px;margin:0;padding:6px;min-width:180px;border-radius:8px;background:var(--color-brand);box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:50}
-  .app-nav-collapsed #workspace details.nav-tree:is(:hover,:focus-within)>.nav-children{display:flex;position:absolute;left:calc(100% + var(--nav-pop-gap));top:-6px;margin:0;padding:6px;min-width:180px;border-radius:8px;background:var(--color-brand);box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:50}
-  #workspace .app-sidebar details.nav-popup>.nav-children::after,.app-nav-collapsed #workspace details.nav-tree>.nav-children::after{content:"";position:absolute;left:calc(-2px - var(--nav-pop-gap));top:0;bottom:0;width:calc(2px + var(--nav-pop-gap))}
-  #workspace .app-sidebar details.nav-popup>.nav-children .nav-item,.app-nav-collapsed #workspace details.nav-tree>.nav-children .nav-item{justify-content:flex-start;font-size:13px!important;padding-left:10px!important}
-  .app-nav-collapsed #workspace details.nav-tree>.nav-children .nav-item>span{position:static;width:auto;height:auto;clip-path:none}
-  .app-nav-collapsed #workspace details.nav-tree>.nav-children::before{content:attr(aria-label);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--color-chrome-text-2);padding:4px 10px 6px}
+  #workspace .app-sidebar details.nav-popup>.nav-children,.app-nav-collapsed #workspace details.nav-tree:not(.has-icon *)>.nav-children,
+  .app-nav-collapsed #workspace details.has-icon>.sidebar-nav{visibility:hidden;opacity:0;transition:visibility 0s linear .35s,opacity .12s linear .23s;display:flex;flex-direction:column;gap:2px;position:fixed;left:calc(var(--pop-x,0px) - var(--pop-bridge,0px));top:var(--pop-y,0px);margin:0;padding:6px;min-width:180px;max-height:calc(100vh - var(--pop-y,0px) - 8px);overflow-y:auto;overscroll-behavior:contain;border:0 solid transparent;border-left-width:var(--pop-bridge,0px);background:var(--color-brand) padding-box;border-radius:0 8px 8px 0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.28));z-index:60;font-size:13px}
+  /* shown on hover/focus; hidden after a short grace, so a diagonal move from the item to an option keeps it */
+  #workspace .app-sidebar details.nav-popup:is(:hover,:focus-within)>.nav-children,
+  .app-nav-collapsed #workspace details.nav-tree:not(.has-icon *):is(:hover,:focus-within)>.nav-children,
+  .app-nav-collapsed #workspace details.has-icon:is(:hover,:focus-within)>.sidebar-nav{visibility:visible;opacity:1;transition:none}
+  #workspace .app-sidebar details.nav-popup>.nav-children .nav-item,.app-nav-collapsed #workspace details.nav-tree>.nav-children .nav-item,
+  .app-nav-collapsed #workspace details.has-icon>.sidebar-nav .nav-item{justify-content:flex-start;font-size:13px!important;padding-left:10px!important;flex:none}
+  .app-nav-collapsed #workspace :is(details.nav-tree>.nav-children,details.has-icon>.sidebar-nav) .nav-item>span{position:static;width:auto;height:auto;clip-path:none}
+  /* The menu's title: a header, not an option (smaller, dimmer, a rule under it, no pointer). */
+  .app-nav-collapsed #workspace details.nav-tree:not(.has-icon *)>.nav-children::before,.app-nav-collapsed #workspace details.has-icon>.sidebar-nav::before{content:attr(aria-label);position:sticky;top:-6px;z-index:1;flex:none;margin:-6px -6px 4px;padding:10px 16px 8px;background:var(--color-brand);border-bottom:1px solid color-mix(in srgb,var(--color-chrome-text-2) 30%,transparent);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--color-chrome-text-2);pointer-events:none;user-select:none}
+  /* A section with an icon: its title is its one rail entry; inside its menu an item's subpages are listed under
+     the item's name, or alone when the item is the section's only one (one title, not two). */
+  .app-nav-collapsed #workspace .app-sidebar details.has-icon>summary.sidebar-caption{display:flex;justify-content:center;min-height:32px;margin:0!important;padding:6px 10px!important;border-radius:var(--radius-lg);opacity:1;color:var(--color-chrome-text-2)}
+  .app-nav-collapsed #workspace .app-sidebar details.has-icon>summary.sidebar-caption:hover{background:var(--color-chrome-raised);color:var(--color-chrome-text)}
+  .app-nav-collapsed #workspace .app-sidebar details.has-icon>summary>svg{display:block;width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .app-nav-collapsed #workspace .app-sidebar details.has-icon>summary>span:not(.nav-chevron){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .app-nav-collapsed #workspace details.has-icon:has(.nav-item.active)>summary{background:var(--color-chrome-active-bg);box-shadow:inset 3px 0 0 var(--color-chrome-active-bar);color:var(--color-chrome-text)}
+  .app-nav-collapsed #workspace details.has-icon details.nav-tree>summary{pointer-events:none;min-height:0;padding:8px 10px 2px!important;font-size:11px!important;color:var(--color-chrome-text-2);background:none;box-shadow:none}
+  .app-nav-collapsed #workspace details.has-icon details.nav-tree>summary>svg{display:none}
+  .app-nav-collapsed #workspace details.has-icon details.nav-tree>summary>span{position:static;width:auto;height:auto;clip-path:none}
+  .app-nav-collapsed #workspace details.has-icon details.nav-tree:only-child>summary{display:none}
+  /* ...listed in place, even a `popup` item's (a menu beside a menu would jump away from the pointer) */
+  .app-nav-collapsed #workspace details.has-icon details.nav-tree>.nav-children{display:flex!important;visibility:inherit!important;opacity:1!important;transition:none!important;position:static!important;margin:0!important;padding:0!important;min-width:0!important;max-height:none!important;border:0!important;background:none!important;filter:none!important}
+  .app-nav-collapsed #workspace details.has-icon details.nav-tree>.nav-children[style*="--nav-max"]{max-height:calc(var(--nav-max) * 30px)!important;overflow-y:auto}
+  .app-nav-collapsed #workspace details.has-icon details.nav-tree:not(:only-child)>.nav-children .nav-item{padding-left:18px!important}
   /* Rail: no section titles (a divider between sections) and every page reachable, folded or not. */
   .app-nav-collapsed #workspace .app-sidebar .nav-chevron{display:none}
   .app-nav-collapsed #workspace details:is(.sidebar-group,.nav-tree)::details-content{content-visibility:visible;display:contents}
   .app-nav-collapsed #workspace details.sidebar-group+details.sidebar-group{border-top:1px solid color-mix(in srgb,var(--color-chrome-text-2) 25%,transparent);padding-top:10px;margin-top:10px}
+  /* Rail with markup outside the contract (a title of its own, a label not in a <span>): icons only, no
+     sideways scroll; text-only blocks leave the rail, text loose in an item shrinks to nothing. */
+  .app-nav-collapsed #workspace .app-sidebar{overflow-x:hidden;font-size:0}
+  .app-nav-collapsed #workspace .app-sidebar .nav-item{font-size:0!important}
+  .app-nav-collapsed #workspace .app-sidebar :is(div,p,span,small,strong,em,b,label,h1,h2,h3,h4,h5,h6):not(:has(svg,img,a,button,.nav-item)):not(.nav-item *,.back-link *,.app-nav-toggle *,.sidebar-app *,.nav-children *,.sidebar-caption *){display:none!important}
   .app-nav-collapsed #workspace details.has-active>summary{background:var(--color-chrome-active-bg);box-shadow:inset 3px 0 0 var(--color-chrome-active-bar)}
 }
 #workspace .app-sidebar .sidebar-app strong{color:var(--color-chrome-text);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;font-size:13px;line-height:1.25;white-space:normal;overflow:hidden;overflow-wrap:break-word}
@@ -1105,3 +1131,10 @@ select option{background:var(--color-surface);color:var(--color-text-ink)}
 .hub-drop-indicator{box-sizing:border-box;border:2px dashed var(--color-border-strong,#9aa5b1);border-radius:8px;margin:4px 0}
 /* Connections: the name + description cell wraps (a long description pushed the page wider than the screen). */
 .conn-table td:first-child{white-space:normal;min-width:16rem}
+
+/* Material Symbols (CONTRATO-APP §31): Google's standard classes, so an app only writes
+   <span class="material-symbols-rounded">home</span>; the font comes from the hub (tokens.css). */
+.material-symbols-outlined,.material-symbols-rounded,.material-symbols-sharp{font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:"liga";-webkit-font-smoothing:antialiased}
+.material-symbols-outlined{font-family:"Material Symbols Outlined"}
+.material-symbols-rounded{font-family:"Material Symbols Rounded"}
+.material-symbols-sharp{font-family:"Material Symbols Sharp"}

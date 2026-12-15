@@ -22,7 +22,9 @@ import httpx
 
 from . import dev
 from .errors import CliError
+from .icon_check import icon_problems
 from .port import step_port
+from .sidebar_check import sidebar_problems
 
 Step = tuple[str, Callable[[Path], tuple[bool, str]]]
 
@@ -163,19 +165,31 @@ def _conformance_shell(asgi: Any, app_id: str, need: Callable[[bool, str], None]
         need("<html" not in body.lower() and "<body" not in body.lower(), "§3 fragmento sem <html>/<body>")
         need("<script" not in body.lower() and not re.search(r"\son[a-z]+=", body), "§13 sem script/on*=")
         need(f'href="/{app_id}/' not in body and f'action="/{app_id}/' not in body, "§3.0 link sem /apps")
+        side = sidebar_problems(body)
+        need(
+            not side,
+            "§30 barra lateral fora do contrato (use AppInfo(nav=NavSection/NavItem)): " + "; ".join(side),
+        )
         need("no-store" in frag.headers.get("cache-control", ""), "§3 fragmento com Cache-Control: no-store")
         need(
             not any(k.startswith("x-hub-") for k in frag.headers), "§12 nenhum cabeçalho x-hub-* na resposta"
         )
         need(c.get(f"/_frag/{app_id}/secao-que-nao-existe").status_code == 404, "§3 seção desconhecida → 404")
-        _conformance_links(c, app_id, body, need)
+        pages = [body, *_conformance_links(c, app_id, body, need)]
+        icons = icon_problems(pages)
+        need(
+            not icons,
+            "§31 ícone que não existe na Material Symbols (a tela mostra um marcador): " + ", ".join(icons),
+        )
 
 
-def _conformance_links(c: Any, app_id: str, start: str, need: Callable[[bool, str], None]) -> None:
-    """Every `/apps/<id>/…` link of the screens (two levels, up to 60) opens as a page and as a fragment."""
+def _conformance_links(c: Any, app_id: str, start: str, need: Callable[[bool, str], None]) -> list[str]:
+    """Every `/apps/<id>/…` link of the screens (two levels, up to 60) opens as a page and as a fragment; returns
+    the fragments' HTML."""
     link = re.compile(rf'href="/apps/{re.escape(app_id)}(/[^"#]*)?"')
     seen: set[str] = set()
-    level = [start]
+    level: list[str] = [start]
+    visited: list[str] = []
     for _ in range(2):
         found = {m.group(1) or "" for html in level for m in link.finditer(html)} - seen
         found = set(sorted(found)[: 60 - len(seen)])
@@ -186,6 +200,8 @@ def _conformance_links(c: Any, app_id: str, start: str, need: Callable[[bool, st
             need(frag.status_code < 400 and page.status_code < 400,
                  f"§3 link quebrado /apps/{app_id}{rest} (fragmento {frag.status_code}, página {page.status_code})")  # fmt: skip
             level.append(frag.text)
+        visited += level
+    return visited
 
 
 def _conformance_openapi(upstream: str, app_id: str, need: Callable[[bool, str], None]) -> None:

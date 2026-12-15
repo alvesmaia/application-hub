@@ -311,6 +311,10 @@
     return { family, text: `@font-face { font-family: "app-${family}"; src: ${src}; ${rest.join(' ')} }` };
   }
 
+  /** Icon fonts the hub serves complete (`tokens.css`): an app's own copy (often a cut with only some icons, whose
+   *  missing names show as text) is dropped, so the family resolves to the hub's. */
+  const HUB_ICON_FONT = /^\s*["']?Material Symbols (Outlined|Rounded|Sharp)["']?\s*$/i;
+
   /** `font`/`font-family` declarations: the families the app brought (`names`) become `"app-<name>"`. */
   function renameFamilies(css, names) {
     if (!names.length) return css;
@@ -348,6 +352,7 @@
         return '';
       }
       if (typeof CSSFontFaceRule !== 'undefined' && r instanceof CSSFontFaceRule) {
+        if (HUB_ICON_FONT.test(r.style.getPropertyValue('font-family'))) return ''; // the hub serves the full font
         const face = ownFontFace(r, base);
         if (face) { faces.push(face.text); families.push(face.family); }
         return '';

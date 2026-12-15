@@ -277,7 +277,7 @@ test('CSS de app hostil não alcança o header (Chromium, @scope)', async (t) =>
   } finally { await b.close(); }
 });
 
-test('fontes do próprio app: @font-face com URL do app fica (família com prefixo); externa ou sem base sai (Chromium)', async (t) => {
+test('fontes do próprio app: @font-face com URL do app fica (família com prefixo); externa, sem base ou Material Symbols (o hub serve a completa) sai (Chromium)', async (t) => {
   const b = await browser();
   if (!b) { t.skip('Playwright/Chromium indisponível'); return; }
   try {
@@ -302,10 +302,9 @@ test('fontes do próprio app: @font-face com URL do app fica (família com prefi
       };
     });
     assert.deepEqual(r.faces, [
-      ['"app-Material Symbols Outlined"', 'url("https://hub.example/_frag/demo/assets/fonts/ms.woff2") format("woff2")'],
       ['app-Inter', 'url("https://hub.example/_frag/demo/assets/inter.woff2")'],
     ]);
-    assert.equal(r.ico, '"app-Material Symbols Outlined"');
+    assert.equal(r.ico, '"Material Symbols Outlined"'); // the app's cut of the icon font gives way to the hub's full one
     assert.equal(r.txt, 'app-Inter, sans-serif');
     assert.equal(r.ext, 'Evil, Other, serif'); // fonts the hub refused keep their (unloaded) names: the fallback applies
     assert.equal(r.evil, false);

@@ -19,6 +19,7 @@ from types import ModuleType
 from typing import IO
 
 from .errors import CliError
+from .icon_check import warn_unknown_icons
 
 
 def banner(
@@ -168,7 +169,8 @@ def run(
     print(banner(devapp, entry, keys, ignored, port, role, upstream), flush=True)
     child = spawn(command, directory, env) if command else None
     try:
-        uvicorn.run(asgi, host="127.0.0.1", port=port, log_level="warning")
+        # an unknown icon name on a page: a line in the terminal (§31)
+        uvicorn.run(warn_unknown_icons(asgi), host="127.0.0.1", port=port, log_level="warning")
     finally:
         if child:
             stop(child)

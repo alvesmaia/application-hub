@@ -85,9 +85,21 @@ class NavItem:
     #: while one of them is the current page, or with ``popup=True`` in a menu beside it.
     children: Sequence[NavItem] = ()
     popup: bool = False
+    #: Subpages shown at once (2 or more); the rest scroll. 0 = no cap.
+    max_visible: int = 0
+
+    def __post_init__(self) -> None:
+        _check_max_visible(self.max_visible)
 
     def holds(self, s: str) -> bool:
         return any(c.section == s for c in self.children)
+
+
+def _check_max_visible(n: int) -> None:
+    if n < 0 or n == 1:
+        raise ValueError(
+            f"max_visible={n}: expected 0 (no cap) or 2 or more items shown before the list scrolls"
+        )
 
 
 @dataclass(frozen=True)
@@ -98,6 +110,14 @@ class NavSection:
     items: Sequence[NavItem]
     #: Starts folded, unless it holds the current page. The person's choice is kept by the shell.
     collapsed: bool = False
+    #: With an icon, the collapsed sidebar shows the section as that one icon and its items in a menu beside it
+    #: (for long or rarely used sections); without one, every item keeps its own icon there.
+    icon: str | Markup = ""
+    #: Items shown at once (2 or more); the rest scroll. 0 = no cap.
+    max_visible: int = 0
+
+    def __post_init__(self) -> None:
+        _check_max_visible(self.max_visible)
 
     def holds(self, s: str) -> bool:
         return any(i.section == s or i.holds(s) for i in self.items)

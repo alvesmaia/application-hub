@@ -1,0 +1,6 @@
+Material Symbols (Outlined, Rounded, Sharp) - Copyright Google LLC.
+Apache License 2.0 - https://www.apache.org/licenses/LICENSE-2.0 (same text as this repository's LICENSE).
+Source: https://github.com/google/material-design-icons (variablefont/*.woff2).
+Modified by platform-py/scripts/build_icon_fonts.py: pinned at weight 400, grade 0, optical size 24
+(the FILL axis is kept); letter glyphs emptied; a name with no icon draws the font's own
+"indeterminate_question_box" icon.

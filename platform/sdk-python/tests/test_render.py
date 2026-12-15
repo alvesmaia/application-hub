@@ -269,6 +269,45 @@ def test_has_section_sees_nested_pages() -> None:
     assert not SECTIONED.has_section("nope")
 
 
+ICON_SECTION = AppInfo(
+    id="demo",
+    name="Demo",
+    nav=(
+        NavSection("Operação", (NavItem("panel", "Painel", "dashboard"),)),
+        NavSection(
+            "Administração",
+            (NavItem("_reg", "Cadastros", "box", max_visible=3, children=(NavItem("users", "Usuários"),)),),
+            icon="settings",
+            max_visible=5,
+        ),
+    ),
+)
+
+
+def test_section_icon_becomes_one_rail_entry(tmp_path: Path) -> None:
+    side = _sidebar(ICON_SECTION, tmp_path, "panel")
+    # the icon sits in the title (hidden while the sidebar is expanded, hub.css): in the collapsed rail the title
+    # is the section's single entry and its list opens beside it
+    assert '<details class="sidebar-group has-icon" data-hub-nav-group="demo:Administração" open>' in side
+    assert '<summary class="sidebar-caption" title="Administração"><svg' in side
+    assert '<details class="sidebar-group" data-hub-nav-group="demo:Operação" open>' in side
+
+
+def test_max_visible_caps_the_list_with_a_scroll(tmp_path: Path) -> None:
+    side = _sidebar(ICON_SECTION, tmp_path, "panel")
+    assert '<nav class="sidebar-nav" aria-label="Administração" style="--nav-max:5">' in side
+    assert '<div class="nav-children" role="group" aria-label="Cadastros" style="--nav-max:3">' in side
+    assert '<nav class="sidebar-nav" aria-label="Operação">' in side  # no cap: no style
+
+
+@pytest.mark.parametrize("bad", [-1, 1])
+def test_max_visible_below_two_is_refused(bad: int) -> None:
+    with pytest.raises(ValueError, match=f"max_visible={bad}"):
+        NavSection("S", (NavItem("a", "A"),), max_visible=bad)
+    with pytest.raises(ValueError, match=f"max_visible={bad}"):
+        NavItem("a", "A", max_visible=bad)
+
+
 def test_flat_nav_keeps_its_markup(tmp_path: Path) -> None:
     side = _sidebar(APP, tmp_path, "dashboard")
     assert '<div class="sidebar-caption">Navegação</div><nav class="sidebar-nav"' in side

@@ -1107,6 +1107,26 @@ identity**. The app's CSS (`/{id}/assets/app.css`) enters confined by `@scope (#
   yellow/graphite, touch first) and `automations` (indigo and slate) - blocks `identidade:` (tokens) and
   `forma:` (own rules).
 
+## 30. App sidebar
+
+The sidebar of an app is drawn by the SDK from `AppInfo.nav` (`NavItem`, `NavSection`; guide: `guias/telas.md`). An
+app on another stack writes the same markup: the app's tile (`.sidebar-app`), section titles as
+`.sidebar-caption`, items as `.nav-item` with the icon and the label in a `<span>`, subpages in `.nav-children`.
+The collapsed sidebar (64 px, icons only) hides exactly those titles and spans, so any other text in the sidebar (a
+title of the app's own, a label loose in an item) sticks out of it, cut. `hub check` refuses it ("§30 barra
+lateral fora do contrato"); the shell still hides such text in the collapsed sidebar and never scrolls it sideways.
+An adapted app's original sidebar inside `data-hub-original` (§29) is not checked.
+
+## 31. Material Symbols icons
+
+The hub serves the full Material Symbols font (`Outlined`, `Rounded`, `Sharp`; weight 400, the `FILL` axis kept) and
+Google's standard classes: an app writes `<span class="material-symbols-rounded">toggle_off</span>` and brings no
+icon font of its own. An app's own `@font-face` for one of these families is dropped (a cut of the font with only
+some icons showed the missing names as text). Any existing name is an icon, also one that comes from data; a name
+that does not exist draws a marker the size of an icon, never the name as text. `hub check` fails on such a name in
+the pages it opens ("§31 ícone que não existe na Material Symbols") and `hub dev` prints it in the terminal. Other
+icons are unchanged: the SDK's `icon()` (SVG), the app's own SVG and any other font the app brings (§3, own files).
+
 ## 16. Conformance suite
 
 `platform/conformance` (pytest, black-box over HTTP). One profile per app

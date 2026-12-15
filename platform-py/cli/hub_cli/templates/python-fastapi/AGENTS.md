@@ -24,6 +24,8 @@ First time: `uv sync`. Run `hub check` before every commit.
 - Routes under `/__APP_ID__/…`; the browser sees `/apps/__APP_ID__/…`. **Every link/`action`** uses `{{ base }}` (comes from the `x-hub-base` header) - never a bare `/__APP_ID__/…`.
 - Screens = HTML fragments with the workspace (`templates/*.html` extend the SDK's `workspace.html`) and the hub classes (`app-page-header`, `content-panel`, `data-table`, `form-field`, `primary-button`, `metric-card`…). Colors only through tokens: rules use `var(--…)`; literal colors (hex) appear only where `assets/app.css` declares the app's `--app-*` tokens (contract §29).
 - Screen behavior only through `data-hub-*` attributes (contract §25: modal, confirmation, filter, toast, poll…).
+- Sidebar only through `AppInfo(nav=…)`: `NavItem` (with `children`, `popup`, `max_visible`) or `NavSection` (with `icon`, `max_visible`, `collapsed`); see the "Telas" guide. Long or rarely used sections get an `icon` (one entry in the collapsed sidebar); long lists get `max_visible`.
+- Icons: the SDK's `icon("name")` (SVG) or your own SVG. Material Symbols are served complete by the hub: write `<span class="material-symbols-rounded">toggle_off</span>` (also `-outlined`, `-sharp`) and never bring a copy of that font; `hub check` refuses a name that does not exist (contract §31).
 - `method="post"` forms: the hub submits via XHR. Valid: answer `303` to the list or the detail (Post/Redirect/Get; the hub follows it and updates the address bar). Invalid: `422` with the form and the messages.
 - Audit and Inbox notifications: `sdk.outbox.in_transaction(conn, ev)` inside the action's `with engine.begin() as conn:` (see `store.add_item`), so the event commits with the action; `hub_sdk.outbox.notification(..., to_roles=[…])` picks who receives it (empty = only the user who caused it).
 - Inputs (forms and API) are validated by Pydantic models. JSON API under `/__APP_ID__/api/v1/*`, each route with an `operation_id` (becomes an MCP tool); RFC 9457 errors (`hub_sdk.api.problem`); `require_user` requires an identity.
@@ -47,5 +49,6 @@ First time: `uv sync`. Run `hub check` before every commit.
 - Links without the public base, `<html>/<head>/<body>` in fragments, own `hub_*` cookies.
 - Changing the schema without a migration; SQL built with f-strings (use SQLAlchemy Core).
 - Running as root or writing outside `/scratch` in the image.
+- Writing the sidebar's HTML yourself (`{% block sidebar %}`, own titles or labels outside a `<span>`): it breaks the collapsed sidebar and `hub check` refuses it (contract §30).
 
 Full contract: `CONTRATO-APP.md` (on the hub: Desenvolvedores → Contrato do app).

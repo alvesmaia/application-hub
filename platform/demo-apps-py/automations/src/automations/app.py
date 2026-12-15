@@ -34,7 +34,8 @@ from automations.seed import seed
 from automations.state import APP_ID, HERE, State
 
 USER_NAV = (NavItem("catalog", "Automações", "wrench"), NavItem("runs", "Execuções", "list"))
-# Admins get sections; Administração shows both kinds of nested pages: under the item and in a menu beside it.
+# Admins get sections; Administração shows both kinds of nested pages (under the item and in a menu beside it) and,
+# with its icon, is one entry of the collapsed sidebar.
 ADMIN_NAV = (
     NavSection("Operação", USER_NAV),
     NavSection(
@@ -54,6 +55,7 @@ ADMIN_NAV = (
                 children=(NavItem("triggers", "Gatilhos"),),
             ),
         ),
+        icon="settings",
     ),
 )
 

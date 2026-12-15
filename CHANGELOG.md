@@ -7,6 +7,29 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- SDK: `NavSection(..., icon="settings")` makes the section one entry of the collapsed sidebar; its pages open in a
+  menu beside it, under the section's name. Sections without an icon keep one icon per page.
+- SDK: `max_visible=N` on a `NavSection` or on a `NavItem` with `children` shows N items; the rest scroll.
+- `hub check`: an app sidebar outside the contract's markup (a title of its own, an item label outside a
+  `<span>`) fails, with the fix in the message (contract §30, new). The app template's `AGENTS.md` says so.
+- Material Symbols for the apps: the hub serves the full font (Outlined, Rounded, Sharp; `FILL` axis kept) and
+  Google's standard classes, so an app writes `<span class="material-symbols-rounded">toggle_off</span>` and brings no
+  icon font. A name that does not exist draws a marker the size of an icon, never text; `hub check` fails on it and
+  `hub dev` prints it in the terminal (contract §31, new). Font build: `platform-py/scripts/build_icon_fonts.py`.
+
+### Changed
+- App sidebar: the menus beside it (a `popup` item, and in the collapsed sidebar every item with subpages) sit
+  at a fixed spot next to their item and always fit in the window. The sidebar keeps its own scroll, so a long one no
+  longer runs past the window. Their title reads as a header (smaller, dimmer, a rule under it), not as an option.
+- Shell: the sidebar code moved from `hub-kit-mount.js` to `hub-kit-sidebar.js`.
+
+### Fixed
+- Collapsed app sidebar with markup of the app's own: a title or a loose item label stuck out of it, cut, with a
+  sideways scroll. The collapsed sidebar now shows icons only and never scrolls sideways.
+- App with its own cut of Material Symbols: an icon missing from the cut (e.g. `toggle_off`) showed its name as
+  text and broke the layout. The hub now drops that copy and uses its full font.
+
 ## [0.29.4] - 2026-12-15
 
 ### Fixed
