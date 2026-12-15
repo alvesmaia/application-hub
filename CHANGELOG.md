@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-15
+
 ### Added
 - SDK: `NavSection(..., icon="settings")` makes the section one entry of the collapsed sidebar; its pages open in a
   menu beside it, under the section's name. Sections without an icon keep one icon per page.
