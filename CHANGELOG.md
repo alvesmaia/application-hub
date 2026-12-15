@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-15
+
 ### Added
 - Developer portal: **MCP** section (`/developers/mcp`) - connect Claude Code, GitHub Copilot or VS Code to the hub,
   personal token and `hub mcp`, publish and operate, destructive tools, errors, the tool list and the app's tools.
