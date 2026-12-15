@@ -367,3 +367,4 @@
   - ✅ 3 · Seção Parâmetros (hub, SDK/apps, CLI) + teste que exige todo parâmetro lido no código documentado
   - ✅ 4 · Portal, testes, hub-check, ui-sweep, CHANGELOG, release
 - ✅ 199 · Aprovações: HUB_APPROVALS_ALLOW_SELF=1 (desligado por padrão) deixa o solicitante decidir o próprio pedido
+- ✅ 200 · Aplicar (reiniciar) por app × ambiente: alvo explícito, container mostrado, sem criar container, pendente por ambiente

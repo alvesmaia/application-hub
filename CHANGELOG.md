@@ -7,6 +7,15 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+- **Aplicar (reiniciar)** after a variable change ignored the environment: the button always targeted production, so
+  an app deployed only in staging recreated nothing it should (or, with a base spec, could create a production
+  container), and the staging row of Containers also restarted production. Now the restart-pending mark is per app ×
+  environment (a variable bound only to staging marks only staging), the Variables and Connections panels list each
+  pending environment with the container it recreates, the button only appears where that container exists ("sem
+  container ativo" otherwise), the apply refuses with 409 when the container is missing (never creates one) and the
+  mark is cleared only after that target's apply succeeds. Marks saved by older versions count for both environments.
+
 ## [0.33.0] - 2026-12-15
 
 ### Added

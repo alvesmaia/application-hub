@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.templating import Jinja2Templates
 
+from hub.admin import pending as pend
 from hub.admin.routes import dumps, err, json_or_empty
 from hub.admin.store import AdminStore
 from hub.auth import now_ms
@@ -71,9 +72,7 @@ async def connections_page(request: Request, c: ConnCtx = Depends(ctx)) -> Respo
         "title": tr_("conn.title"),
         "subtitle": tr_("conn.subtitle"),
         "rows": rows,
-        "pending_apps": [
-            (a["id"], a["name"], len(pending[a["id"]]["vars"])) for a in apps if a["id"] in pending
-        ],
+        "pending_apps": await pend.panel(c.app.state, pending, apps),
         "storage": storage_rows(c.store.storage, by_id, tr_),
         "app_opts": [(a["id"], a["name"]) for a in apps],
         "meta": dumps({"apps": [{"id": a["id"], "short": a["short"]} for a in apps]}),

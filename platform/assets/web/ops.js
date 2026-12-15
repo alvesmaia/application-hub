@@ -365,7 +365,7 @@
       if (d.opsApply !== undefined) {
         t.disabled = true;
         toast('Recriando o container com as variáveis atuais…');
-        const r = await call('POST', `/runtime/${encodeURIComponent(d.opsApply)}/apply`);
+        const r = await call('POST', `/runtime/${encodeURIComponent(d.opsApply)}/apply?env=${encodeURIComponent(d.env || 'producao')}`);
         return reloadWithToast(r.detail || 'Container reiniciado.');
       }
       if (d.opsProvision !== undefined) {

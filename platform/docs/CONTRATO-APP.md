@@ -590,7 +590,9 @@ S3) and bound to the app × environment - like connection strings.
 
 **Variables** (`HUB_STORAGE_URL` and `HUB_STORAGE_TOKEN` for every app × environment - approval attachments and
 e-mail use the broker too; `HUB_CONNECTIONS` only while a connection is bound; changing the bindings leaves the app
-with "reinício pendente" (restart pending) - "Aplicar (reiniciar)" (Apply (restart)) as with variables):
+with "reinício pendente" (restart pending) - "Aplicar (reiniciar)" (Apply (restart)) as with variables; the
+pending mark and the button are per app × environment, only where that environment's container exists - the hub
+never creates a container to apply variables, and clears the mark only after that target's apply succeeds):
 
 | Variable | Contents |
 |---|---|

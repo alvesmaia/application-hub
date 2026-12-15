@@ -382,7 +382,7 @@ def test_env_crud_validation_audit_and_pending_restart(hub: TestClient) -> None:
         405,
     )  # no longer exists
     pend = asyncio.run(hub.app.state.admin.cfg.pending_restart())  # type: ignore[attr-defined]
-    assert "MINHA_VAR" in pend["inventory"]["vars"] and "MINHA_VAR" in pend["collector"]["vars"]
+    assert all(any("MINHA_VAR" in v["vars"] for v in pend[a].values()) for a in ("inventory", "collector"))
     assert "Aplicações com reinício pendente" in hub.get("/admin/env").text
     assert hub.put("/api/admin/env/NAO_EXISTE", json={"value": "x", "kind": "publica"}).status_code == 404
     assert dele(hub, "/api/admin/env/MINHA_VAR").status_code == 204

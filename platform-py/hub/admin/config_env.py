@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import secrets
-import time
 from collections.abc import Callable
 from typing import Any
 
+from hub.admin import pending as pend
 from hub.admin.config import (
     APP_ENVS,
     INTERNAL_TOKEN_ENV,
@@ -26,8 +26,8 @@ from hub.admin.config import (
 from hub.admin.config_roles import RoleOps
 
 
-def _resolved_map(vars_: list[dict[str, Any]], app: str) -> list[tuple[str, str, str]]:
-    return [(e, r["name"], r["value"]) for e, _ in APP_ENVS for r in resolve(vars_, app, e)]
+def _resolved_map(vars_: list[dict[str, Any]], app: str, env: str) -> list[tuple[str, str]]:
+    return [(r["name"], r["value"]) for r in resolve(vars_, app, env)]
 
 
 def _detail(var: dict[str, Any]) -> str:
@@ -120,14 +120,14 @@ class ConfigOps(RoleOps):
     def _mutate_env(
         self, d: dict[str, Any], fn: Callable[[], tuple[Any, str, str, str, str, list[str]]]
     ) -> tuple[Any, str, str, str, str]:
-        before = [_resolved_map(d["env"], a) for a in self.apps]
+        targets = [(a, e) for a in self.apps for e in pend.ENVS]
+        before = {t: _resolved_map(d["env"], *t) for t in targets}
         out, title, detail, icon, scope, names = fn()
-        for app, prev in zip(self.apps, before, strict=True) if self.track_pending else ():
-            if _resolved_map(d["env"], app) != prev:
-                p = d.setdefault("pending_restart", {}).setdefault(
-                    app, {"since": int(time.time() * 1000), "vars": []}
-                )
-                p["vars"] += [n for n in names if n not in p["vars"]]
+        if self.track_pending:
+            p = d["pending_restart"] = pend.normalize(d.get("pending_restart", {}))
+            for (app, env), prev in before.items():
+                if _resolved_map(d["env"], app, env) != prev:  # only the environment whose values changed
+                    pend.mark(p, app, env, names)
         return out, title, detail, icon, scope
 
     async def env_list(self) -> list[dict[str, Any]]:
@@ -213,12 +213,13 @@ class ConfigOps(RoleOps):
     async def env_bound(self, app: str) -> list[dict[str, Any]]:
         return [masked(v) for v in (await self.read())["env"] if bound_to(v, app)]
 
-    async def pending_restart(self) -> dict[str, Any]:
-        return dict((await self.read()).get("pending_restart", {}))
+    async def pending_restart(self) -> pend.Pending:
+        return pend.normalize((await self.read()).get("pending_restart", {}))
 
-    async def clear_pending(self, app: str) -> None:
+    async def clear_pending(self, app: str, env: str | None = None) -> None:
         async with self.s.locked(True) as d:
-            d.setdefault("pending_restart", {}).pop(app, None)
+            p = d["pending_restart"] = pend.normalize(d.get("pending_restart", {}))
+            pend.clear(p, app, env)
 
     async def managed_var(self, name: str) -> dict[str, Any] | None:
         return next((e for e in (await self.read())["env"] if e.get("managed") and e["name"] == name), None)

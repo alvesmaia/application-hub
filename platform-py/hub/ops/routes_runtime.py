@@ -47,7 +47,7 @@ def runtime_rows(
             "edited": e.id in data["limits"], "network": f"hub-app-{e.id}", "extra_networks": [],
             "env_vars": [bound_summary(v, e.id) for v in bound.get(e.id, []) if any(
                 b["app"] == e.id and b["env"] == env for b in v["bindings"])],
-            "restart_pending": e.id in pending, "supervision": sup.status(e.id, env) if sup else None,
+            "restart_pending": env in pending.get(e.id, {}), "supervision": sup.status(e.id, env) if sup else None,
             "maintenance": data["maintenance"].get(f"{e.id}|{env}"), "upstream": e.upstream,
         })  # fmt: skip
     return rows
@@ -190,11 +190,14 @@ async def rotate_db(ops: OpsCtx, app_id: str, actor: str, env: str = "producao")
 async def _recreate(
     ops: OpsCtx, request: Request, app_id: str, e: AppEntry, k: str, name: str, data: Data
 ) -> dict[str, Any]:
-    """`apply`: blue/green with the same image and the current variables."""
+    """`apply`: blue/green with the same image and the current variables - only over a container that exists in
+    that environment (never creates one); the pending mark of that environment goes only after it succeeds."""
+    if await ops.eng.raw(name) is None:
+        raise OpsError(f"O container {name} não existe em {m.STAGING if k == "staging" else m.PRODUCAO}: nada a reiniciar. "
+                       "As variáveis entram na próxima implantação neste ambiente.", 409)  # fmt: skip
     lim = rt.resources_of(e, data["limits"])
     await ops.rollout.apply(app_id, k, lim, e.version or "-", None)
-    if k == "producao":
-        await ops.admin.cfg.clear_pending(app_id)
+    await ops.admin.cfg.clear_pending(app_id, k)
     await ops.admin.audit(ops.actor_of(request), "Container recriado com as variáveis atuais", f"{e.name} · {name}",
                           icon="box", scope=app_id)  # fmt: skip
     ops.log(

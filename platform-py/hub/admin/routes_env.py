@@ -7,6 +7,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, Response
 
+from hub.admin import pending as pend
 from hub.admin.adminctx import AdminCtx, actor_of, body, ctx, dumps, json_only
 from hub.admin.config import KIND_LABEL, AdminError, bound_to, is_secret, masked
 
@@ -93,7 +94,7 @@ async def env_page(request: Request, c: AdminCtx = Depends(ctx)) -> Response:
     short = {a["id"]: a["short"] for a in apps}
     # no filter = everything (unbound included); with a filter, only variables bound to a picked app
     rows = [_env_row(v, short) for v in data["env"] if not picked or any(bound_to(v, a) for a in picked)]
-    pending = data.get("pending_restart", {})
+    pending = pend.normalize(data.get("pending_restart", {}))
     return c.render(
         request,
         "admin_env.html",
@@ -103,8 +104,6 @@ async def env_page(request: Request, c: AdminCtx = Depends(ctx)) -> Response:
         apps=apps,
         picked=picked,
         rows=rows,
-        pending_apps=[
-            (a["id"], a["name"], len(pending[a["id"]]["vars"])) for a in apps if a["id"] in pending
-        ],
+        pending_apps=await pend.panel(request.app.state, pending, apps),
         meta=c.meta_json(),
     )

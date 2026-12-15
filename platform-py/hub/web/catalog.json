@@ -4664,6 +4664,10 @@
 "Variables"
 ],
 [
+"sem container ativo: entra na próxima implantação",
+"no active container: applied on the next deployment"
+],
+[
 "variáveis alteradas",
 "variables changed"
 ],
