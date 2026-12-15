@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-15
+
 ### Added
 - User menu inside an app: **Abrir em staging** (same page in staging, when the app has a staging version) and, in
   staging, **Voltar à produção** - for whoever may see staging (`editar_configuracoes`). The publishing guide's
