@@ -7,6 +7,15 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- Inbox flood limit: items from an app's outbox are capped per app (`HUB_INBOX_APP_RATE`, 120/min) and per app and
+  recipient (`HUB_INBOX_RCPT_RATE`, 30/min); the excess is confirmed, discarded and logged as WARN.
+
+### Fixed
+- The app contract and the architecture FAQ described protections the Python hub does not have (WebSocket ping
+  `HUB_WS_PING_SECS`, upload memory ceiling `HUB_STORAGE_BUFFER_MB`, `HUB_GRAPH_CONTENT_HOSTS`, per-app Inbox
+  retention): now they say what the hub does.
+
 ## [0.34.0] - 2026-12-15
 
 ### Added

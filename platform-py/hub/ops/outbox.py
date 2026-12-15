@@ -16,6 +16,7 @@ from fastapi import FastAPI
 
 from hub.admin.store import OutboxIngest
 from hub.ops.leader import Leader
+from hub.ops.outbox_rate import InboxRate
 from hub.ux import approval_files, approval_mail
 from hub.ux import approval_flow as flow
 from hub.ux.applink import safe_app_link
@@ -106,6 +107,7 @@ class Outbox:
         self.app, self.client, self.leader, self.ingest = app, client, leader, ingest
         self.last_err: dict[str, str] = {}
         self.task: asyncio.Task[None] | None = None
+        self.rate = InboxRate.from_env()
 
     def _warn(self, app_id: str, msg: str) -> None:
         self.app.state.admin.logs.add("WARN", app_id, "plataforma", msg, "hub")
@@ -132,6 +134,12 @@ class Outbox:
         if item is None:
             self._warn(
                 app_id, "[inbox] item sem destinatário permitido ou com etapas/anexos inválidos; descartado"
+            )
+            return
+        refused = self.rate.allow(app_id, [*item["to_users"], *(f"@{r}" for r in item["to_roles"])])
+        if refused:
+            self._warn(
+                app_id, f"[inbox] limite de {refused} atingido; item descartado: {cut(item['title'], 120)}"
             )
             return
         before = self.app.state.inbox.next_id

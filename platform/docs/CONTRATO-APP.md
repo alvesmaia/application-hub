@@ -561,10 +561,9 @@ of two simultaneous ones, only one calls the app (the other gets 409); `sending`
 (or after a hub restart) goes back to "Falha ao avisar" (Failed to notify) so it can be decided again - which is why the
 endpoint **must** be idempotent (409 with the current state).
 
-**Inbox limits per app** (the excess is confirmed and discarded, with WARN and an alert):
-120 items/min per app (`HUB_INBOX_APP_RATE`), 30/min per (app, recipient)
-(`HUB_INBOX_RCPT_RATE`), 1 000 informational items retained per app, 500 pending requests per app;
-global ceiling of 5 000 items that **never** removes pending requests.
+**Inbox limits per app** (the excess is confirmed and discarded, with a WARN in the app's logs; a sliding minute,
+counted by the leader replica): 120 items/min per app (`HUB_INBOX_APP_RATE`), 30/min per (app, recipient - user or
+role) (`HUB_INBOX_RCPT_RATE`); global ceiling of 5 000 items that **never** removes pending requests.
 
 SDK: `hub_sdk.outbox.notification`/`approval_request` (`stages=`, `attachments=`), `hub_sdk.approvals` (`stage`,
 `upload_attachment`, `NotFound`, `AlreadyDecided`, `Forbidden`) and `hub_sdk.render.approvals_nav`. Example: the
@@ -665,10 +664,10 @@ the screen warns when overridden).
 | Whoever has variable permission forges an app's token | Only the **managed** token (`HUB_STORAGE_TOKEN_<APP>_<AMB>`, `managed`, injected as `HUB_STORAGE_TOKEN`, bound to exactly that app × environment) authenticates; the platform names are reserved in variables; the managed token does not change binding |
 | App attributes its actions to another user | Author = user only with the gateway's signature (`x-hub-user-sig`); otherwise the app is the author and the user is marked "não verificado" (not verified) |
 | Public/edit link leaked or permanent | `organization` by default; anonymous per connection **and** per app; edit per connection and never anonymous; maximum validity per connection, checked in Graph's response (link deleted if the tenant ignores it) |
-| SSRF through the S3 endpoint (cloud metadata) | Endpoint (literal IP or resolved name, on each connection) in `169.254.0.0/16`, `0.0.0.0/8`, `100.100.100.200`, `fe80::/10`, `fd00::/8` is refused, including in "Testar conexão" (Test connection) (explicit exception: `HUB_STORAGE_ALLOW_HOSTS`); the body of Graph uploads/downloads only goes to URLs on the Graph host, the site's host or `*.sharepoint.com` (`HUB_GRAPH_CONTENT_HOSTS` for sovereign clouds) |
+| SSRF through the S3 endpoint (cloud metadata) | Endpoint (literal IP or resolved name, on each connection) in `169.254.0.0/16`, `0.0.0.0/8`, `100.100.100.200`, `fe80::/10`, `fd00::/8` is refused, including in "Testar conexão" (Test connection) (explicit exception: `HUB_STORAGE_ALLOW_HOSTS`); the body of Graph uploads/downloads only goes to URLs on the Graph host, the site's host or `*.sharepoint.com` (fixed list: sovereign clouds are not supported) |
 | Escaping the base folder (`../`, `%2e%2e`, `\`, Unicode) | Normalization + refusal list in the hub (authoritative) and in the SDK; each segment is re-encoded in the Graph URL |
 | Excess privilege in the tenant | Recommended `Sites.Selected` with a grant only on the connection's site (FAQ item 21); operations enabled per connection (`share_link` off by default); size limit per connection |
-| Hub exhaustion by an app (huge uploads, many operations) | Streaming (no file stored), `Content-Length` required and checked, slots per app (429), limit per connection; **global** ceiling on buffered upload memory (`HUB_STORAGE_BUFFER_MB`, 256; exhausted → 503 + `Retry-After`) |
+| Hub exhaustion by an app (huge uploads, many operations) | Streaming (no file stored), `Content-Length` required and checked, slots per app (429), limit per connection |
 | Provider throttling brings down the app | 429/503 handled in the hub (Retry-After/backoff); the app receives 503 + `Retry-After` and responds 503 to the user (never 500) |
 | Unbinding/rotation does not take effect until restart | The broker checks the bindings on each request: unbinding cuts access **immediately** |
 
@@ -1013,9 +1012,8 @@ attributes - none of them serves JavaScript.
 HTTP request (`x-hub-user` + `x-hub-user-sig`, `x-hub-env`, `x-hub-base`,
 `x-hub-locale`; the browser's `hub_*` cookies and `x-hub-*` headers never pass). It requires `Origin` equal to
 `Host` (403 otherwise - WebSocket has no CORS); up to `HUB_WS_MAX_PER_USER` (8) sockets per user and
-app (429); message up to `HUB_WS_MAX_MESSAGE_KB` (256); the hub sends a *ping* every
-`HUB_WS_PING_SECS` (25 s, below Cloudflare's 100 s idle timeout) and closes without a response from the
-browser after `HUB_WS_IDLE_SECS` (60 s); maximum duration `HUB_WS_MAX_SECS` (900 s = validity of the
+app (429); message up to `HUB_WS_MAX_MESSAGE_KB` (256); the hub sends no *ping* of its own and closes the
+socket when the browser sends nothing for `HUB_WS_IDLE_SECS` (60 s; `data-hub-ws` reconnects); maximum duration `HUB_WS_MAX_SECS` (900 s = validity of the
 `x-hub-user` signature) → closes with 1012 and `data-hub-ws` reconnects, going through the
 session again. An open socket does not hold up blue/green: when the old container stops, it closes and the
 client reconnects to the new one. The app's page CSP allows `connect-src ws(s)://<hub>/apps/{id}/ws/`.

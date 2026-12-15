@@ -123,13 +123,15 @@ are set in Administração › Variáveis. Values marked "secret - never commit"
 | `HUB_UPSTREAM_IDLE_SECS` | `60` | Idle timeout of upstream connections. |
 | `HUB_WS_MAX_PER_USER` | `8` | WebSockets per user. |
 | `HUB_WS_MAX_MESSAGE_KB` | `256` | Maximum WebSocket message size. |
-| `HUB_WS_IDLE_SECS` | `60` | WebSocket idle timeout. |
+| `HUB_WS_IDLE_SECS` | `60` | Closes a WebSocket when the browser sends nothing for this long (no hub ping). |
 | `HUB_WS_MAX_SECS` | `900` | Maximum WebSocket lifetime. |
 | `HUB_BROKER_ADDR` | (empty = off) | Listen address of the storage broker (e.g. `0.0.0.0:8081`); `off` disables it. |
 | `HUB_BROKER_PUBLIC_URL` | `http://hub-web:8081` | Broker URL given to the apps (`HUB_STORAGE_URL`). |
 | `HUB_BROKER_APP_CIDRS` | (compose) | `app=CIDR,…`: network each app must call the broker from. |
 | `HUB_BROKER_PER_APP` | `8` | Simultaneous broker operations per app. |
 | `HUB_OUTBOX_POLL_S` | `5` | Interval of the outbox delivery loop. |
+| `HUB_INBOX_APP_RATE` | `120` | Inbox items per app per minute; the excess is discarded with a WARN. |
+| `HUB_INBOX_RCPT_RATE` | `30` | Inbox items per app and recipient (user or role) per minute. |
 
 ## Hub: operations and deployments
 
