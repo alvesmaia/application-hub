@@ -80,7 +80,7 @@ up)
     -e HUB_S3_ADMIN_URL=http://hubadmin:hubpy-objstore-dev@app-hub-objstore:9000 \
     -e HUB_BROKER_ADDR=0.0.0.0:8081 -e HUB_BROKER_PUBLIC_URL=http://app-hub-web:8081 \
     -e HUB_PUBLIC_URL="http://127.0.0.1:$PORT" -e HUB_ADMIN_ALLOWED_CIDRS=0.0.0.0/0,::/0 \
-    -e HUB_DEMO_USERS=1 -e HUB_DEMO_PASSWORD="$PW" "${hubtok[@]}" "${dbpub[@]}" \
+    -e HUB_DEMO_USERS=1 -e HUB_DEMO_PASSWORD="$PW" -e "HUB_APPROVALS_ALLOW_SELF=${HUB_APPROVALS_ALLOW_SELF:-}" "${hubtok[@]}" "${dbpub[@]}" \
     "$IMG" uvicorn hub.main:app --host 0.0.0.0 --port 8090
   for _ in $(seq 120); do curl -sf "http://127.0.0.1:$PORT/healthz" >/dev/null && break; sleep 1; done
   curl -sf "http://127.0.0.1:$PORT/healthz" >/dev/null || { docker logs --tail 30 $P-web; exit 1; }
@@ -99,7 +99,7 @@ run) # bash scripts/iso-instance.sh run npx playwright test …  (in platform/te
   shift
   set -a
   . "./$ENVF"
-  E2E_CONTAINER_PREFIX=$P- E2E_DATA_NETWORK=$NET E2E_OBJSTORE_PASS=hubpy-objstore-dev E2E_INVENTORY_STACK=python E2E_APP_DB=$P-appdb
+  E2E_APPROVALS_ALLOW_SELF=${HUB_APPROVALS_ALLOW_SELF:-} E2E_CONTAINER_PREFIX=$P- E2E_DATA_NETWORK=$NET E2E_OBJSTORE_PASS=hubpy-objstore-dev E2E_INVENTORY_STACK=python E2E_APP_DB=$P-appdb
   ZD_IMAGE_NAME=$P-inventory HUB_URL=$HUB HUB_PASSWORD=$HUB_DEMO_PASSWORD   # py-resilience.mjs and mcp-client
   HUB_BIN=${HUB_BIN:-$(command -v hub)} HUB_MC_IMAGE=${HUB_MC_IMAGE:-app-hub-mc:0.10.0}
   command -v cygpath >/dev/null && HUB_BIN=$(cygpath -m "$HUB_BIN")

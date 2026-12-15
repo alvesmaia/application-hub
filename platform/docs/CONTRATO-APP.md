@@ -69,6 +69,8 @@ through `/_frag/{id}/…` (gateway); the app receives `/{id}/…`.
 - **Staging has its own URL:** `/staging/apps/{id}/…` (fragments at `/staging/_frag/{id}/…`). There the gateway
   sends `x-hub-base: /staging/apps/{id}` and `x-hub-env: staging`, so an app that builds its links with the base
   keeps the user in staging; the upstream path is the same `/{id}/…`. Never hard-code `/apps/{id}`.
+  Whoever may see staging (`editar_configuracoes`) switches from the user menu inside the app: **Abrir em
+  staging** (only when the app has a staging version) and **Voltar à produção**, both keeping the page.
 - A redirect `Location` from the app to `/{id}/…` is rewritten by the gateway to
   `/apps/{id}/…` (in staging, `/staging/apps/{id}/…`). When `hub.js` fetches a fragment (`/_frag/…`, not a
   browser navigation), it becomes `/_frag/{id}/…` instead: Post/Redirect/Get works as in a standalone app - the

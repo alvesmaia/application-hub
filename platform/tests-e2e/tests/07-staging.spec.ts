@@ -25,10 +25,21 @@ test('staging (hub Python): "Ver em staging" liga o modo no mesmo host, faixa e 
   await expect(page.locator('[data-hub-staging-bar]')).toBeVisible();
   await expect(page.locator('[data-hub-env-badge]')).toHaveText('STAGING');
   await expect(page.locator('#app-root .app-sidebar')).toBeVisible({ timeout: 30_000 });
+  // The user menu switches too: inside staging, "Voltar à produção" keeps the page.
+  await expect(page.locator('.hub-user-menu [data-hub-env-switch]')).toHaveAttribute('href', `/hub-env?to=producao&next=${app}`);
   await page.locator('[data-hub-staging-bar] a').click();
   await expect(page.locator('[data-hub-staging-bar]')).toHaveCount(0);
   await expect(page).toHaveURL((u) => u.pathname === app);
   await expect(page.locator('[data-hub-env-badge]')).toHaveCount(0);
   await expect(page.locator('#app-root .app-sidebar')).toBeVisible({ timeout: 30_000 });
+  // Back in production: "Abrir em staging" from the user menu opens the same page in staging, and back again.
+  await page.locator('.hub-user-menu summary').click();
+  await page.locator('.hub-user-menu [data-hub-env-switch]').click();
+  await expect(page).toHaveURL((u) => u.pathname === `/staging${app}`);
+  await expect(page.locator('[data-hub-env-badge]')).toHaveText('STAGING');
+  await page.locator('.hub-user-menu summary').click();
+  await page.locator('.hub-user-menu [data-hub-env-switch]').click();
+  await expect(page).toHaveURL((u) => u.pathname === app);
+  await expect(page.locator('[data-hub-env-badge]')).toHaveCount(0);
   await ctx.close();
 });

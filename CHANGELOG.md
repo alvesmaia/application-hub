@@ -7,6 +7,11 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- User menu inside an app: **Abrir em staging** (same page in staging, when the app has a staging version) and, in
+  staging, **Voltar à produção** - for whoever may see staging (`editar_configuracoes`). The publishing guide's
+  "environment selector" now exists.
+
 ### Fixed
 - **Aplicar (reiniciar)** after a variable change ignored the environment: the button always targeted production, so
   an app deployed only in staging recreated nothing it should (or, with a base spec, could create a production

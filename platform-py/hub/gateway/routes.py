@@ -17,7 +17,7 @@ from hub.gateway.csp import approved_scripts, csp_with, sandbox_fragment
 from hub.gateway.env_path import env_of, public
 from hub.gateway.proxy import Gateway
 from hub.gateway.registry import AppEntry
-from hub.gateway.switcher import app_switcher, manage_href
+from hub.gateway.switcher import app_switcher, env_switch, manage_href
 from hub.gateway.ws import proxy_ws
 from hub.ux.inbox_routes import bell_of
 from hub.ux.texts import page_response
@@ -182,6 +182,9 @@ async def page(
         "app_search": app_search(entry, public(f"/apps/{app_id}", env)),
         "hub_apps": app_switcher(c.gw.registry, getattr(request.state, "apps", None), app_id),
         "manage_href": manage_href(app_id, getattr(request.state, "permissions", [])),
+        "env_switch": env_switch(
+            getattr(request.state, "permissions", []), env, app_id in c.gw.registry.staging, request.url.path
+        ),
         "path": f"/apps/{app_id}",
         "app": {
             "frag": frag,

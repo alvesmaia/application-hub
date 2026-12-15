@@ -54,3 +54,17 @@ def test_manage_this_app_only_for_who_manages_deployments(hub: TestClient) -> No
     add_role(hub, "Estoque", (1, 0, 0, 0, 0, 0))
     person = add_user(hub, "ana", ["Estoque"])
     assert "/admin/deploys?app=" not in person.get("/apps/inventory").text
+
+
+def test_user_menu_switches_the_app_between_production_and_staging(hub: TestClient) -> None:
+    """Whoever can see staging gets "Abrir em staging" on an app with a staging version (same page), and
+    "Voltar à produção" inside staging; nobody else, and no item on hub pages."""
+    to_stg = 'href="/hub-env?to=staging&amp;next=/apps/inventory/assets" data-hub-env-switch=""'
+    assert "data-hub-env-switch" not in hub.get("/apps/inventory/assets").text  # no staging version yet
+    hub.app.state.gateway.registry.staging["inventory"] = "http://stg:8080"  # type: ignore[attr-defined]
+    assert to_stg in hub.get("/apps/inventory/assets").text
+    back = 'href="/hub-env?to=producao&amp;next=/apps/inventory/assets" data-hub-env-switch=""'
+    assert back in hub.get("/staging/apps/inventory/assets").text
+    assert "data-hub-env-switch" not in hub.get("/").text
+    add_role(hub, "Estoque", (1, 0, 0, 0, 0, 0))
+    assert "data-hub-env-switch" not in add_user(hub, "ana", ["Estoque"]).get("/apps/inventory").text
