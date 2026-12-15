@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-15
+
 ### Added
 - `HUB_APPROVALS_ALLOW_SELF=1` (off by default): the requester may decide their own approval request, single-step
   or staged, and gets the "pending" e-mail - to test a flow with one account. The audit trail marks it
