@@ -223,6 +223,24 @@ async def test_approval_flow_through_the_inbox(db_url: str, running: Running) ->
     assert note["meta"]["to_users"] == ["ana@demo.local"]
 
 
+@pytest.mark.db
+async def test_self_approval_follows_the_hubs_switch(
+    db_url: str, running: Running, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`HUB_APPROVALS_ALLOW_SELF=1` (the same switch as the hub's): the requester may approve - to test with one
+    account; off, the 403 above stays."""
+    monkeypatch.setenv("HUB_APPROVALS_ALLOW_SELF", "1")
+    c = running.client
+    await wait_ready(c)
+    await open_ticket(c, title="Teste sozinho", approval="1")
+    item = (await c.get("/servicedesk/api/v1/approvals")).json()["items"][0]
+    url = f"/servicedesk/_hub/approvals/{item['inbox_item']}"
+    own = await c.post(
+        url, json={"decision": "approve"}, headers={**HUB, "x-hub-user": _ana_with_permission()}
+    )
+    assert own.status_code == 200 and own.json() == {"status": "approved"}
+
+
 def _ana_with_permission() -> str:
     from hub_sdk.identity import Identity
 

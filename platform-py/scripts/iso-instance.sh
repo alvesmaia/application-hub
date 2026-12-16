@@ -7,6 +7,7 @@
 #   bash scripts/iso-instance.sh up      # http://127.0.0.1:8093 (demo password in .iso-instance.env)
 #   bash scripts/iso-instance.sh down    # removes containers, network, volumes and app-hub-iso-* images
 set -euo pipefail
+SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"  # absolute: "$0" stops resolving after the cd below
 cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
 P=app-hub-iso
@@ -19,7 +20,7 @@ tok() { grep -A3 "\"HUB_INTERNAL_TOKEN_$(echo "$1" | tr a-z A-Z)\"" app-env.json
 
 case "${1:-}" in
 up)
-  "$0" down >/dev/null 2>&1 || true
+  bash "$SELF" down >/dev/null 2>&1 || true
   docker build -q -f Dockerfile -t "$IMG" .. >/dev/null
   # images of this checkout's apps (app-hub-iso-<id>): never retags the production app-hub-<id> images
   for a in "${APPS[@]}"; do
@@ -66,7 +67,7 @@ up)
       -e HUB_S3_SECRET_KEY_SUPPLIERS=hubpy-objstore-dev)
     [ "$a" = collector ] && extra=(-e COLLECTOR_HUB_URL=http://app-hub-web:8090)
     run --name $P-app-$a --network-alias app-hub-app-$a -m 1g --restart unless-stopped \
-      -e HUB_DB_URL=postgresql://app_$a:hubpy-$a-dev@app-hub-app-db:5432/app_$a -e HUB_DEMO_E2E_HOSTILE=1 \
+      -e HUB_DB_URL=postgresql://app_$a:hubpy-$a-dev@app-hub-app-db:5432/app_$a -e HUB_DEMO_E2E_HOSTILE=1 -e "HUB_APPROVALS_ALLOW_SELF=${HUB_APPROVALS_ALLOW_SELF:-}" \
       -e HUB_INTERNAL_TOKEN="$t" "${extra[@]}" $P-$a
   done
   run --name $P-web --network-alias app-hub-web -p "127.0.0.1:$PORT:8090" -m 1g \
@@ -80,7 +81,8 @@ up)
     -e HUB_S3_ADMIN_URL=http://hubadmin:hubpy-objstore-dev@app-hub-objstore:9000 \
     -e HUB_BROKER_ADDR=0.0.0.0:8081 -e HUB_BROKER_PUBLIC_URL=http://app-hub-web:8081 \
     -e HUB_PUBLIC_URL="http://127.0.0.1:$PORT" -e HUB_ADMIN_ALLOWED_CIDRS=0.0.0.0/0,::/0 \
-    -e HUB_DEMO_USERS=1 -e HUB_DEMO_PASSWORD="$PW" -e "HUB_APPROVALS_ALLOW_SELF=${HUB_APPROVALS_ALLOW_SELF:-}" "${hubtok[@]}" "${dbpub[@]}" \
+    -e HUB_DEMO_USERS=1 -e HUB_DEMO_PASSWORD="$PW" -e "HUB_APPROVALS_ALLOW_SELF=${HUB_APPROVALS_ALLOW_SELF:-}" \
+    -e "HUB_GRAPH_URL=${HUB_GRAPH_URL:-}" -e "HUB_GRAPH_LOGIN_URL=${HUB_GRAPH_LOGIN_URL:-}" "${hubtok[@]}" "${dbpub[@]}" \
     "$IMG" uvicorn hub.main:app --host 0.0.0.0 --port 8090
   for _ in $(seq 120); do curl -sf "http://127.0.0.1:$PORT/healthz" >/dev/null && break; sleep 1; done
   curl -sf "http://127.0.0.1:$PORT/healthz" >/dev/null || { docker logs --tail 30 $P-web; exit 1; }

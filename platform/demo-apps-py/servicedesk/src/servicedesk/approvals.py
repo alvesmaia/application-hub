@@ -18,6 +18,12 @@ def _csv_env(name: str, default: str) -> list[str]:
     return [r.strip() for r in os.environ.get(name, default).split(",") if r.strip()]
 
 
+def _self_allowed() -> bool:
+    """The hub's switch `HUB_APPROVALS_ALLOW_SELF=1`: the requester may approve their own ticket (testing with one
+    account); off by default."""
+    return os.environ.get("HUB_APPROVALS_ALLOW_SELF", "").strip() == "1"
+
+
 def approver_roles() -> list[str]:
     return _csv_env("HUB_SERVICEDESK_APPROVER_ROLES", "Administrador")
 
@@ -103,7 +109,7 @@ async def _pending(c: Any, tid: int, approver: str) -> Any:
         raise ap.NotFound
     if row["status"] != "pending":
         raise ap.AlreadyDecided(row["status"])
-    if approver.lower() == row["requested_by"].lower():
+    if approver.lower() == row["requested_by"].lower() and not _self_allowed():
         raise ap.Forbidden("quem pediu não aprova o próprio chamado")
     return row
 
