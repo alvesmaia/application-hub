@@ -58,8 +58,12 @@
       body: data ? JSON.stringify(data) : undefined,
     });
     if (res.status === 204) return {};
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(j.error || t('js.error'));
+    const raw = await res.text();
+    let j = {};
+    try { j = JSON.parse(raw); } catch (_) { j = {}; }
+    // A plain-text refusal (e.g. the gate's 403) is the message itself; HTML or long bodies are not.
+    const plain = raw.length <= 200 && !raw.trimStart().startsWith('<') ? raw.trim() : '';
+    if (!res.ok) throw new Error(j.error || plain || t('js.error'));
     return j;
   }
   // Resource usage (analytics); inside apps the CSP does not allow it - ignored.

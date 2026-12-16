@@ -179,6 +179,10 @@ against v0.37.0 (environment mode in the menu and the app switcher):
 |---|---|---|---|
 | v0.36.0 | 159 ms | 848 ms | 0% |
 | v0.37.0 | 133 ms | 613 ms | 0% |
+| v0.38.0 | 131 ms | 457 ms | 0% |
+| v0.39.1 | 132 ms | 424 ms | 0% |
+
+On this kind of instance one container passes up to 100 users; 200 users stay above the 300 ms p95 criterion.
 
 
 ## Podman rootless (RHEL, Rocky, Fedora)

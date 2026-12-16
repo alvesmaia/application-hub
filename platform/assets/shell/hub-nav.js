@@ -410,8 +410,11 @@
           if (progress.tagName === 'PROGRESS') { progress.max = 100; progress.value = pct; } else progress.textContent = `Enviando… ${pct}%`;
         };
       }
+      // A 503 is transient only as the gateway's own "app unavailable" page: an app answers 503 with its own
+      // message (e.g. a dependency down) and that is final - shown at once, not sent again.
       const retryOrDone = (status, html) => {
-        if (RETRY_STATUS.includes(status) && attempt < RETRY_DELAYS.length) {
+        const transient = RETRY_STATUS.includes(status) && (status !== 503 || html.includes('data-hub-unavailable'));
+        if (transient && attempt < RETRY_DELAYS.length) {
           if (progress) progress.textContent = `Conexão instável, tentando de novo (${attempt + 1}/${RETRY_DELAYS.length})…`;
           setTimeout(() => send(attempt + 1), RETRY_DELAYS[attempt]);
           return;

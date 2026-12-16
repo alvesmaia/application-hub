@@ -388,3 +388,8 @@
 - ✅ 210 · Prazo da aprovação: o app informa um limite (`expires_at`); ao vencer, o hub marca `expired`, avisa o app e manda e-mail ao solicitante
 - ✅ 211 · Pedido de aprovação como modal sobre a tela do app (`?hub-approval=<id>`, `hub-approval.js`); `open_in_app=True` faz o botão do e-mail abrir o app com o modal
 - ✅ 212 · Actionable Messages (Outlook) opcional no e-mail da aprovação: cartão com refresh e decisão no próprio e-mail; padrão continua o e-mail HTML
+
+## Erros silenciosos e carga (2026-12-16)
+- ✅ 213 · hub-nav: um 503 do próprio app (ex.: pedido em 2 etapas sem broker) aparece na hora; só a página "indisponível" do gateway é repetida
+- ✅ 214 · Página do pedido/Inbox: decisão recusada pelo hub (403 etc.) mostra a mensagem em vez de não fazer nada
+- ✅ 215 · IMPLANTACAO.md: medição de carga de 16/12 (v0.38.0 × v0.39.x, mesma máquina)

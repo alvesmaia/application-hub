@@ -7,6 +7,15 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+- An app's own 503 answer to a form (e.g. the Service Desk's two-stage request without the storage broker) shows its
+  message at once; before, the shell sent the form again four times (~15 s) as if the app were restarting. Only the
+  gateway's "app unavailable" page (and 502/504/network failures) is retried.
+- A plain-text refusal from the hub (e.g. the gate's 403) shows its own message instead of a generic error.
+
+### Docs
+- `docs/IMPLANTACAO.md`: load measurement of 16/12 for v0.38.0 and v0.39.1 on the isolated instance.
+
 ## [0.39.1] - 2026-12-16
 
 ### Fixed
