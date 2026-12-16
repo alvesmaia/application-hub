@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.39.1] - 2026-12-16
+
 ### Fixed
 - Outlook approval card: on a staged request it shows the stage it waits on ("Etapa 2 de 2") and keeps
   Approve/Reject only for who may decide that stage now; "Decidido por" only on the final result.
