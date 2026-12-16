@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.39.2] - 2026-12-16
+
 ### Fixed
 - An app's own 503 answer to a form (e.g. the Service Desk's two-stage request without the storage broker) shows its
   message at once; before, the shell sent the form again four times (~15 s) as if the app were restarting. Only the
