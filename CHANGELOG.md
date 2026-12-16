@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-16
+
 ### Added
 - Outbox receipt: the hub's confirmation carries what became of each event - `recorded`, `published` (with the
   Inbox item), `discarded` (with the reason) or `ignored`; the SDK keeps it in `hub_outbox.receipt` and
