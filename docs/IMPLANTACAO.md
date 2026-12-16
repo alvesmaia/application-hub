@@ -172,6 +172,14 @@ snapshot and pruning, compressed and versioned assets):
 The busier instance explains the gap to the 13/10 numbers; compare new measurements with this table, on the same
 kind of instance.
 
+Re-measured on 16/12/2026 on fresh isolated instances (same machine, `--app inventory`, 60 s per step), v0.36.0
+against v0.37.0 (environment mode in the menu and the app switcher):
+
+| p95 | 100 users | 200 users | Errors |
+|---|---|---|---|
+| v0.36.0 | 159 ms | 848 ms | 0% |
+| v0.37.0 | 133 ms | 613 ms | 0% |
+
 
 ## Podman rootless (RHEL, Rocky, Fedora)
 

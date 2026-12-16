@@ -89,8 +89,10 @@ async def test_outbox_is_transactional_and_ack_idempotent(pool: Any) -> None:
     p = await ob.pending(0, 10)
     assert [(e.action, e.target, e.user) for e in p] == [("Criado", "X-1", "ana")]
     assert p[0].event_id == eid and p[0].at > 0
-    assert await ob.ack([eid]) == 1
+    assert await ob.receipt(eid) is None  # not confirmed yet
+    assert await ob.ack([eid], {eid: {"result": "discarded", "reason": "limite de 30/min atingido"}}) == 1
     assert await ob.ack([eid]) == 0
+    assert await ob.receipt(eid) == outbox.Receipt("discarded", "limite de 30/min atingido")
     assert await ob.pending(0, 10) == []
     async with pool.acquire() as c:
         await c.execute("UPDATE hub_outbox SET acked_at = now() - interval '8 days'")

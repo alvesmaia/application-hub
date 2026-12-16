@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 from hub import __version__, devmode
 from hub.ux.texts import default_lang, js_catalog, resolve, t
-from hub.webctx import STAGING_BAR_CSS, THEME, WebCtx, find_asset, web
+from hub.webctx import ENV_BADGE_CSS, THEME, WebCtx, find_asset, web
 
 router = APIRouter()
 
@@ -52,7 +52,7 @@ async def readyz(w: WebCtx = Depends(web)) -> Response:
 @router.get("/assets/theme.css")
 async def theme_css(w: WebCtx = Depends(web)) -> Response:
     """Installation theme layer (white label): semantic tokens only; the color is validated as #rrggbb."""
-    out = "/* Tema da instalação (Plataforma › Configurações). */\n" + STAGING_BAR_CSS
+    out = "/* Tema da instalação (Plataforma › Configurações). */\n" + ENV_BADGE_CSS
     if c := w.brand_color():
         dark = f"--color-accent: color-mix(in srgb, {c} 45%, #ffffff);"
         out += f":root {{ --color-accent: {c}; --c-blue-31: {c}; }}\n"

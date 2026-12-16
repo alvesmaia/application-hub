@@ -1,6 +1,6 @@
 """Staging has its own URL: `/staging/apps/<id>/…` (and `/staging/_frag/…` for the shell). The path picks the
 environment, so a staging link opens staging in any tab and a production link never lands in staging because of a
-forgotten cookie; the cookie only sends `/apps/<id>` to the staging URL. A "STAGING" badge sits in the header."""
+forgotten cookie; the mode (user menu "Env:") never redirects an app URL. A "STAGING" badge sits in the header."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import httpx
 import pytest
-from admin_helper import add_user, make_hub
+from admin_helper import add_user, deployed_in, make_hub
 from fastapi.testclient import TestClient
 
 SEEN: list[dict[str, str]] = []
@@ -29,6 +29,7 @@ def hub(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]
     SEEN.clear()
     with make_hub(tmp_path, monkeypatch, upstream) as c:
         c.app.state.gateway.registry.staging["inventory"] = "http://stg:8080"  # type: ignore[attr-defined]
+        deployed_in(c, "inventory")
         yield c
 
 
@@ -52,23 +53,55 @@ def test_the_staging_path_forwards_to_staging_with_its_own_base(hub: TestClient)
 def test_the_staging_page_loads_fragments_from_staging(hub: TestClient) -> None:
     page = hub.get("/staging/apps/inventory/inventory").text
     assert 'data-hub-frag="/staging/_frag"' in page and 'data-hub-base="/staging/apps/inventory"' in page
-    assert "data-hub-staging-bar" in page and "data-hub-env-badge" in page
+    assert "data-hub-env-badge" in page
     assert "data-hub-env-badge" not in hub.get("/apps/inventory").text
 
 
-def test_production_url_with_the_staging_cookie_goes_to_the_staging_url(hub: TestClient) -> None:
+def test_production_url_stays_in_production_whatever_the_mode(hub: TestClient) -> None:
+    """The old cookie redirect sent every `/apps/<id>` to staging, apps without staging included (404)."""
     r = hub.get(
-        "/apps/inventory/inventory?a=1", headers={"cookie": f"{hub.headers['cookie']}; hub_env=staging"}
+        "/apps/inventory/inventory?a=1",
+        headers={"cookie": f"{hub.headers['cookie']}; hub_env=staging"},
+        follow_redirects=False,
     )
-    assert r.status_code == 303 and r.headers["location"] == "/staging/apps/inventory/inventory?a=1"
+    assert r.status_code == 200 and 'data-hub-base="/apps/inventory"' in r.text
+    assert "data-hub-env-badge" not in r.text  # inside an app the URL decides the badge
+
+
+def test_opening_a_staging_url_does_not_change_the_mode(hub: TestClient) -> None:
+    r = hub.get("/staging/apps/inventory", follow_redirects=False)
+    assert r.status_code == 200 and "set-cookie" not in r.headers
 
 
 def test_switching_environment_keeps_the_app_page(hub: TestClient) -> None:
-    to_stg = hub.get("/hub-env?to=staging&next=/apps/inventory/inventory")
+    to_stg = hub.get("/hub-env?to=staging&next=/apps/inventory/inventory", follow_redirects=False)
     assert to_stg.headers["location"] == "/staging/apps/inventory/inventory"
+    assert "hub_env=staging" in to_stg.headers["set-cookie"]
     assert (
-        hub.get("/hub-env?to=producao&next=/staging/apps/inventory").headers["location"] == "/apps/inventory"
+        hub.get("/hub-env?to=producao&next=/staging/apps/inventory", follow_redirects=False).headers[
+            "location"
+        ]
+        == "/apps/inventory"
     )
+
+
+def test_switching_to_an_environment_without_the_app_goes_to_applications(hub: TestClient) -> None:
+    r = hub.get("/hub-env?to=staging&next=/apps/suppliers/x", follow_redirects=False)
+    assert r.headers["location"] == "/applications" and "hub_env=staging" in r.headers["set-cookie"]
+    assert (
+        hub.get("/hub-env?to=staging&next=/admin/env", follow_redirects=False).headers["location"]
+        == "/admin/env"
+    )
+
+
+def test_switch_without_the_permission_records_nothing(hub: TestClient) -> None:
+    colab = add_user(hub, "colab", ["User"])
+    r = colab.get("/hub-env?to=staging&next=/apps/inventory", follow_redirects=False)
+    assert r.headers["location"] == "/apps/inventory" and "hub_env=staging" not in r.headers.get(
+        "set-cookie", ""
+    )
+    home = colab.get("/", headers={"cookie": f"{colab.headers['cookie']}; hub_env=staging"}).text
+    assert "data-hub-env-badge" not in home  # an old cookie of someone without the permission is ignored
 
 
 def test_staging_url_needs_the_staging_permission(hub: TestClient) -> None:

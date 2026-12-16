@@ -18,8 +18,17 @@ uv tool install --reinstall hub-cli --index @HUB@/dev/cli/simple/
 hub --version   # hub-cli … (hub X, hub-sdk …): X must be the hub's version (@HUB@/healthz)
 ```
 
-If your own web fetch refuses the hub's address (an internal host), save the guides with the CLI:
-`hub docs AGENTS contrato sdk --hub @HUB@` writes them to `.hub/docs/`.
+**How to use something of the hub: ask the CLI.** `hub docs` reads the documentation of the hub in use (the same
+text as @HUB@/developers, always current), so prefer it to memory:
+
+```bash
+hub docs                               # index: topic ids (the page path under /developers) and titles
+hub docs --search "staging"            # topics that mention every word, with the matching line
+hub docs cli/hub-check guias/publicar  # the topics in Markdown
+hub docs AGENTS contrato sdk --save    # copies in .hub/docs/ (--all: every page)
+```
+
+It also works when your own web fetch refuses the hub's address (an internal host): the CLI uses its own TLS.
 
 Behind a corporate proxy that inspects TLS (the hub's certificate comes from a company CA): install with
 `uv tool install --native-tls …` (uv then uses the system's certificate store). The CLI trusts the system store and

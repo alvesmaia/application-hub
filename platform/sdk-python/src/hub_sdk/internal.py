@@ -4,7 +4,7 @@
 Method Route
 ====== ========================================= =====================================
 GET    ``/{app}/_hub/outbox?after=&limit=``      eventos pendentes (cursor = ``id``)
-POST   ``/{app}/_hub/outbox/ack``                ``{"ids": ["evt-…"]}`` (≤ 1000)
+POST   ``/{app}/_hub/outbox/ack``                ``{"ids": ["evt-…"], "results": {"evt-…": receipt}}`` (≤ 1000)
 GET    ``/{app}/_hub/jobs?limit=``               jobs (most recent first)
 POST   ``/{app}/_hub/jobs/{id}/retry|cancel``    reprocessar / cancelar
 GET    ``/{app}/_hub/telemetry?after=``         spans novos + medidores (onda 8)
@@ -132,15 +132,17 @@ class _Internal:
             return e
         try:
             body = await req.json()
-            ids = body["ids"]
+            ids, receipts = body["ids"], body.get("results", {})
             if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
                 raise TypeError
+            if not isinstance(receipts, dict) or not all(isinstance(v, dict) for v in receipts.values()):
+                raise TypeError
         except (ValueError, KeyError, TypeError):
-            return _err(422, 'corpo inválido: use {"ids": ["evt-…"]}')
+            return _err(422, 'corpo inválido: use {"ids": ["evt-…"], "results": {"evt-…": {"result": "…"}}}')
         if len(ids) > MAX_ACK:
             return _err(400, "no máximo 1000 ids por confirmação")
         try:
-            n = await self.ob().ack(ids)
+            n = await self.ob().ack(ids, receipts)
         except Exception as ex:
             return _err(503, str(ex))
         return {"acked": n}

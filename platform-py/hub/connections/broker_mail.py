@@ -5,6 +5,9 @@ Only apps bound (app × environment of the token) to the single mail connection 
 
 from __future__ import annotations
 
+import time
+import uuid
+
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import ValidationError
@@ -60,9 +63,11 @@ async def send_mail(request: Request, b: BrokerCtx = Depends(bctx)) -> Response:
     n = msg.recipients()
     shown = f"{c.conn['name']} · {n} destinatário{'s' if n > 1 else ''} · assunto: {clip(msg.subject, 120)}"
     try:
-        await mail.send(b.store, msg)
+        sent = await mail.send(b.store, msg)
     except StorageError as e:
         await c.record("E-mail: falhou", f"{shown} · HTTP {e.status} · {clip(e.admin_text(), 300)}")
         return storage_fail(e)
-    await c.record("E-mail enviado", shown)
-    return JSONResponse({"status": "sent"}, status_code=202)
+    receipt = {"id": f"mail-{uuid.uuid4().hex[:16]}", "provider_status": 202, "recipients": n,
+               "provider_request_id": sent["request_id"], "sent_at": int(time.time() * 1000)}  # fmt: skip
+    await c.record("E-mail enviado", f"{shown} · recibo {receipt['id']}")
+    return JSONResponse({"status": "sent", "receipt": receipt}, status_code=202)

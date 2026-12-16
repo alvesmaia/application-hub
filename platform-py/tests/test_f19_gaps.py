@@ -104,17 +104,13 @@ def test_image_repos_follow_container_prefix(monkeypatch: pytest.MonkeyPatch) ->
     assert asked == ["app-hub-t17-app-a"]
 
 
-def test_staging_bar_only_with_cookie(hub: TestClient) -> None:
-    assert "data-hub-staging-bar" not in hub.get("/").text
+def test_staging_mode_shows_the_badge_without_a_bar(hub: TestClient) -> None:
+    """The mode is shown by the STAGING badge on every screen; the old staging bar is gone (the user menu switches)."""
+    assert "data-hub-env-badge" not in hub.get("/").text
     cookie = hub.headers["cookie"]
     html = hub.get("/", headers={"cookie": f"{cookie}; hub_env=staging"}).text
-    assert (
-        "data-hub-staging-bar" in html and "Você está em staging" in html and "/hub-env?to=producao" in html
-    )
-    en = hub.get("/", headers={"cookie": f"{cookie}; hub_env=staging", "accept-language": "en"}).text
-    assert "You are in staging" in en and "Back to production" in en
-    css = hub.get("/assets/theme.css").text
-    assert ".hub-staging-bar" in css and "html[data-hub-app] .hub-staging-bar{position:fixed" in css
+    assert "data-hub-env-badge" in html and "data-hub-staging-bar" not in html
+    assert ".hub-staging-bar" not in hub.get("/assets/theme.css").text
 
 
 def test_api_errors_translated_and_unknown_app_in_shell(hub: TestClient) -> None:

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from hub.admin.config import injected_name
+from hub.gateway.envmode import app_href
 from hub.ops import runtime as rt
 from hub.ops.opsctx import br
 
@@ -178,7 +179,7 @@ def container_view(r: Row, lv: Row | None, raw: list[Row], reachable: bool) -> R
         "uptime": uptime, "port": port, "controls": lv is not None, "running": bool(lv and lv["state"] == "running"),
         "limits": json.dumps({"app": r["id"], "name": r["name"], "cpu": r["cpu"], "memory": r["memory"], "pids": r["pids"]}),
         "pending": r["restart_pending"], "alert": alert, "facts": facts,
-        "vars_json": _bound_vars(raw, r), "staging_href": f"/hub-env?to=staging&next=/apps/{r['id']}",
+        "vars_json": _bound_vars(raw, r), "staging_href": app_href(r["id"], "staging"),
         "has_db": _has_db(raw, r["id"]),
     }  # fmt: skip
 

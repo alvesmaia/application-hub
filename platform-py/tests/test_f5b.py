@@ -16,7 +16,7 @@ from typing import Any, cast
 
 import httpx
 import pytest
-from admin_helper import make_hub
+from admin_helper import deployed_in, make_hub
 from auth_helper import SESSION
 from fastapi.testclient import TestClient
 
@@ -390,6 +390,7 @@ def test_staging_url_routes_gateway_to_staging(hub: TestClient, fake: FD) -> Non
     seen: list[tuple[str, str]] = []
     reg = hub.app.state.gateway.registry  # type: ignore[attr-defined]
     reg.staging["inventory"] = "http://stg:8080"
+    deployed_in(hub, "inventory")
     stg = {"cookie": f"hub_session={SESSION}; hub_env=staging"}  # the test client sets the cookie header
     gw = hub.app.state.gateway  # type: ignore[attr-defined]
     orig = gw.client._transport
@@ -415,7 +416,7 @@ def test_staging_url_routes_gateway_to_staging(hub: TestClient, fake: FD) -> Non
         reg.staging.pop("inventory")
         assert hub.get("/staging/_frag/inventory/inventory/x", headers=stg).status_code == 404
         hub.get("/hub-env?to=producao", follow_redirects=False)
-        print("R", hub.get("/_frag/inventory/inventory/x").text[:300], flush=True)
+        hub.get("/_frag/inventory/inventory/x")
         assert seen[-1][1] == "producao"
     finally:
         gw.client._transport = orig

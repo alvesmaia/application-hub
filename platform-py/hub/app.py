@@ -43,7 +43,7 @@ from hub.ux.inbox_routes import mount_inbox
 from hub.ux.routes import icon, mount_ux
 from hub.ux.store import UxStore
 from hub.vault import Vault
-from hub.webctx import STAGING_BAR_CSS as STAGING_BAR_CSS
+from hub.webctx import ENV_BADGE_CSS as ENV_BADGE_CSS
 from hub.webctx import WebCtx
 from hub.webctx import initials as initials
 
@@ -155,4 +155,4 @@ def _mount_sections(app: FastAPI, w: WebCtx, conns: ConnStore, admin: AdminStore
     mount_mcp(app)
     mount_uploads(app)
     mount_oauth(app, templates)
-    mount_gateway(app, gateway, templates, w.app_page_ctx, insight.observed)
+    mount_gateway(app, gateway, templates, w.app_page_ctx, insight.observed, data_dir)

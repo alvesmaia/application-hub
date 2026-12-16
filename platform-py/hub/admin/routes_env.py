@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse, Response
 from hub.admin import pending as pend
 from hub.admin.adminctx import AdminCtx, actor_of, body, ctx, dumps, json_only
 from hub.admin.config import KIND_LABEL, AdminError, bound_to, is_secret, masked
+from hub.gateway.envmode import filter_mode, in_mode
 
 api = APIRouter()
 pages = APIRouter()
@@ -93,7 +94,12 @@ async def env_page(request: Request, c: AdminCtx = Depends(ctx)) -> Response:
     data = await c.store.cfg.read()
     short = {a["id"]: a["short"] for a in apps}
     # no filter = everything (unbound included); with a filter, only variables bound to a picked app
-    rows = [_env_row(v, short) for v in data["env"] if not picked or any(bound_to(v, a) for a in picked)]
+    mode = filter_mode(request.cookies, getattr(request.state, "permissions", []))
+    rows = [
+        _env_row(v, short)
+        for v in data["env"]
+        if (not picked or any(bound_to(v, a) for a in picked)) and in_mode(v.get("bindings", []), mode)
+    ]
     pending = pend.normalize(data.get("pending_restart", {}))
     return c.render(
         request,

@@ -121,3 +121,15 @@ def add_role(client: TestClient, name: str, perms: tuple[int, ...]) -> None:
         if on:
             r = client.put(f"/api/admin/roles/{quote(name)}/permissions/{i}", json={"granted": True})
             assert r.status_code == 200, r.text
+
+
+def deployed_in(client: TestClient, app_id: str, env: str = "Staging") -> None:
+    """Records a `Implantado` deployment of `app_id` in `env` (ops.json): the app exists there for the env mode."""
+    data_dir = client.app.state.gw_ctx.data_dir  # type: ignore[attr-defined]
+    f = data_dir / "ops.json"
+    raw = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+    deps = raw.setdefault("deployments", [])
+    deps.append(
+        {"id": len(deps) + 9000, "app": app_id, "env": env, "status": "Implantado", "version": "9.9.9"}
+    )
+    f.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")

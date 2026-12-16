@@ -18,9 +18,17 @@ from pathlib import Path
 from typing import Any, cast
 
 from fastapi import APIRouter, FastAPI, Request
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import (
+    FileResponse,
+    HTMLResponse,
+    JSONResponse,
+    PlainTextResponse,
+    RedirectResponse,
+    Response,
+)
 
 from hub.ops import devdocs
+from hub.ops import devdocs_topics as topics
 from hub.ux.texts import tr
 
 _REPO = Path(__file__).resolve().parents[3]
@@ -112,6 +120,31 @@ RENAMED_DOCS = {
     "agente": "AGENTS",
     "agents": "AGENTS-app",
 }  # old names: prompts and links already copied elsewhere
+
+
+@router.get("/dev/docs/index.json")
+async def docs_index() -> JSONResponse:
+    """Every topic of /developers (`hub docs`): id = the page's path, title, section, parent page."""
+    return JSONResponse(topics.index())
+
+
+@router.get("/dev/docs/search.json")
+async def docs_search(request: Request, q: str = "", limit: int = 10) -> JSONResponse:
+    return JSONResponse({"results": topics.search(q, _kit(request).public_url(request), limit)})
+
+
+@router.get("/dev/docs/topic/{name:path}")
+async def docs_topic(request: Request, name: str) -> Response:
+    """One topic in Markdown, the same text as its /developers page (a whole file by its /dev/docs name)."""
+    d = topics.find(name)
+    text = devdocs.source(d, _kit(request).public_url(request)) if d else None
+    if d is not None and not d.part and d.split:  # a split file by its own name: the whole text, as /dev/docs
+        text = bytes((await doc_file(request, d.raw)).body).decode("utf-8")
+    if text is None:
+        return PlainTextResponse(
+            f"tópico não encontrado: {name} (veja `hub docs` para a lista)", status_code=404
+        )
+    return PlainTextResponse(text, media_type="text/markdown; charset=utf-8")
 
 
 @router.get("/dev/docs/{doc}.md")

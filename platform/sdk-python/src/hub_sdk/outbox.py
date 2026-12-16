@@ -5,6 +5,11 @@ transaction does not commit, the event does not exist; if it commits, it stays p
 (``GET /{app}/_hub/outbox``) e confirmar (``POST /{app}/_hub/outbox/ack``). O hub deduplica
 by ``event_id``: redeliveries have a single effect.
 
+The confirmation carries the hub's receipt of each event, read with :meth:`Outbox.receipt`: ``recorded`` (audit),
+``published`` (Inbox item; ``ref`` = ``"i:<id>"``), ``discarded`` (with the ``reason``: no allowed recipient,
+invalid stages or attachments, flood limit) or ``ignored`` (unknown kind). Kept as long as the confirmed event
+(7 days); ``None`` while the hub has not confirmed it, or when the hub predates receipts.
+
 Without a DB, :meth:`Outbox.memory` keeps the events in memory (lost if the process
 dies - only for apps without Postgres).
 """
@@ -41,6 +46,24 @@ class Event:
     detail: str = ""
     # ``notification``/``approval_request`` types: title, text, link, target.
     meta: dict[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class Receipt:
+    """What the hub did with an event (see the module's docstring)."""
+
+    result: str  # "recorded" | "published" | "discarded" | "ignored"
+    reason: str = ""
+    ref: str = ""
+
+    @classmethod
+    def parse(cls, raw: Any) -> Receipt | None:
+        """``None`` for anything but ``{"result": str, ...}``; long fields are cut."""
+        if not isinstance(raw, dict) or not isinstance(raw.get("result"), str):
+            return None
+        return cls(
+            _cut(raw["result"], 20), _cut(str(raw.get("reason", "")), 300), _cut(str(raw.get("ref", "")), 80)
+        )
 
 
 @dataclass(frozen=True)
@@ -215,6 +238,7 @@ class Outbox:
         self._lock = threading.Lock()
         self._next = 0
         self._mem: list[tuple[Stored, bool]] = []
+        self._receipts: dict[str, Receipt] = {}  # memory mode; bounded by MEM_CAP
 
     @classmethod
     def postgres(cls, pool: Any) -> Outbox:
@@ -299,19 +323,29 @@ class Outbox:
         with self._lock:
             return [e for e, acked in self._mem if not acked and e.id > after][:limit]
 
-    async def ack(self, event_ids: list[str]) -> int:
-        """Confirms; returns how many became confirmed (repeating is harmless)."""
+    async def ack(self, event_ids: list[str], receipts: dict[str, Any] | None = None) -> int:
+        """Confirms; returns how many became confirmed (repeating is harmless). ``receipts``: the hub's receipt of
+        each event (by ``event_id``), kept for :meth:`receipt`."""
+        kept = {k: r for k in event_ids if (r := Receipt.parse((receipts or {}).get(k)))}
         if self.pool is not None:
-            async with self.pool.acquire() as c:
-                status = await c.execute(
-                    "UPDATE hub_outbox SET acked_at = now() WHERE event_id = ANY($1::text[]) "
-                    "AND acked_at IS NULL",
-                    event_ids,
-                )
-            try:
-                return int(str(status).rsplit(" ", 1)[-1])
-            except ValueError:
-                return 0
+            return await self._ack_pg(self.pool, event_ids, kept)
+        return self._ack_mem(event_ids, kept)
+
+    @staticmethod
+    async def _ack_pg(pool: Any, event_ids: list[str], kept: dict[str, Receipt]) -> int:
+        async with pool.acquire() as c:
+            status = await c.execute(
+                "UPDATE hub_outbox SET acked_at = now(), receipt = $2::jsonb -> event_id "
+                "WHERE event_id = ANY($1::text[]) AND acked_at IS NULL",
+                event_ids,
+                {k: asdict(r) for k, r in kept.items()},
+            )
+        try:
+            return int(str(status).rsplit(" ", 1)[-1])
+        except ValueError:
+            return 0
+
+    def _ack_mem(self, event_ids: list[str], kept: dict[str, Receipt]) -> int:
         wanted = set(event_ids)
         with self._lock:
             n = 0
@@ -322,4 +356,16 @@ class Outbox:
                     continue
                 keep.append((e, acked))
             self._mem = keep
+            self._receipts.update(kept)
+            while len(self._receipts) > MEM_CAP:
+                del self._receipts[next(iter(self._receipts))]
             return n
+
+    async def receipt(self, event_id: str) -> Receipt | None:
+        """The hub's receipt of ``event_id`` (the id :func:`write` returned); ``None`` until it confirms."""
+        if self.pool is None:
+            with self._lock:
+                return self._receipts.get(event_id)
+        async with self.pool.acquire() as c:
+            raw = await c.fetchval("SELECT receipt FROM hub_outbox WHERE event_id = $1", event_id)
+        return Receipt.parse(raw)

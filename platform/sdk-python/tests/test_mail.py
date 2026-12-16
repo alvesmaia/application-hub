@@ -19,12 +19,17 @@ from hub_sdk import mail
 class _Broker(BaseHTTPRequestHandler):
     seen: ClassVar[list[dict[str, Any]]] = []
     status = 202
+    receipt: ClassVar[dict[str, Any] | None] = {
+        "id": "mail-abc123", "provider_status": 202, "provider_request_id": "graph-req-1", "recipients": 2,
+        "sent_at": 1765886400000,
+    }  # fmt: skip
 
     def do_POST(self) -> None:
         body = json.loads(self.rfile.read(int(self.headers.get("content-length", "0"))))
         _Broker.seen.append({"path": self.path, "auth": self.headers.get("authorization"), **body})
         ok = _Broker.status == 202
-        out = json.dumps({"status": "sent"} if ok else {"error": "Limite de 1 e-mails por hora"}).encode()
+        sent = {"status": "sent"} | ({"receipt": _Broker.receipt} if _Broker.receipt is not None else {})
+        out = json.dumps(sent if ok else {"error": "Limite de 1 e-mails por hora"}).encode()
         self.send_response(_Broker.status)
         if not ok:
             self.send_header("retry-after", "30")
@@ -63,6 +68,23 @@ def test_send_posts_the_message(broker: None) -> None:
     ]
     asyncio.run(mail.send("c@x.com", "Só texto", text="oi"))
     assert _Broker.seen[-1]["to"] == ["c@x.com"] and "reply_to" not in _Broker.seen[-1]
+
+
+def test_send_returns_the_receipt(broker: None) -> None:
+    r = asyncio.run(mail.send(["a@x.com", "b@x.com"], "Oi", text="x"))
+    assert r == mail.MailReceipt(
+        id="mail-abc123", status=202, provider_status=202, provider_request_id="graph-req-1", recipients=2,
+        sent_at=1765886400000,
+    )  # fmt: skip
+
+
+def test_receipt_from_an_older_hub_has_only_the_status(broker: None) -> None:
+    saved, _Broker.receipt = _Broker.receipt, None
+    try:
+        r = asyncio.run(mail.send(["a@x.com"], "Oi", text="x"))
+    finally:
+        _Broker.receipt = saved
+    assert r.status == 202 and r.id == "" and r.recipients == 0
 
 
 def test_send_raises_the_hubs_message(broker: None) -> None:

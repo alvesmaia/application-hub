@@ -325,7 +325,7 @@ for (const theme of ['light', 'dark'] as const) {
       const found: string[] = [];
       try {
         for (const p of PAGES) {
-          if (/^\/(inventory|servicedesk|suppliers)\//.test(p)) await openApp(page, p);
+          if (p.startsWith('/apps/')) await openApp(page, p);
           else await page.goto(p);
           await expect(page.locator('html')).toHaveAttribute('lang', lang);
           for (const v of await axe(page)) found.push(`${p} ${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);

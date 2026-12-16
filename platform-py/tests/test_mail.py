@@ -58,7 +58,7 @@ class FakeGraph:
         self.sent.append((r.url.path, json.loads(r.content)))
         if self.status == 403:
             return httpx.Response(403, json={"error": {"code": "ErrorAccessDenied", "message": "denied"}})
-        return httpx.Response(self.status)
+        return httpx.Response(self.status, headers={"request-id": "graph-req-1"})
 
 
 def client(fg: FakeGraph, sender: str = "avisos@contoso.com") -> MailClient:
@@ -142,7 +142,7 @@ def test_mail_connection_test_only_fetches_a_token(hub: TestClient) -> None:
 
 async def test_graph_send_mail_posts_the_message_as_the_sender() -> None:
     fg = FakeGraph()
-    await client(fg).send_mail({"subject": "Oi"})
+    assert await client(fg).send_mail({"subject": "Oi"}) == "graph-req-1"  # Graph's request-id, for support
     path, body = fg.sent[0]
     assert path == "/v1.0/users/avisos@contoso.com/sendMail"
     assert body == {"message": {"subject": "Oi"}, "saveToSentItems": False}
@@ -220,13 +220,18 @@ def test_broker_sends_for_a_bound_app_and_audits_without_the_body(hub: TestClien
         "content_b64": base64.b64encode(b"PDF").decode(),
     }
     r = broker(hub).post("/_hub/mail", json={**BODY, "attachments": [att]}, headers=token_of(hub))
-    assert r.status_code == 202 and r.json() == {"status": "sent"}
+    assert r.status_code == 202
+    receipt = r.json()["receipt"]
+    assert r.json()["status"] == "sent" and receipt["id"].startswith("mail-")
+    assert receipt["provider_status"] == 202 and receipt["provider_request_id"] == "graph-req-1"
+    assert receipt["recipients"] == 1 and receipt["sent_at"] > 0
     path, sent = fg.sent[0]
     assert path.endswith("/users/avisos@contoso.com/sendMail") and sent["saveToSentItems"] is False
     assert sent["message"]["toRecipients"][0]["emailAddress"]["address"] == "ana@externo.com"
     mine = [e for e in audit_of(hub) if e["title"].startswith("E-mail")]
     assert mine[-1]["title"] == "E-mail enviado" and mine[-1]["scope"] == "inventory"
     assert "1 destinatário" in mine[-1]["detail"] and "Pedido aprovado" in mine[-1]["detail"]
+    assert receipt["id"] in mine[-1]["detail"]  # the receipt ties the app's record to the audit trail
     blob = json.dumps(audit_of(hub))
     assert "segredo do corpo" not in blob and att["content_b64"] not in blob and SECRET not in blob
 
@@ -279,4 +284,7 @@ def test_hub_side_send_needs_no_binding(hub: TestClient) -> None:
     hub.post("/api/admin/connections", json={**MAIL, "bindings": []})
     fg = FakeGraph()
     use_graph(hub, fg)
-    assert run(mail.send(store, msg))["name"] == "avisos" and len(fg.sent) == 1
+    sent = run(mail.send(store, msg))
+    assert (
+        sent["connection"]["name"] == "avisos" and sent["request_id"] == "graph-req-1" and len(fg.sent) == 1
+    )

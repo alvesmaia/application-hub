@@ -326,10 +326,10 @@ class Gateway:
             return app, "producao"
         if not ident.can_view_staging():
             return friendly(403, "Staging restrito", f"Você não tem permissão para ver {app.name} em staging. "
-                            f"Volte para produção em /hub-env?to=producao&next=/apps/{app.id}.")  # fmt: skip
+                            f"A produção fica em /apps/{app.id}.")  # fmt: skip
         if (up := self.registry.staging.get(app.id)) is None:
             return friendly(404, "Staging indisponível", f"{app.name} não tem versão implantada em staging. "
-                            f"Volte para produção em /hub-env?to=producao&next=/apps/{app.id}.")  # fmt: skip
+                            f"A produção fica em /apps/{app.id}.")  # fmt: skip
         return replace(app, upstream=up), "staging"
 
     def _admit(self, request: Request, app: AppEntry, hdrs: dict[str, str], n: int | None) -> Response | None:

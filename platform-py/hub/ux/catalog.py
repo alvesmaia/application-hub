@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from hub.gateway.envmode import app_href
 from hub.gateway.registry import AppEntry, Registry
 from hub.ux.texts import t, tn
 
@@ -46,6 +47,7 @@ class Card:
     fav: bool
     stack_rows: list[tuple[str, str]]
     stack_libs: list[str]
+    href: str = ""  # the app in the environment of the user's mode
 
 
 def state_label(key: str, lang: str = "pt-BR") -> tuple[str, str]:
@@ -90,10 +92,13 @@ def catalog_hidden(data_dir: Path) -> set[str]:
     return set()
 
 
-def deployed_versions(data_dir: Path) -> dict[str, str]:
-    """Active release per app: `deployments.json` (legacy) and, on top, the `Implantado` (Deployed) deployment in Production from `ops.json`.
-    Parsed again only when one of the files changed (it is asked twice on every Applications page)."""
-    return dict(_versions(data_dir, _stamp(data_dir / "deployments.json"), _stamp(data_dir / "ops.json")))
+def deployed_versions(data_dir: Path, env: str = "producao") -> dict[str, str]:
+    """Active release per app in `env`: for production, `deployments.json` (legacy) and, on top, the `Implantado`
+    (Deployed) deployment from `ops.json`; for staging, only `ops.json`. Parsed again only when one of the files
+    changed (it is asked twice on every Applications page)."""
+    return dict(
+        _versions(data_dir, _stamp(data_dir / "deployments.json"), _stamp(data_dir / "ops.json"), env)
+    )
 
 
 def _stamp(f: Path) -> tuple[int, int]:
@@ -106,16 +111,18 @@ def _stamp(f: Path) -> tuple[int, int]:
 
 @lru_cache(maxsize=8)
 def _versions(
-    data_dir: Path, _deploys: tuple[int, int], _ops: tuple[int, int]
+    data_dir: Path, _deploys: tuple[int, int], _ops: tuple[int, int], env: str
 ) -> tuple[tuple[str, str], ...]:
     out: dict[str, str] = {}
-    with suppress(OSError, ValueError, AttributeError):
-        raw = json.loads((data_dir / "deployments.json").read_text(encoding="utf-8"))
-        out.update({str(k): str(v) for k, v in raw.items()})
+    label = "Staging" if env == "staging" else "Produção"
+    if env != "staging":
+        with suppress(OSError, ValueError, AttributeError):
+            raw = json.loads((data_dir / "deployments.json").read_text(encoding="utf-8"))
+            out.update({str(k): str(v) for k, v in raw.items()})
     with suppress(OSError, ValueError, AttributeError, KeyError):
         deps = json.loads((data_dir / "ops.json").read_text(encoding="utf-8")).get("deployments", [])
         for x in sorted(deps, key=lambda x: x.get("id", 0)):
-            if x.get("env") == "Produção" and x.get("status") == "Implantado" and x.get("version"):
+            if x.get("env") == label and x.get("status") == "Implantado" and x.get("version"):
                 out[str(x["app"])] = str(x["version"])
     return tuple(out.items())
 
@@ -154,11 +161,14 @@ def cards(
     *,
     allowed: bool,
     lang: str = "pt-BR",
+    env: str = "producao",
+    exists: set[str] | None = None,
 ) -> list[Card]:
-    versions = deployed_versions(data_dir)
+    """Cards of the apps that exist in `env` (`exists`: None = every app), with that environment's version and link."""
+    versions = deployed_versions(data_dir, env)
     out: list[Card] = []
     for e in reg.entries():
-        if (visible is None or e.id in visible) != allowed:
+        if (visible is None or e.id in visible) != allowed or (exists is not None and e.id not in exists):
             continue
         d = e.display
         ver = versions.get(e.id) or e.version
@@ -174,6 +184,7 @@ def cards(
                 fav=e.id in favorites,
                 stack_rows=rows,
                 stack_libs=libs,
+                href=app_href(e.id, env),
             )
         )
     return out

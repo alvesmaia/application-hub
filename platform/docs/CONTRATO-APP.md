@@ -69,8 +69,12 @@ through `/_frag/{id}/…` (gateway); the app receives `/{id}/…`.
 - **Staging has its own URL:** `/staging/apps/{id}/…` (fragments at `/staging/_frag/{id}/…`). There the gateway
   sends `x-hub-base: /staging/apps/{id}` and `x-hub-env: staging`, so an app that builds its links with the base
   keeps the user in staging; the upstream path is the same `/{id}/…`. Never hard-code `/apps/{id}`.
-  Whoever may see staging (`editar_configuracoes`) switches from the user menu inside the app: **Abrir em
-  staging** (only when the app has a staging version) and **Voltar à produção**, both keeping the page.
+  The URL fixes the environment: `/apps/{id}` is always production, whatever the user's mode. Whoever may see
+  staging (`editar_configuracoes`) has **Env: Produção | Staging** in the user menu: on the hub's screens it picks
+  which apps (Applications, Home, apps menu) and which Connections/Variables show, and where their links go; inside
+  an app it opens the same page in the other environment (Applications when the app is not there). An app "exists"
+  in staging with a deployed (`Implantado`) staging version; in production, every app of `apps.json` and any app
+  with a deployed production version.
 - A redirect `Location` from the app to `/{id}/…` is rewritten by the gateway to
   `/apps/{id}/…` (in staging, `/staging/apps/{id}/…`). When `hub.js` fetches a fragment (`/_frag/…`, not a
   browser navigation), it becomes `/_frag/{id}/…` instead: Post/Redirect/Get works as in a standalone app - the
@@ -159,7 +163,7 @@ wrong token → **401**.
 | Method and route | Response |
 |---|---|
 | `GET /{id}/_hub/outbox?after=<id>&limit=<n>` | `{"events": [{"id", "event_id", "kind", "user", "action", "target", "detail", "at"}], "durable": bool}` - pending with `id > after` in ascending order; `limit` capped at **500** |
-| `POST /{id}/_hub/outbox/ack` `{"ids": ["evt-…"]}` | `{"acked": n}`; up to **1000** ids (more → 400); repeating is harmless (`acked: 0`) |
+| `POST /{id}/_hub/outbox/ack` `{"ids": ["evt-…"], "results": {"evt-…": {"result", "reason", "ref"}}}` | `{"acked": n}`; up to **1000** ids (more → 400); repeating is harmless (`acked: 0`). `results` = the hub's **receipt** of each event, kept in `hub_outbox.receipt`: `recorded` (audit), `published` (Inbox item, `ref` = `"i:<id>"`), `discarded` (`reason`: no allowed recipient, invalid stages or attachments, Inbox limit) or `ignored` (unknown kind). SDK: `await outbox.receipt(event_id)` → `Receipt(result, reason, ref)` or `None` while unconfirmed |
 | `GET /{id}/_hub/jobs?limit=<n>` | `{"jobs": [Job…], "enabled": bool}` - most recent first, `limit` ≤ 500; without durable tasks: `{"jobs": [], "enabled": false}` |
 | `POST /{id}/_hub/jobs/{job}/retry` | reprocesses `failed`/`dead`/`cancelled` (attempts reset, checkpoint kept) → `{"job": Job}`; other state → **409** `{"error"}`; nonexistent → **404** |
 | `GET /{id}/_hub/telemetry?after=<seq>` | `{"spans": [Span…], "next": <seq>, "gauges": {"heavy_in_use": n, "heavy_max": n, "jobs_queued": n, "jobs_running": n}}` - spans with sequence > `after` (up to 1000); `after` greater than the current sequence = the app restarted, starts again from 0 (wave 8) |
@@ -561,7 +565,7 @@ of two simultaneous ones, only one calls the app (the other gets 409); `sending`
 (or after a hub restart) goes back to "Falha ao avisar" (Failed to notify) so it can be decided again - which is why the
 endpoint **must** be idempotent (409 with the current state).
 
-**Inbox limits per app** (the excess is confirmed and discarded, with a WARN in the app's logs; a sliding minute,
+**Inbox limits per app** (the excess is confirmed and discarded - receipt `discarded` with the reason - and a WARN in the app's logs; a sliding minute,
 counted by the leader replica): 120 items/min per app (`HUB_INBOX_APP_RATE`), 30/min per (app, recipient - user or
 role) (`HUB_INBOX_RCPT_RATE`); global ceiling of 5 000 items that **never** removes pending requests.
 
@@ -705,7 +709,7 @@ never see the credential. Binding the connection to an app × environment allows
 
 | Broker route | Use |
 |---|---|
-| `POST /_hub/mail` `{"to", "cc", "bcc", "subject", "html" \| "text", "reply_to", "attachments": [{"name", "content_type", "content_b64"}]}` | `202 {"status": "sent"}` |
+| `POST /_hub/mail` `{"to", "cc", "bcc", "subject", "html" \| "text", "reply_to", "attachments": [{"name", "content_type", "content_b64"}]}` | `202 {"status": "sent", "receipt": {"id": "mail-…", "provider_status": 202, "provider_request_id", "recipients", "sent_at"}}` |
 
 Limits: 1–50 `to`, 100 recipients in total, any valid address (people without a hub account included); subject
 1–255 characters without line breaks; body up to 1 MB; the whole message with attachments (base64) up to 3 MB
@@ -713,7 +717,10 @@ Limits: 1–50 `to`, 100 recipients in total, any valid address (people without 
 limit, `Retry-After`), 502 (Graph refused: e.g. without `Mail.Send` or outside the Exchange access policy), 503.
 Audit «E-mail enviado» (e-mail sent): app, environment, recipient count and subject - **never** body or
 attachments. SDK: `hub_sdk.mail.send(to, subject, html=None, text=None, cc=(), bcc=(), reply_to=None,
-attachments=())`, raising `hub_sdk.mail.MailError` (`status`, `message`, `retry_after`). Hub features use the same
+attachments=())` → `MailReceipt` (`id` - the same one is in the audit «E-mail enviado» -, `status`, `provider_status`,
+`provider_request_id` - Microsoft Graph's `request-id`, for the tenant's admin -, `recipients`, `sent_at`), raising
+`hub_sdk.mail.MailError` (`status`, `message`, `retry_after`). The receipt means Graph accepted the message; delivery
+to each mailbox happens afterwards and is not tracked. Hub features use the same
 path: `hub.connections.mail.send(store, MailMessage(...))`.
 
 Administrator setup (Entra ID / Exchange Online):

@@ -1,6 +1,7 @@
 """Staging has its own URL: `/staging/apps/<id>/…` and `/staging/_frag/…` reach the same routes as production, with
 the environment taken from the path (`scope["hub_env"]`), never from a cookie: a staging link opens staging in any
-tab, and a production link never lands in staging. The `hub_env` cookie only sends `/apps/<id>` to the staging URL."""
+tab, and a production link never lands in staging. The user's mode (`hub_env` cookie, `hub/gateway/envmode.py`)
+only decides where the hub's own screens lead; it never redirects an app URL."""
 
 from __future__ import annotations
 

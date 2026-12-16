@@ -373,3 +373,12 @@
 - ✅ 203 · CONTRATO-APP: tirar proteções que o hub não tem (ping WS, teto de buffer, hosts Graph)
 - ✅ 204 · Inbox: limite por app e por destinatário (429), configurável
 - ✅ 205 · WebSocket: inatividade conta tráfego nos dois sentidos (feed só de envio não cai)
+- ✅ 206 · Modo de ambiente no menu de usuário ("Env: Produção|Staging"): filtra Aplicações, Início, Conexões e Variáveis
+  - ✅ resolvedor de modo + "existe no ambiente" (cache) + app_href
+  - ✅ /hub-env com permissão e destino; URLs fixas (sai redirect por cookie); links diretos de staging
+  - ✅ menu de usuário "Env:", selo, sai a faixa
+  - ✅ Aplicações/Início/9 pontos pelo modo
+  - ✅ Conexões/Variáveis filtradas (pendências não; API não)
+  - ✅ textos, docs, testes, E2E, ui-sweep, carga
+- ✅ 207 · `hub docs`: índice, tópico, busca e cópia da doc do hub em uso (mesma fonte do /developers)
+- ✅ 208 · Recibo do outbox (publicado/descartado + motivo) e do e-mail (`MailReceipt`)

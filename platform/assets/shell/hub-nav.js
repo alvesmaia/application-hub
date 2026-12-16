@@ -144,10 +144,7 @@
   // (hub script did not load) nothing from the app is inserted.
   function setHtml(el, html) {
     if (!window.HubSafe) { el.textContent = ''; return; }
-    // The "You are in staging" strip (server, inside #app-root) survives the app content swap.
-    const bar = el === root ? root.querySelector(':scope > [data-hub-staging-bar]') : null;
     window.HubSafe.setHTML(el, html, { app });
-    if (bar) root.prepend(bar);
   }
 
   function mounted(scope) {

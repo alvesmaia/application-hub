@@ -14,6 +14,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ValidationError
 
+from hub.gateway.env_path import public
+from hub.gateway.envmode import env_mode, existing
 from hub.gateway.registry import Registry
 from hub.insight.analytics import FEATURES
 from hub.ux import catalog, status
@@ -140,17 +142,24 @@ _HELPERS: dict[str, Any] = {"icon": icon}
 router = APIRouter()
 
 
-def _recents(c: UxCtx, prefs: Prefs, lang: str) -> list[tuple[str, str, str]]:
-    """Recent pages as (path, label, "ago"), deduplicated by their current path."""
+def _env(request: Request, c: UxCtx) -> tuple[str, set[str]]:
+    """The user's environment mode and the apps that exist in it."""
+    mode = env_mode(request.cookies, getattr(request.state, "permissions", []))
+    return mode, existing(c.data_dir, c.reg, mode)
+
+
+def _recents(c: UxCtx, prefs: Prefs, lang: str, env: str, exists: set[str]) -> list[tuple[str, str, str]]:
+    """Recent pages as (link in `env`, label, "ago"), deduplicated by their current path; only apps that exist in
+    `env` (a visit is recorded without the environment)."""
     now = now_ms()
     seen: set[str] = set()
     recents = []
     for r in prefs.recents:
         path = catalog.recent_path(r.path)
-        if path is None or path in seen:
+        if path is None or path in seen or path.split("/")[2] not in exists:
             continue
         seen.add(path)
-        recents.append((path, catalog.path_label(c.reg, path) or r.label, ago(r.at, now, lang)))
+        recents.append((public(path, env), catalog.path_label(c.reg, path) or r.label, ago(r.at, now, lang)))
     return recents
 
 
@@ -176,8 +185,12 @@ async def home(request: Request, c: UxCtx = Depends(ctx)) -> Response:
     prefs = c.store.prefs(user["id"])
     layout, source = c.store.layout_for(user["id"], user["roles"])
     vis = visible(request)
-    mine = catalog.cards(c.reg, c.data_dir, prefs.favorites, vis, allowed=True, lang=lang)
-    shown = [(w, False) for w in layout if w in WIDGETS] + [(w, True) for w in WIDGETS if w not in layout]
+    env, exists = _env(request, c)
+    mine = catalog.cards(
+        c.reg, c.data_dir, prefs.favorites, vis, allowed=True, lang=lang, env=env, exists=exists
+    )
+    widgets = [w for w in WIDGETS if env == "producao" or w != "status"]  # status: production only
+    shown = [(w, False) for w in layout if w in widgets] + [(w, True) for w in widgets if w not in layout]
     page = {**c.page_ctx(request), **_HELPERS} | {
         "greeting": tn("home.greeting", (user["name"].split() or [""])[0], lang),
         "subtitle": tn("home.subtitle", len(mine), lang),
@@ -186,7 +199,7 @@ async def home(request: Request, c: UxCtx = Depends(ctx)) -> Response:
         "layout_source": source,
         "widget_options": [(w, t(f"widget.{w}", lang)) for w in WIDGETS],
         "favs": [card for f in prefs.favorites for card in mine if card.id == f],
-        "recents": _recents(c, prefs, lang),
+        "recents": _recents(c, prefs, lang, env, exists),
         "states": [(i, n, *catalog.state_label(k, lang)) for i, n, k in await c.live_states(request, vis)],
         **_onboarding(prefs, perms, lang),
     }
@@ -198,9 +211,13 @@ async def applications(request: Request, c: UxCtx = Depends(ctx)) -> Response:
     lang = request.state.lang
     prefs = c.store.prefs(request.state.user["id"])
     vis = visible(request)
-    mine = catalog.cards(c.reg, c.data_dir, prefs.favorites, vis, allowed=True, lang=lang)
+    env, exists = _env(request, c)
+    mine = catalog.cards(
+        c.reg, c.data_dir, prefs.favorites, vis, allowed=True, lang=lang, env=env, exists=exists
+    )
     hidden = catalog.catalog_hidden(c.data_dir)
-    others = [x for x in catalog.cards(c.reg, c.data_dir, prefs.favorites, vis, allowed=False, lang=lang)
+    others = [x for x in catalog.cards(c.reg, c.data_dir, prefs.favorites, vis, allowed=False, lang=lang,
+                                       env=env, exists=exists)
               if x.id not in hidden]  # fmt: skip
     page = {**c.page_ctx(request), **_HELPERS} | {
         "mine": [(card, catalog.card_texts(card, lang)) for card in mine],

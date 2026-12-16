@@ -545,9 +545,14 @@ The hub refused or could not send: ``status`` (400 invalid message, 403 app not 
 
 ### class `Attachment`
 
-### `async send(to: str | Iterable[str], subject: str, html: str | None=None, text: str | None=None, cc: Iterable[str]=(), bcc: Iterable[str]=(), reply_to: str | None=None, attachments: Sequence[Attachment]=()) -> None`
+### class `MailReceipt`
 
-Sends one e-mail from the hub's service mailbox; raises :class:`MailError` when the hub refuses.
+The hub accepted and Microsoft Graph took the message (Graph delivers it afterwards).
+
+### `async send(to: str | Iterable[str], subject: str, html: str | None=None, text: str | None=None, cc: Iterable[str]=(), bcc: Iterable[str]=(), reply_to: str | None=None, attachments: Sequence[Attachment]=()) -> MailReceipt`
+
+Sends one e-mail from the hub's service mailbox and returns the receipt; raises :class:`MailError` when the
+hub refuses.
 
 ## `hub_sdk.mcp`
 
@@ -573,6 +578,12 @@ HTTP request in-process against an ASGI application (no network, no httpx).
 Outbox transacional (``hub_outbox``).
 
 ### class `Event`
+
+### class `Receipt`
+
+What the hub did with an event (see the module's docstring).
+
+- `parse(raw: Any) -> Receipt | None` - ``None`` for anything but ``{"result": str, ...}``; long fields are cut.
 
 ### class `Stored`
 
@@ -621,7 +632,8 @@ Outbox in Postgres (``pool``) or in memory (``pool=None``).
 - `async emit(ev: Event) -> str | None` - Publishes outside a transaction (actions without a DB: export, query). Failure only goes to the log.
 - `in_transaction(conn: Any, ev: Event) -> str` - Writes ``ev`` in the action's SQLAlchemy transaction (``with engine.begin() as conn:``), so an action that commits always has its audit/notification and one that fails has none. With SQLite (``hub dev``) there is no ``hub_outbox``: the event goes to the in-memory outbox the hub reads there.
 - `async pending(after: int, limit: int) -> list[Stored]` - Unconfirmed events with ``id > after``, in order.
-- `async ack(event_ids: list[str]) -> int` - Confirms; returns how many became confirmed (repeating is harmless).
+- `async ack(event_ids: list[str], receipts: dict[str, Any] | None=None) -> int` - Confirms; returns how many became confirmed (repeating is harmless). ``receipts``: the hub's receipt of each event (by ``event_id``), kept for :meth:`receipt`.
+- `async receipt(event_id: str) -> Receipt | None` - The hub's receipt of ``event_id`` (the id :func:`write` returned); ``None`` until it confirms.
 
 ## `hub_sdk.ready`
 

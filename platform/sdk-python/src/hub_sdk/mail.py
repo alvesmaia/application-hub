@@ -4,13 +4,17 @@
 
     from hub_sdk import mail
 
-    await mail.send(["ana@contoso.com"], "Pedido aprovado", html="<p>Seu pedido foi aprovado.</p>",
-                    attachments=[mail.Attachment("pedido.pdf", pdf_bytes, "application/pdf")])
+    receipt = await mail.send(["ana@contoso.com"], "Pedido aprovado", html="<p>Seu pedido foi aprovado.</p>",
+                              attachments=[mail.Attachment("pedido.pdf", pdf_bytes, "application/pdf")])
+    # receipt.id ("mail-…", also in the hub's audit trail), receipt.status (202), receipt.recipients,
+    # receipt.provider_request_id (Microsoft Graph's request-id, for the tenant's admin), receipt.sent_at (ms)
 
 - The app must be **bound** (app × environment) to the hub's e-mail connection; the hub sends from that
   connection's single mailbox and never hands the credential to the app.
 - Uses ``HUB_STORAGE_URL`` + ``HUB_STORAGE_TOKEN`` (``POST /_hub/mail``); the hub limits e-mails per hour per app
   and audits recipients count and subject (never the body).
+- Returns a :class:`MailReceipt`; a refusal raises :class:`MailError` with the HTTP ``status``, the ``message`` and
+  ``retry_after``. An older hub answers without a receipt: only ``status`` is filled.
 - Limits: up to 50 ``to`` and 100 recipients in total, subject up to 255 characters, about 3 MB per message with
   the attachments.
 """
@@ -26,7 +30,7 @@ from dataclasses import dataclass
 
 from hub_sdk.storage import StorageError, _call, _error, _retry_after
 
-__all__ = ["Attachment", "MailError", "send"]
+__all__ = ["Attachment", "MailError", "MailReceipt", "send"]
 
 
 class MailError(StorageError):
@@ -45,6 +49,33 @@ def _list(v: str | Iterable[str]) -> list[str]:
     return [v] if isinstance(v, str) else list(v)
 
 
+@dataclass(frozen=True)
+class MailReceipt:
+    """The hub accepted and Microsoft Graph took the message (Graph delivers it afterwards)."""
+
+    id: str  # "mail-…": the same id is in the hub's audit trail ("E-mail enviado")
+    status: int  # HTTP status of the hub (202)
+    provider_status: int = 0  # HTTP status of Microsoft Graph (202)
+    provider_request_id: str = ""  # Graph's request-id: the tenant's admin finds the message with it
+    recipients: int = 0
+    sent_at: int = 0  # ms since the epoch
+
+
+def _receipt(status: int, raw: bytes) -> MailReceipt:
+    try:
+        r = json.loads(raw or b"{}").get("receipt") or {}
+    except (ValueError, AttributeError):
+        r = {}
+    return MailReceipt(
+        id=str(r.get("id", "")),
+        status=status,
+        provider_status=int(r.get("provider_status", 0) or 0),
+        provider_request_id=str(r.get("provider_request_id", "")),
+        recipients=int(r.get("recipients", 0) or 0),
+        sent_at=int(r.get("sent_at", 0) or 0),
+    )
+
+
 async def send(
     to: str | Iterable[str],
     subject: str,
@@ -54,8 +85,9 @@ async def send(
     bcc: Iterable[str] = (),
     reply_to: str | None = None,
     attachments: Sequence[Attachment] = (),
-) -> None:
-    """Sends one e-mail from the hub's service mailbox; raises :class:`MailError` when the hub refuses."""
+) -> MailReceipt:
+    """Sends one e-mail from the hub's service mailbox and returns the receipt; raises :class:`MailError` when the
+    hub refuses."""
     if html is None and text is None:
         raise ValueError("informe o corpo do e-mail: html ou text")
     base, token = os.environ.get("HUB_STORAGE_URL", ""), os.environ.get("HUB_STORAGE_TOKEN", "")
@@ -65,10 +97,10 @@ async def send(
     body |= {"html": html, "text": text, "attachments": [_attachment(a) for a in attachments]}
     if reply_to is not None:
         body["reply_to"] = reply_to
-    await _post(base, token, body)
+    return await _post(base, token, body)
 
 
-async def _post(base: str, token: str, body: dict[str, object]) -> None:
+async def _post(base: str, token: str, body: dict[str, object]) -> MailReceipt:
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
     try:
         conn, resp = await _call(
@@ -83,6 +115,7 @@ async def _post(base: str, token: str, body: dict[str, object]) -> None:
     if resp.status >= 300:
         err = _error(resp.status, raw, _retry_after(resp))
         raise MailError(err.status, err.message, err.retry_after)
+    return _receipt(resp.status, raw)
 
 
 def _attachment(a: Attachment) -> dict[str, str]:

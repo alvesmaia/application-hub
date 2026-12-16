@@ -92,6 +92,7 @@ class Remote:
     def __init__(self) -> None:
         self.events: list[dict[str, Any]] = []
         self.acks: list[list[str]] = []
+        self.ack_results: dict[str, dict[str, str]] = {}
         self.fail_ack = False
 
     def __call__(self, req: httpx.Request) -> httpx.Response:
@@ -101,7 +102,9 @@ class Remote:
         if p == "/inventory/_hub/outbox/ack":
             if self.fail_ack:
                 return httpx.Response(503)
-            self.acks.append(json.loads(req.content)["ids"])
+            body = json.loads(req.content)
+            self.acks.append(body["ids"])
+            self.ack_results.update(body.get("results", {}))
             return httpx.Response(200)
         return httpx.Response(404)
 

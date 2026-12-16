@@ -14,6 +14,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from hub.admin.routes import relative
 from hub.gateway.env_path import to_env
+from hub.gateway.envmode import MODE_COOKIE, app_href, existing
+from hub.gateway.identity import STAGING_PERMISSION
 from hub.ops import backups_view as bv
 from hub.ops import host_chart
 from hub.ops import model as m
@@ -93,15 +95,27 @@ def render(
 
 
 @router.get("/hub-env")
-async def hub_env(to: str = "producao", next: str = "/", ops: OpsCtx = Depends(ctx)) -> Response:
-    """Turns the browser's staging mode on or off (cookie without script, SameSite=Strict); the gateway checks the permission."""
+async def hub_env(
+    request: Request, to: str = "producao", next: str = "/", ops: OpsCtx = Depends(ctx)
+) -> Response:
+    """Switches the user's environment mode (user menu "Env:"); cookie without script, SameSite=Strict. Without the
+    permission to see staging nothing is recorded. An app page keeps the page in the other environment when the app
+    exists there; otherwise it goes to Applications."""
+    env = (
+        "staging"
+        if to == "staging" and STAGING_PERMISSION in getattr(request.state, "permissions", [])
+        else "producao"
+    )
     dest = next if next.startswith("/") and not next.startswith("//") and "\\" not in next else "/"
-    dest = to_env(dest, "staging" if to == "staging" else "producao")
+    dest = to_env(dest, env)
+    app_id = dest.removeprefix("/staging").removeprefix("/apps/").split("/", 1)[0] if "/apps/" in dest else ""
+    if app_id and app_id not in existing(ops.data_dir, ops.registry, env):
+        dest = "/applications"
     r = Response(status_code=303, headers={"location": dest, "cache-control": "no-store"})
-    if to == "staging":
-        r.set_cookie("hub_env", "staging", httponly=True, samesite="strict", path="/")
+    if env == "staging":
+        r.set_cookie(MODE_COOKIE, "staging", httponly=True, samesite="strict", path="/")
     else:
-        r.delete_cookie("hub_env", path="/")
+        r.delete_cookie(MODE_COOKIE, path="/")
     return r
 
 
@@ -129,7 +143,7 @@ async def deploys_page(request: Request, ops: OpsCtx = Depends(ctx)) -> Response
             "promote": x["status"] == m.IMPLANTADO and x["env"] == m.STAGING,
             "rollback": x["env"] == m.PRODUCAO and (x["status"] == m.IMPLANTADO or (x["status"] == m.SUBSTITUIDO and bool(x.get("image")))),
             "active": x["status"] == m.IMPLANTADO,
-            "staging_link": (f"/hub-env?to=staging&next=/apps/{x['app']}" if x["status"] == m.IMPLANTADO and x["env"] == m.STAGING else None),
+            "staging_link": (app_href(x["app"], "staging") if x["status"] == m.IMPLANTADO and x["env"] == m.STAGING else None),
             "scripts_pending": [] if x["status"] in (m.REJEITADO, m.FALHOU) else
                 [(s["path"], s["sha384"], s["reason"]) for s in m.pending_scripts(d, x)],
         })  # fmt: skip

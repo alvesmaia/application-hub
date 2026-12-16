@@ -7,6 +7,35 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- Outbox receipt: the hub's confirmation carries what became of each event - `recorded`, `published` (with the
+  Inbox item), `discarded` (with the reason) or `ignored`; the SDK keeps it in `hub_outbox.receipt` and
+  `Outbox.receipt(event_id)` returns it, so an app knows whether its approval request reached anyone.
+- E-mail receipt: `POST /_hub/mail` answers with a receipt (id also in the audit trail, Graph's status and
+  `request-id`, recipients, time) and `hub_sdk.mail.send` returns it as `MailReceipt`.
+- `hub docs` is the hub's documentation for agents, always the one of the hub in use and the same Markdown as
+  /developers: `hub docs` lists every topic (id = the page path under /developers), `hub docs <id>…` prints them,
+  `hub docs --search "texto"` finds the topics that mention every word (`--json` for both), `--save [--all]` writes
+  copies to `.hub/docs/`. Hub endpoints: `/dev/docs/index.json`, `/dev/docs/topic/<id>`, `/dev/docs/search.json`
+  (public like `/dev/docs`). The agent guides tell agents to ask the CLI how to use something.
+
+### Changed
+- `hub docs <names>` prints the topics instead of saving them; saving is `--save` (old: `hub docs AGENTS contrato
+  sdk` wrote `.hub/docs/`).
+- Environment mode in the user menu: **Env: Produção | Staging** (only with `editar_configuracoes`) replaces
+  "Abrir em staging / Voltar à produção" and the staging bar. On the hub's screens it shows only the apps of that
+  environment (Applications, Home, apps menu), linked there and with that environment's version, and filters
+  Connections and Variables by their bindings (unbound items always show; the pending-restart panel and the APIs are
+  not filtered; whoever manages them without the permission sees everything). Home's status widget is production
+  only.
+
+### Fixed
+- An app could not open from Applications: the staging cookie redirected every `/apps/<id>` to staging, apps
+  without a staging version included, and apps deployed only in staging were listed as production apps. Now the URL
+  fixes the environment (`/apps/<id>` = production, `/staging/apps/<id>` = staging), opening a staging link never
+  changes the mode, and switching inside an app goes to Applications when the app does not exist in the target.
+  A stale staging cookie of someone without the permission is ignored.
+
 ## [0.36.0] - 2026-12-15
 
 ### Fixed

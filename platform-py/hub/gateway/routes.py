@@ -5,19 +5,21 @@ from __future__ import annotations
 import json
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, cast
 
 from fastapi import APIRouter, Depends, FastAPI, Request, Response, WebSocket
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from starlette.requests import HTTPConnection
 
 from hub.auth import COOKIE, permissions
 from hub.gateway.csp import approved_scripts, csp_with, sandbox_fragment
 from hub.gateway.env_path import env_of, public
+from hub.gateway.envmode import existing
 from hub.gateway.proxy import Gateway
 from hub.gateway.registry import AppEntry
-from hub.gateway.switcher import app_switcher, env_switch, manage_href
+from hub.gateway.switcher import app_switcher, manage_href
 from hub.gateway.ws import proxy_ws
 from hub.ux.inbox_routes import bell_of
 from hub.ux.texts import page_response
@@ -53,6 +55,7 @@ class GwCtx:
     templates: Jinja2Templates
     page_ctx: Callable[[Request], dict[str, Any]]
     observe: Observe | None
+    data_dir: Path | None = None  # None (bare gateway in tests): every app exists in production only
 
 
 def ctx(conn: HTTPConnection) -> GwCtx:
@@ -133,14 +136,18 @@ async def _ws_user(ws: WebSocket, app_id: str) -> bool:
 
 
 def _env_page(request: Request, c: GwCtx, entry: AppEntry) -> Response | None:
-    """The staging cookie sends the production URL to the staging one; the staging URL needs the permission."""
+    """The URL fixes the environment (`/apps/<id>` = production, never redirected by the mode); the staging URL needs
+    the permission."""
     if env_of(request.scope) == "producao":
-        if request.cookies.get("hub_env") != "staging":
-            return None
-        query = request.url.query
-        return RedirectResponse(public(request.url.path, "staging") + (f"?{query}" if query else ""), 303)
+        return None
     staged = c.gw.staging_target(request, entry, c.gw.identity_for(request))
     return staged if isinstance(staged, Response) else None
+
+
+def _existing(c: GwCtx, env: str) -> set[str]:
+    if c.data_dir is None:
+        return set(c.gw.registry.ids()) if env == "producao" else set()
+    return existing(c.data_dir, c.gw.registry, env)
 
 
 def _segments_ok(section: str, rest: str) -> bool:
@@ -180,11 +187,10 @@ async def page(
         "bell": bell,
         "bell_app": entry.name,
         "app_search": app_search(entry, public(f"/apps/{app_id}", env)),
-        "hub_apps": app_switcher(c.gw.registry, getattr(request.state, "apps", None), app_id),
-        "manage_href": manage_href(app_id, getattr(request.state, "permissions", [])),
-        "env_switch": env_switch(
-            getattr(request.state, "permissions", []), env, app_id in c.gw.registry.staging, request.url.path
+        "hub_apps": app_switcher(
+            c.gw.registry, getattr(request.state, "apps", None), app_id, env, _existing(c, env)
         ),
+        "manage_href": manage_href(app_id, getattr(request.state, "permissions", [])),
         "path": f"/apps/{app_id}",
         "app": {
             "frag": frag,
@@ -230,7 +236,8 @@ def mount_gateway(
     templates: Jinja2Templates,
     page_ctx: Callable[[Request], dict[str, Any]],
     observe: Observe | None = None,
+    data_dir: Path | None = None,
 ) -> None:
-    app.state.gw_ctx = GwCtx(gw, templates, page_ctx, observe)
+    app.state.gw_ctx = GwCtx(gw, templates, page_ctx, observe, data_dir)
     app.include_router(router)
     app.middleware("http")(legacy_redirect)

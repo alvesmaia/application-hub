@@ -11,7 +11,7 @@ from collections import deque
 from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import asynccontextmanager, nullcontext, suppress
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, TypedDict, cast
 
 from hub.admin.chain import AuditChain
 from hub.admin.config import INTERNAL_TOKEN_ENV, injected_name, seed
@@ -246,6 +246,15 @@ class LogBus:
             self.subscribers.discard(queue)
 
 
+class Receipt(TypedDict, total=False):
+    """What became of an outbox event, sent to the app with the ack: `recorded` (audit), `published` (Inbox item
+    `ref` = "i:<id>"), `discarded` / `ignored` (with the `reason`)."""
+
+    result: str
+    reason: str
+    ref: str
+
+
 class OutboxIngest:
     """Durable dedupe/ack state; caller persists audit before recorded()."""
 
@@ -258,7 +267,10 @@ class OutboxIngest:
         async with self._lock:
             return list(self._load(app).get("unacked", {}))
 
-    async def recorded(self, app: str, ids: list[tuple[str, int]], new: int) -> None:
+    async def recorded(
+        self, app: str, ids: list[tuple[str, int]], new: int, results: dict[str, Receipt] | None = None
+    ) -> None:
+        """`results`: the receipt of each event applied now; kept until the ack carries it to the app."""
         async with self._lock:
             state = self._load(app)
             state["recorded"] = state.get("recorded", 0) + new
@@ -268,13 +280,20 @@ class OutboxIngest:
                 if _valid_event_id(event_id):
                     pending.setdefault(event_id, [seq, now])
             state["unacked"] = {k: v for k, v in pending.items() if now - v[1] < 7 * 86400_000}
+            kept = {**state.get("results", {}), **(results or {})}
+            state["results"] = {k: v for k, v in kept.items() if k in state["unacked"]}
             self._save(app, state)
+
+    async def results(self, app: str) -> dict[str, Receipt]:
+        async with self._lock:
+            return cast(dict[str, Receipt], self._load(app).get("results", {}))
 
     async def acked(self, app: str, ids: list[str]) -> None:
         async with self._lock:
             state = self._load(app)
             for item in ids:
                 state.get("unacked", {}).pop(item, None)
+                state.get("results", {}).pop(item, None)
             self._save(app, state)
 
     def _load(self, app: str) -> dict[str, Any]:

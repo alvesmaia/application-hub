@@ -9,7 +9,7 @@ from __future__ import annotations
 import base64
 import binascii
 import re
-from typing import TYPE_CHECKING, Annotated, Any, cast
+from typing import TYPE_CHECKING, Annotated, Any, TypedDict, cast
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
@@ -117,11 +117,16 @@ def mail_connection(store: ConnStore) -> dict[str, Any] | None:
     return next((c for c in store.all() if c["kind"] == "mail"), None)
 
 
-async def send(store: ConnStore, msg: MailMessage) -> dict[str, Any]:
-    """Sends `msg` from the service mailbox and returns the connection used. Raises `ConnError` (503) when no mail
-    connection exists and `StorageError` when Graph refuses."""
+class Sent(TypedDict):
+    connection: dict[str, Any]
+    request_id: str  # Graph's request-id ("" when absent)
+
+
+async def send(store: ConnStore, msg: MailMessage) -> Sent:
+    """Sends `msg` from the service mailbox; returns the connection used and Graph's request id. Raises `ConnError`
+    (503) when no mail connection exists and `StorageError` when Graph refuses."""
     c = mail_connection(store)
     if c is None:
         raise ConnError("Nenhuma conexão de e-mail configurada no hub (Aplicações › Conexões).", 503)
-    await cast(MailClient, store.backend(c)).send_mail(msg.graph())
-    return c
+    rid = await cast(MailClient, store.backend(c)).send_mail(msg.graph())
+    return Sent(connection=c, request_id=rid)

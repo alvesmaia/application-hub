@@ -7444,14 +7444,6 @@
 "Builds the package for manual upload"
 ],
 [
-"Você está em staging",
-"You are in staging"
-],
-[
-"Voltar à produção",
-"Back to production"
-],
-[
 "Senhas de infraestrutura rotacionadas",
 "Infrastructure passwords rotated"
 ],
@@ -8124,12 +8116,12 @@
 "Staging unavailable"
 ],
 [
-"Você não tem permissão para ver {} em staging. Volte para produção em /hub-env?to=producao&next=/apps/{}.",
-"You do not have permission to view {} in staging. Go back to production at /hub-env?to=producao&next=/apps/{}."
+"Você não tem permissão para ver {} em staging. A produção fica em /apps/{}.",
+"You do not have permission to view {} in staging. Production is at /apps/{}."
 ],
 [
-"{} não tem versão implantada em staging. Volte para produção em /hub-env?to=producao&next=/apps/{}.",
-"{} has no version deployed in staging. Go back to production at /hub-env?to=producao&next=/apps/{}."
+"{} não tem versão implantada em staging. A produção fica em /apps/{}.",
+"{} has no version deployed in staging. Production is at /apps/{}."
 ],
 [
 "Página inicial",

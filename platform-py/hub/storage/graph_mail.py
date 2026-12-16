@@ -30,8 +30,9 @@ class MailClient(GraphClient):
         super().__init__(ep, cfg, transport)
         self.sender = sender
 
-    async def send_mail(self, message: dict[str, Any]) -> None:
-        """`message` is a Graph `message` resource; the copy is not kept in Sent Items."""
+    async def send_mail(self, message: dict[str, Any]) -> str:
+        """`message` is a Graph `message` resource; the copy is not kept in Sent Items. Returns Graph's `request-id`
+        ("" when absent): with it the tenant's admin finds the message in Microsoft's logs."""
         payload = json.dumps({"message": message, "saveToSentItems": False}).encode()
         if len(payload) > MAX_MAIL_BYTES:
             raise StorageError(
@@ -41,7 +42,7 @@ class MailClient(GraphClient):
         headers = {"Content-Type": "application/json"}
         r = await self._call("e-mail", "POST", url, content=payload, headers=headers)
         if r.is_success:
-            return
+            return str(r.headers.get("request-id", ""))[:80]
         err = self._fail("E-mail", r)
         if r.status_code == 403:
             raise StorageError("forbidden", _FORBIDDEN, detail=err.detail)

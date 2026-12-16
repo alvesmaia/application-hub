@@ -157,15 +157,19 @@ hub logout [-h] [--json]
 
 ## `hub docs`
 
-Save the hub's guides in .hub/docs/ (AGENTS, contrato, sdk…).
+The hub's documentation for agents: index, topics in Markdown, search (same text as /developers).
 
 ```
-hub docs [-h] [--hub HUB] [--dir DIR] [names ...]
+hub docs [-h] [--search TEXT] [--save] [--all] [--json] [--hub HUB] [--dir DIR] [names ...]
 ```
 
 | Argument | Description | Default |
 |---|---|---|
-| `names` | guides, as in /dev/docs/<name>.md | `['AGENTS']` |
+| `names` | topic ids (as listed by `hub docs`) or /dev/docs/<name>.md names |  |
+| `--search` | topics that mention every word |  |
+| `--save` | write the topics to .hub/docs/ instead of printing |  |
+| `--all` | with --save: every page |  |
+| `--json` | index or search results as JSON |  |
 | `--hub` | hub URL (default: HUB_URL or the saved login) |  |
 | `--dir` |  | `.` |
 

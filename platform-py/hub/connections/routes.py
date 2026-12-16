@@ -21,6 +21,7 @@ from hub.connections.conn_view import connection_row, storage_rows
 from hub.connections.connctx import ConnCtx, ctx
 from hub.connections.connctx import broker_url as broker_url
 from hub.connections.store import ConnError, ConnStore
+from hub.gateway.envmode import filter_mode, in_mode
 from hub.storage.graph import Endpoints
 from hub.ux.texts import page_response, t
 
@@ -63,7 +64,9 @@ async def connections_page(request: Request, c: ConnCtx = Depends(ctx)) -> Respo
     apps = c.app.state.app_refs()
     by_id = {a["id"]: a for a in apps}
     now = now_ms()
-    rows = [connection_row(x, by_id, tr_, now, lang) for x in c.store.all()]
+    mode = filter_mode(request.cookies, getattr(request.state, "permissions", []))
+    rows = [connection_row(x, by_id, tr_, now, lang) for x in c.store.all() if in_mode(x["bindings"], mode)]
+    storage = [p for p in c.store.storage if mode is None or p["env"] == mode]
     pending = await c.admin.cfg.pending_restart()
     ep = Endpoints.from_env()
     data = c.page_ctx(request) | {
@@ -73,7 +76,7 @@ async def connections_page(request: Request, c: ConnCtx = Depends(ctx)) -> Respo
         "subtitle": tr_("conn.subtitle"),
         "rows": rows,
         "pending_apps": await pend.panel(c.app.state, pending, apps),
-        "storage": storage_rows(c.store.storage, by_id, tr_),
+        "storage": storage_rows(storage, by_id, tr_),
         "app_opts": [(a["id"], a["name"]) for a in apps],
         "meta": dumps({"apps": [{"id": a["id"], "short": a["short"]} for a in apps]}),
         "sim_warning": None if ep.is_default() else f"{tr_('conn.sim_warning')} ({ep.login} · {ep.graph})",

@@ -61,6 +61,7 @@ CREATE TABLE IF NOT EXISTS hub_outbox (
   acked_at timestamptz
 );
 CREATE INDEX IF NOT EXISTS hub_outbox_pending ON hub_outbox (id) WHERE acked_at IS NULL;
+ALTER TABLE hub_outbox ADD COLUMN IF NOT EXISTS receipt jsonb;
 CREATE TABLE IF NOT EXISTS hub_saga_once (
   key text PRIMARY KEY,
   output jsonb,

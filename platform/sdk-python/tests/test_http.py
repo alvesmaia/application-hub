@@ -19,7 +19,7 @@ from hub_sdk.idempotency import (
     IdempotencyMiddleware,
     idem_ctx,
 )
-from hub_sdk.outbox import Outbox, audit
+from hub_sdk.outbox import Outbox, Receipt, audit
 
 TOKEN = "0123456789abcdef0123"
 
@@ -142,8 +142,14 @@ async def test_internal_requires_configured_token_and_clamps() -> None:
         assert set(ev) == {"id", "event_id", "kind", "user", "action", "target", "detail", "at"}
         r = await c.post("/demo/_hub/outbox/ack", json={"ids": ["x"] * 1001}, headers=h)
         assert r.status_code == 400
-        r = await c.post("/demo/_hub/outbox/ack", json={"ids": [ev["event_id"]]}, headers=h)
+        receipt = {"result": "published", "ref": "i:7"}
+        body = {"ids": [ev["event_id"]], "results": {ev["event_id"]: receipt, "evt-outro": {"result": "x"}}}
+        r = await c.post("/demo/_hub/outbox/ack", json=body, headers=h)
         assert r.json() == {"acked": 1}
+        assert await ob.receipt(ev["event_id"]) == Receipt("published", "", "i:7")
+        assert await ob.receipt("evt-outro") is None  # only events of this ack
+        bad = {"ids": [ev["event_id"]], "results": {ev["event_id"]: "published"}}
+        assert (await c.post("/demo/_hub/outbox/ack", json=bad, headers=h)).status_code == 422
         r = await c.get("/demo/_hub/jobs", headers=h)
         assert r.json() == {"jobs": [], "enabled": False}
         assert (await c.post("/demo/_hub/jobs/job-1/retry", headers=h)).status_code == 404

@@ -225,9 +225,20 @@ examples:
 
 
 def add_docs(sub: Subparsers) -> None:
-    dc = sub.add_parser("docs", help="Save the hub's guides in .hub/docs/ (AGENTS, contrato, sdk…)",
-                        epilog="example:\n  hub docs AGENTS contrato sdk --hub https://hub.example.com", formatter_class=FMT)  # fmt: skip
-    dc.add_argument("names", nargs="*", default=["AGENTS"], help="guides, as in /dev/docs/<name>.md")
+    dc = sub.add_parser(
+        "docs",
+        help="The hub's documentation for agents: index, topics in Markdown, search (same text as /developers)",
+        epilog='examples:\n  hub docs\n  hub docs cli/hub-check guias/publicar\n  hub docs --search "staging"\n'
+        "  hub docs AGENTS contrato sdk --save",
+        formatter_class=FMT,
+    )
+    dc.add_argument(
+        "names", nargs="*", help="topic ids (as listed by `hub docs`) or /dev/docs/<name>.md names"
+    )
+    dc.add_argument("--search", metavar="TEXT", help="topics that mention every word")
+    dc.add_argument("--save", action="store_true", help="write the topics to .hub/docs/ instead of printing")
+    dc.add_argument("--all", action="store_true", help="with --save: every page")
+    dc.add_argument("--json", action="store_true", help="index or search results as JSON")
     dc.add_argument("--hub", help="hub URL (default: HUB_URL or the saved login)")
     dc.add_argument("--dir", type=Path, default=Path())
 
@@ -398,8 +409,19 @@ def cmd_port(a: argparse.Namespace) -> int:
 
 def cmd_docs(a: argparse.Namespace) -> int:
     hub = auth.pick_hub(a.hub, auth.load_login())
-    for p in docs_mod.fetch(hub, a.names, a.dir):
-        print(f"escrito: {p}")
+    if a.save:
+        for p in docs_mod.save(hub, docs_mod.all_pages(hub) if a.all else a.names or ["AGENTS"], a.dir):
+            print(f"escrito: {p}")
+        return 0
+    if a.search:
+        hits = docs_mod.search(hub, a.search)
+        print(json.dumps(hits, ensure_ascii=False) if a.json else docs_mod.search_text(hits, a.search))
+        return 0
+    if not a.names:
+        idx = docs_mod.index(hub)
+        print(json.dumps(idx, ensure_ascii=False) if a.json else docs_mod.index_text(idx))
+        return 0
+    print("\n\n".join(docs_mod.topic(hub, n) for n in a.names))
     return 0
 
 

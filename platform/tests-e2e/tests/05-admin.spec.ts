@@ -27,7 +27,9 @@ async function newVar(page: Page, name: string, kind: string, value: string, bin
 test('variáveis: criar, segredo nunca revelável, rotacionar e aplicar', async ({ page }) => {
   test.setTimeout(300_000);
   autoConfirm(page);
-  await page.goto('/admin/env');
+  // The variables are bound to staging: the Variables page shows them in the staging mode (user menu "Env:").
+  await page.goto('/hub-env?to=staging&next=/admin/env');
+  await expect(page).toHaveURL(/\/admin\/env$/);
   await newVar(page, VAR_PUB, 'publica', 'on', [['suppliers', 'staging']]);
   await newVar(page, VAR_SECRET, 'secreta', `s3gr3d0-${RUN}`, [['suppliers', 'staging']]);
   // Secret masked in the listing and never revealable (neither on screen nor through the API): only replace/rotate.

@@ -19,6 +19,10 @@ Quality: ruff (includes the `S` rules), ty, pytest + pytest-cov (80% floor).
 
 First time: `uv sync`. Run `hub check` before every commit.
 
+**How to use something of the hub** (a `data-hub-*` behavior, the SDK, approvals, storage, staging…): ask the CLI,
+which reads the documentation of the hub in use - the same text as its /developers page, always current. Prefer it
+to memory: `hub docs --search "texto"` finds the topic, `hub docs <id>` prints it, `hub docs` lists every topic.
+
 ## Conventions
 
 - Routes under `/__APP_ID__/…`; the browser sees `/apps/__APP_ID__/…`. **Every link/`action`** uses `{{ base }}` (comes from the `x-hub-base` header) - never a bare `/__APP_ID__/…`.
