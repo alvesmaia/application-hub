@@ -134,7 +134,7 @@ async def _apply(c: Any, tid: int, d: ap.ApprovalDecision) -> None:
 
 async def _announce(c: Any, row: Any, d: ap.ApprovalDecision) -> None:
     """Audit + notification to the requester."""
-    verb = "aprovado" if d.status == "approved" else "recusado"
+    verb = {"approved": "aprovado", "expired": "expirado"}.get(d.status, "recusado")
     who = d.approver.display_name
     proto, title = row["protocol"], row["title"]
     await outbox.write(
@@ -151,7 +151,9 @@ async def _announce(c: Any, row: Any, d: ap.ApprovalDecision) -> None:
         outbox.notification(
             who,
             f"Chamado {proto} {verb}",
-            f"{who} {verb} o seu pedido: {title}",
+            f"O seu pedido expirou sem decisão: {title}"
+            if d.status == "expired"
+            else f"{who} {verb} o seu pedido: {title}",
             f"{base('servicedesk')}/requests?protocolo={url_enc(proto)}",
             to_users=[row["requested_by"]],
             level="success" if d.status == "approved" else "warning",
@@ -161,7 +163,8 @@ async def _announce(c: Any, row: Any, d: ap.ApprovalDecision) -> None:
 
 def make_approvals(sdk: HubSdk) -> Any:
     """Decision coming from the hub Inbox (``POST /servicedesk/_hub/approvals/sd-<id>``): approved → "In
-    progress"; rejected → "Closed"; audit + notification to the requester, in the same transaction."""
+    progress"; rejected or expired (the deadline passed) → "Closed"; audit + notification to the requester, in
+    the same transaction."""
 
     async def decide(d: ap.ApprovalDecision) -> str:
         m = re.fullmatch(r"sd-([0-9]+)", d.approval_id)

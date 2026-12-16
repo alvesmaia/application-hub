@@ -5,13 +5,14 @@
    request, app in the user's list; never the requester).
 3. The decision comes back over the internal network, with the internal token:
    ``POST /{app}/_hub/approvals/{approval_id}``, ``x-hub-user`` = quem decidiu e corpo
-   ``{"decision": "approve"|"reject", "comment": "…", "event_id": "evt-…", "decided_at": ms}``.
+   ``{"decision": "approve"|"reject"|"expire", "comment": "…", "event_id": "evt-…", "decided_at": ms}``.
    A staged request (``stages=`` in :func:`hub_sdk.outbox.approval_request`, built with :func:`stage`) is
    delivered once, with its final result and ``"history"`` (every decision: ``stage``, ``email``, ``name``,
    ``decision``, ``comment``, ``at``); its approvers are whoever the stages list, so the permission is not
    required of them.
 4. The SDK validates token, id, decision and the approver's permission; the app's function applies
-   (idempotently) and returns ``"approved"``/``"rejected"``. Already decided → raise
+   (idempotently) and returns ``"approved"``/``"rejected"`` (``"expired"`` for ``decision == "expire"``: the
+   request's ``expires_at`` passed; it comes with the hub's identity, so no permission is checked). Already decided → raise
    :class:`AlreadyDecided` (409 with the current state); unknown → :class:`NotFound` (404);
    business rule → :class:`Forbidden` (403).
 
@@ -59,7 +60,7 @@ def approval_url(approval_id: str, app_id: str = "", base: str = "") -> str:
 @dataclass(frozen=True)
 class ApprovalDecision:
     approval_id: str
-    decision: str  # "approve" | "reject"
+    decision: str  # "approve" | "reject" | "expire" (the deadline passed: decided by the hub itself)
     comment: str
     event_id: str
     decided_at: int
@@ -68,7 +69,7 @@ class ApprovalDecision:
 
     @property
     def status(self) -> str:
-        return "approved" if self.decision == "approve" else "rejected"
+        return {"approve": "approved", "expire": "expired"}.get(self.decision, "rejected")
 
 
 def stage(users: Sequence[str] = (), roles: Sequence[str] = (), rule: str | int = "any") -> dict[str, Any]:
@@ -141,9 +142,10 @@ class MailStatus:
 class ApprovalStatus:
     approval_id: str
     ref: str  # the Inbox item, "i:<id>"
-    status: str  # "pending" | "sending" | "approved" | "rejected" | "error"
+    status: str  # "pending" | "sending" | "approved" | "rejected" | "expired" | "error"
     stage: int | None
     mails: tuple[MailStatus, ...]
+    expires_at: int = 0  # ms since the epoch; 0 without a deadline
 
 
 async def status(approval_id: str) -> ApprovalStatus:
@@ -172,4 +174,6 @@ def _status_of(d: dict[str, Any]) -> ApprovalStatus:
     mails = tuple(
         MailStatus(**{k: m[k] for k in MailStatus.__dataclass_fields__ if k in m}) for m in d["mails"]
     )
-    return ApprovalStatus(d["approval_id"], d["ref"], d["status"], d.get("stage"), mails)
+    return ApprovalStatus(
+        d["approval_id"], d["ref"], d["status"], d.get("stage"), mails, int(d.get("expires_at") or 0)
+    )

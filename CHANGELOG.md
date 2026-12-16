@@ -7,6 +7,14 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- Approval deadline: `approval_request(..., expires_at=…)`; past it the request becomes `expired`, the requester
+  gets an e-mail and the app's decision endpoint gets `{"decision": "expire"}` (retried for a day). The request's
+  page shows the deadline; `approvals.status()` returns `expires_at`.
+
+### Fixed
+- Service desk: the requester may approve their own ticket when `HUB_APPROVALS_ALLOW_SELF=1` (the hub's switch).
+
 ## [0.38.0] - 2026-12-16
 
 ### Added

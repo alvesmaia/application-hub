@@ -88,6 +88,7 @@ def status_view(it: dict[str, Any]) -> dict[str, Any]:
         "ref": f"i:{it['id']}",
         "status": ap["status"],
         "stage": ap.get("stage"),
+        "expires_at": ap.get("expires_at", 0),
         "mails": ap.get("mails", []),
     }
 

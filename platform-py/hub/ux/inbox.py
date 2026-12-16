@@ -132,6 +132,10 @@ def unstuck(ap: dict[str, Any] | None, now: int) -> bool:
     return True
 
 
+def _due(ap: dict[str, Any] | None, now: int) -> bool:
+    return bool(ap and ap["status"] == "pending" and 0 < int(ap.get("expires_at") or 0) <= now)
+
+
 def _since(ap: dict[str, Any]) -> dict[str, Any]:
     if ap["status"] == "sending":
         ap["sending_since"] = now_ms()
@@ -277,6 +281,25 @@ class InboxStore:
         for i in ids:
             self.uploads.pop(i, None)
         self._save()
+
+    @_txn
+    def expire_due(self, now: int) -> list[int]:
+        """Pending requests past their deadline become `expired` (to tell the app: `notify`); their ids."""
+        due = [n for n, it in self.items.items() if _due(it.get("approval"), now)]
+        for n in due:
+            self.items[n]["approval"].update(status="expired", decided_at=now, notify=True)
+        if due:
+            self._save()
+        return due
+
+    def expired_to_tell(self) -> list[int]:
+        return [n for n, it in self.items.items() if (it.get("approval") or {}).get("notify")]
+
+    @_txn
+    def told(self, item_id: int) -> None:
+        if it := self.items.get(item_id):
+            it["approval"].pop("notify", None)
+            self._save()
 
     @_txn
     def unstick(self, now: int) -> int:

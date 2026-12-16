@@ -62,7 +62,7 @@ async def _decision_body(req: Request) -> tuple[Any, str] | None:
     try:
         body = await req.json()
         decision = body["decision"]
-        if decision not in ("approve", "reject"):
+        if decision not in ("approve", "reject", "expire"):
             raise ValueError
     except (ValueError, KeyError, TypeError):
         return None
@@ -215,14 +215,14 @@ class _Internal:
             return _err(400, "id de aprovação inválido")
         parsed = await _decision_body(req)
         if parsed is None:
-            return _err(422, 'corpo inválido: use {"decision": "approve"|"reject"}')
+            return _err(422, 'corpo inválido: use {"decision": "approve"|"reject"|"expire"}')
         body, decision = parsed
         approver = parse_identity(req.headers.get(USER_HEADER))
         if approver is None:
             return _err(403, "aprovador ausente (x-hub-user)")
         history = _history(body)
-        # staged: the hub already checked the approver against the request's own stages
-        if not history and not approver.has_permission(_ap.APPROVE_PERMISSION):
+        # staged: the hub already checked the approver against the request's own stages; an expiry is the hub's
+        if not history and decision != "expire" and not approver.has_permission(_ap.APPROVE_PERMISSION):
             return _err(403, "o aprovador não tem a permissão aprovar_solicitacoes")
         d = _ap.ApprovalDecision(
             approval_id=approval_id,

@@ -141,3 +141,31 @@ def test_zone_without_tz_database_falls_back_to_utc_minus_3(monkeypatch: Any) ->
     monkeypatch.setattr(loc, "ZoneInfo", missing)
     monkeypatch.setenv("HUB_TZ", "Nowhere/Invalid")
     assert loc.zone().utcoffset(None) == dt.timedelta(hours=-3)
+
+
+async def test_an_expiry_needs_no_permission_and_maps_to_expired() -> None:
+    app = make_app()
+    async with client(app) as c:
+        r = await c.post(
+            "/demo/_hub/approvals/p-1",
+            json={"decision": "expire", "decided_at": 5},
+            headers={internal.TOKEN_HEADER: TOKEN, "x-hub-user": ident()},  # the hub itself: no permission
+        )
+    assert r.status_code == 200 and r.json()["status"] == "expired"
+    d = app.state.seen["last"]
+    assert d.decision == "expire" and d.status == "expired" and d.decided_at == 5
+
+
+def test_approval_request_carries_the_deadline_in_ms() -> None:
+    at = dt.datetime(2026, 12, 23, 12, tzinfo=dt.UTC)
+    ev = outbox.approval_request("ana@x", "p-1", "Compra", expires_at=at)
+    assert ev.meta is not None and ev.meta["expires_at"] == 1_798_027_200_000
+    ms = outbox.approval_request("ana@x", "p-1", "Compra", expires_at=1234).meta
+    assert ms is not None and ms["expires_at"] == 1234
+    assert "expires_at" not in (outbox.approval_request("ana@x", "p-1", "Compra").meta or {})
+    try:
+        outbox.approval_request("ana@x", "p-1", "Compra", expires_at=dt.datetime(2026, 12, 23))
+    except ValueError as e:
+        assert "timezone" in str(e)
+    else:
+        raise AssertionError("a naive datetime must be refused")

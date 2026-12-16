@@ -20,6 +20,7 @@ from hub.ops.scheduler import Scheduler
 from hub.ops.supervisor import Supervisor
 from hub.state import StateDb
 from hub.storage import StorageError
+from hub.ux import approval_expiry
 
 
 class Background:
@@ -73,13 +74,14 @@ class Background:
 
     async def sweeps(self) -> None:
         """From the leader, every minute: expired records in the state database, expired requests/confirmations,
-        approval decisions stuck in `sending`, stale approval attachments, orphan jobs."""
+        approval decisions stuck in `sending`, approval requests past their deadline, stale approval attachments, orphan jobs."""
         st, db = self.app.state, self.app.state.auth.db
         st.leader.ran("sweeps")
         if db:
             await db.sweep(now_ms())
         await mcp_sweep(self.app)
         st.inbox.unstick(now_ms())
+        await approval_expiry.sweep(self.app, now_ms())
         with contextlib.suppress(StorageError):  # object store down: the next minute tries again
             await st.approval_files.sweep(now_ms())
         await st.ops_jobs.interrupt_dead()

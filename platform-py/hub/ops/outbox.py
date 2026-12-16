@@ -17,6 +17,7 @@ from fastapi import FastAPI
 from hub.admin.store import OutboxIngest, Receipt
 from hub.ops.leader import Leader
 from hub.ops.outbox_rate import InboxRate
+from hub.ux import approval_expiry as expiry
 from hub.ux import approval_files, approval_mail
 from hub.ux import approval_flow as flow
 from hub.ux.applink import safe_app_link
@@ -66,8 +67,11 @@ def approval_from(ev: dict[str, Any], allow_roles: RoleFilter) -> dict[str, Any]
         if "stages" not in m
         else flow.staged_approval(approval_of(aid), m["stages"], allow_roles)
     )
-    if ap is None or ids is None:
+    deadline = expiry.deadline_of(m.get("expires_at"), now_ms())
+    if ap is None or ids is None or deadline is False:
         return False
+    if deadline:
+        ap = ap | {"expires_at": deadline}
     if tpl := approval_mail.template_of(m.get("mail")):
         ap = ap | {"mail": tpl}
     return ap | {"attachments": ids} if ids else ap

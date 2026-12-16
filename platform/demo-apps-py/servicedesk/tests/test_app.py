@@ -241,6 +241,24 @@ async def test_self_approval_follows_the_hubs_switch(
     assert own.status_code == 200 and own.json() == {"status": "approved"}
 
 
+@pytest.mark.db
+async def test_an_expired_request_closes_the_ticket(db_url: str, running: Running) -> None:
+    from hub_sdk.identity import Identity
+
+    c = running.client
+    await wait_ready(c)
+    await open_ticket(c, title="Prazo curto", approval="1")
+    item = (await c.get("/servicedesk/api/v1/approvals")).json()["items"][0]
+    hub = {**HUB, "x-hub-user": Identity("hub", name="Application Hub").encode()}  # the hub: no permission
+    r = await c.post(
+        f"/servicedesk/_hub/approvals/{item['inbox_item']}", json={"decision": "expire"}, headers=hub
+    )
+    assert r.status_code == 200 and r.json() == {"status": "expired"}
+    assert (await c.get("/servicedesk/api/v1/approvals")).json()["items"] == []
+    out = (await c.get("/servicedesk/_hub/outbox?limit=500", headers=HUB)).json()["events"]
+    assert any(e["kind"] == "notification" and "expirado" in e["action"] for e in out)
+
+
 def _ana_with_permission() -> str:
     from hub_sdk.identity import Identity
 

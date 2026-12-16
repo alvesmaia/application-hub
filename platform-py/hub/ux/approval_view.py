@@ -3,11 +3,13 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
 
 from hub.ux.texts import ago, t
 
 FILTERS = ("decide", "requested", "decided")
+_GMT3 = timezone(timedelta(hours=-3))
 FINAL = ("approved", "rejected", "expired", "revoked")
 _PILL = {
     "approved": "status-pill status-active",
@@ -106,3 +108,10 @@ def detail_view(d: dict[str, Any], lang: str, now: int) -> dict[str, Any]:
         "history": [_history(h, lang, now) for h in d["history"]],
         "attachments": [_attachment(a, d["id"], lang) for a in d["attachments"]],
     }
+
+
+def deadline_text(ms: int) -> str:
+    """The request's deadline in Brasília time (`dd/mm/aaaa hh:mm`); empty without one."""
+    return (
+        datetime.fromtimestamp(ms / 1000, UTC).astimezone(_GMT3).strftime("%d/%m/%Y %H:%M") if ms > 0 else ""
+    )

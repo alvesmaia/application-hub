@@ -538,10 +538,19 @@ language, else pt-BR. Each send (or failure) is audited with the count, never th
 "request_id", "error", "at"}` - `status` is the same HTTP status `POST /_hub/mail` would answer (202 = Microsoft
 Graph accepted it; 502 Graph refused; 503 no mail connection, one entry per recipient), `request_id` is Graph's
 `request-id`; the newest 200 stay. The app reads its own request on the broker, `GET /_hub/approvals/{approval_id}`
-(broker token) → `{"approval_id", "ref": "i:<id>", "status", "stage", "mails": [...]}`; another app's or an
-unknown id → **404**. SDK: `await hub_sdk.approvals.status(approval_id)` → `ApprovalStatus(approval_id, ref,
-status, stage, mails)` with `MailStatus(event, to, status, request_id, error, at, ok)`; `NotFound` for 404.
+(broker token) → `{"approval_id", "ref": "i:<id>", "status", "stage", "expires_at", "mails": [...]}`; another
+app's or an unknown id → **404**. SDK: `await hub_sdk.approvals.status(approval_id)` → `ApprovalStatus(approval_id,
+ref, status, stage, mails, expires_at)` with `MailStatus(event, to, status, request_id, error, at, ok)`; `NotFound` for 404.
 The entries carry the recipients' addresses (role members included): the app sees who the hub e-mailed.
+
+**Deadline.** `approval_request(..., expires_at=…)` (an aware `datetime` or ms since the epoch, at most a year
+ahead; anything else drops the request) gives the request a deadline, shown on its page. Past it, the leader's
+minute sweep marks a pending request `expired` (deciding answers **409**), e-mails the requester (event `expired`)
+and calls the app's decision endpoint with `{"decision": "expire", "decided_at": ms}` and the hub's own identity
+(`x-hub-user` = `hub`; the SDK checks no permission for it and gives `ApprovalDecision.status == "expired"`). The
+app answers like a decision (`{"status": "expired"}`; 409 if it was already closed). A failed call (network, 5xx)
+is retried every minute for a day; 404/422 (an app or SDK that does not take `expire`) are not retried - that app
+reads the status with `approvals.status()`. A request already decided is never expired.
 
 **The app's own layout for the "pending" e-mail.** `approval_request(..., mail_subject=…, mail_html=…)` (at most
 200 000 characters) replaces the hub's text for that request's pending e-mails; the hub fills `{{link}}` (the

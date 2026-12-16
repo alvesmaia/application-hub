@@ -75,6 +75,7 @@ def approval_detail(item_id: int, it: dict[str, Any], who: Who, app_name: str) -
         "history": ap["history"] if staged else [],
         "current": flow.current_approvers(ap) if staged else {"users": [], "roles": []},
         "attachments": ap.get("attachments", []),
+        "deadline": view.deadline_text(int(ap.get("expires_at") or 0)),
     }
 
 

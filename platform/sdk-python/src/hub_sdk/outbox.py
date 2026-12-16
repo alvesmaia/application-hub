@@ -21,6 +21,7 @@ import logging
 import threading
 import time
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from typing import Any
 
 from hub_sdk.schema import new_id
@@ -164,6 +165,7 @@ def approval_request(
     attachments: list[str] | tuple[str, ...] = (),
     mail_subject: str = "",
     mail_html: str = "",
+    expires_at: datetime | int | None = None,
 ) -> Event:
     """Approval request: the decision comes back at ``POST /{app}/_hub/approvals/{approval_id}``
     (ver :mod:`hub_sdk.approvals`). ``stages`` (from :func:`hub_sdk.approvals.stage`, at most 10, in order)
@@ -173,7 +175,9 @@ def approval_request(
     ``mail_html``/``mail_subject``: the app's own layout for the "pending" e-mail the hub sends to each approver,
     with ``{{link}}`` (the request's page in the hub), ``{{title}}``, ``{{body}}``, ``{{requester}}``, ``{{app}}``,
     ``{{stage}}``, ``{{stage_count}}`` (values HTML-escaped); without ``{{link}}`` the hub appends its button, an
-    empty subject keeps the hub's. The hub still picks the recipients and sends the outcome e-mails."""
+    empty subject keeps the hub's. The hub still picks the recipients and sends the outcome e-mails.
+    ``expires_at`` (an aware ``datetime`` or ms since the epoch, at most a year ahead): past it nobody may decide,
+    the hub mails the requester and calls the app's decision endpoint with ``decision="expire"``."""
     if len(attachments) > 10:
         raise ValueError(f"at most 10 attachments per request, got {len(attachments)}")
     if len(mail_html) > MAX_MAIL_HTML:
@@ -185,6 +189,8 @@ def approval_request(
         meta["attachments"] = list(attachments)
     if mail_html.strip():
         meta["mail"] = {"subject": _cut(mail_subject, 255), "html": mail_html}
+    if expires_at is not None:
+        meta["expires_at"] = _ms(expires_at)
     return Event(
         kind=APPROVAL_REQUEST,
         user=_cut(user, 120),
@@ -192,6 +198,16 @@ def approval_request(
         target=_cut(approval_id, 80),
         meta=meta,
     )
+
+
+def _ms(at: datetime | int) -> int:
+    if isinstance(at, int):
+        return at
+    if at.tzinfo is None:
+        raise ValueError(
+            f"expires_at {at.isoformat()} has no timezone: use an aware datetime (e.g. tzinfo=UTC)"
+        )
+    return int(at.timestamp() * 1000)
 
 
 def _payload(ev: Event) -> dict[str, Any]:

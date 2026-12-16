@@ -383,3 +383,8 @@
 - ✅ 207 · `hub docs`: índice, tópico, busca e cópia da doc do hub em uso (mesma fonte do /developers)
 - ✅ 208 · Recibo do outbox (publicado/descartado + motivo) e do e-mail (`MailReceipt`)
 - ✅ 209 · Status dos e-mails da aprovação (pendente aos aprovadores, conclusão ao solicitante) para o app
+
+## Aprovações: prazo e modal (2026-12-16)
+- ✅ 210 · Prazo da aprovação: o app informa um limite (`expires_at`); ao vencer, o hub marca `expired`, avisa o app e manda e-mail ao solicitante
+- ⬜ 211 · Link da aprovação abre o modal: `data-hub-modal-open` no hub-kit (modal aberto ao carregar) como formato padrão opcional; link do e-mail pode ir direto ao app
+- ⬜ 212 · Actionable Messages (Outlook) opcional no e-mail da aprovação: cartão com refresh e decisão no próprio e-mail; padrão continua o e-mail HTML
