@@ -386,5 +386,5 @@
 
 ## Aprovações: prazo e modal (2026-12-16)
 - ✅ 210 · Prazo da aprovação: o app informa um limite (`expires_at`); ao vencer, o hub marca `expired`, avisa o app e manda e-mail ao solicitante
-- ⬜ 211 · Link da aprovação abre o modal: `data-hub-modal-open` no hub-kit (modal aberto ao carregar) como formato padrão opcional; link do e-mail pode ir direto ao app
-- ⬜ 212 · Actionable Messages (Outlook) opcional no e-mail da aprovação: cartão com refresh e decisão no próprio e-mail; padrão continua o e-mail HTML
+- ✅ 211 · Pedido de aprovação como modal sobre a tela do app (`?hub-approval=<id>`, `hub-approval.js`); `open_in_app=True` faz o botão do e-mail abrir o app com o modal
+- ✅ 212 · Actionable Messages (Outlook) opcional no e-mail da aprovação: cartão com refresh e decisão no próprio e-mail; padrão continua o e-mail HTML

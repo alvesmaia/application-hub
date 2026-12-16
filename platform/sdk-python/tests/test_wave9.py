@@ -169,3 +169,9 @@ def test_approval_request_carries_the_deadline_in_ms() -> None:
         assert "timezone" in str(e)
     else:
         raise AssertionError("a naive datetime must be refused")
+
+
+def test_approval_request_may_open_in_the_app() -> None:
+    ev = outbox.approval_request("ana@x", "p-1", "Compra", link="/demo/pedidos/1", open_in_app=True)
+    assert ev.meta is not None and ev.meta["open_in_app"] is True
+    assert "open_in_app" not in (outbox.approval_request("ana@x", "p-1", "Compra").meta or {})

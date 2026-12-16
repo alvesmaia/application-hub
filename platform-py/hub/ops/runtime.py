@@ -145,7 +145,8 @@ class Engine:
         c = self._cache
         if c and time.monotonic() - c[0] < ttl:
             return c[1]
-        if not self._flight or self._flight.done():
+        loop = asyncio.get_running_loop()  # a read from another loop (a second test client) is never shared
+        if not self._flight or self._flight.done() or self._flight.get_loop() is not loop:
             self._flight = asyncio.create_task(self._refresh())
         if c and max_age is None and c[1]["reachable"]:
             return c[1]  # serves the old one; the refresh finishes in the background

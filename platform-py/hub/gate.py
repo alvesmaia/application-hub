@@ -34,6 +34,7 @@ _PUBLIC_PREFIXES = (
     "/manifest.webmanifest",
     "/offline",
     "/dev/cli/",
+    "/am/approvals/",  # Outlook's approval cards: Entra's token instead of a session (`approval_am_routes`)
 )
 _SAFE = ("GET", "HEAD", "OPTIONS")
 Principal = tuple[dict[str, Any] | None, dict[str, Any] | None]

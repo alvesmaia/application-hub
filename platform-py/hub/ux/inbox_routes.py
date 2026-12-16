@@ -323,15 +323,30 @@ async def inbox_decide(
         return err(400, "Id inválido.")
     if b is None:
         return err(400, "Dados inválidos.")
-    before = (c.inbox.items.get(int(n)) or {}).get("approval") or {}
+    return await decide_item(request, c, int(n), b, background)
+
+
+async def decide_item(
+    request: Request, c: InboxCtx, n: int, b: DecideIn, background: BackgroundTasks
+) -> JSONResponse:
+    """A decision from the Inbox, the request's page or its modal over the app."""
     try:
-        status = await c.decide(request, who_of(request), int(n), b)
+        status = await decide_and_mail(request, c, n, b, background)
     except InboxError as e:
         return err(e.status, e.message)
-    if event := approval_mail.event_after(before.get("stage"), c.inbox.items[int(n)]):
-        # after the response: the e-mail never delays or fails the decision
-        background.add_task(approval_mail.deliver, c.app, int(n), event, str(request.base_url))
     return JSONResponse({"ok": True, "status": status})
+
+
+async def decide_and_mail(
+    request: Request, c: InboxCtx, n: int, b: DecideIn, background: BackgroundTasks
+) -> str:
+    """The decision (raises `InboxError`); the e-mail it calls for goes after the response (it never delays or
+    fails the decision)."""
+    before = (c.inbox.items.get(n) or {}).get("approval") or {}
+    status = await c.decide(request, who_of(request), n, b)
+    if event := approval_mail.event_after(before.get("stage"), c.inbox.items[n]):
+        background.add_task(approval_mail.deliver, c.app, n, event, str(request.base_url))
+    return status
 
 
 @router.get("/api/me/stream")

@@ -73,6 +73,16 @@ def _split_jwt(token: str) -> tuple[str, str, str, dict[str, Any], dict[str, Any
     return h64, c64, s64, header, claims
 
 
+def rs256_ok(jwk: dict[str, Any], signed: bytes, s64: str) -> bool:
+    """RS256 signature of `signed` under an RSA JWK (Entra's signing keys)."""
+    pub = RSAPublicNumbers(int.from_bytes(_b64d(jwk["e"])), int.from_bytes(_b64d(jwk["n"]))).public_key()
+    try:
+        pub.verify(_b64d(s64), signed, PKCS1v15(), SHA256())
+    except Exception:
+        return False
+    return True
+
+
 @dataclass
 class EntraConfig:
     tenant: str
@@ -149,11 +159,8 @@ class EntraConfig:
         key = (await self._keys(False)).get(kid) or (await self._keys(True)).get(kid)
         if not key:
             raise SsoError("Assinatura do login inválida.")
-        pub = RSAPublicNumbers(int.from_bytes(_b64d(key["e"])), int.from_bytes(_b64d(key["n"]))).public_key()
-        try:
-            pub.verify(_b64d(s64), signed, PKCS1v15(), SHA256())
-        except Exception as e:
-            raise SsoError("Assinatura do login inválida.") from e
+        if not rs256_ok(key, signed, s64):
+            raise SsoError("Assinatura do login inválida.")
 
     def _check_claims(self, claims: dict[str, Any], nonce: str) -> None:
         now, tid = int(time.time()), str(claims.get("tid", ""))

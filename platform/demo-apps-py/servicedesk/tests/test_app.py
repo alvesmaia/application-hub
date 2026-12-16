@@ -185,6 +185,9 @@ async def test_approval_flow_through_the_inbox(db_url: str, running: Running) ->
     pend = (await c.get("/servicedesk/api/v1/approvals")).json()
     item = pend["items"][0]
     assert item["inbox_item"] == f"sd-{item['ticket_id']}" and item["requested_by"] == "Ana"
+    out = (await c.get("/servicedesk/_hub/outbox?limit=500", headers=HUB)).json()["events"]
+    (req,) = [e for e in out if e["kind"] == "approval_request"]
+    assert req["meta"]["open_in_app"] is True and "/requests?protocolo=" in req["meta"]["link"]
     url = f"/servicedesk/_hub/approvals/{item['inbox_item']}"
     hdr = {**HUB, "x-hub-user": BOSS}
     # the requester does not decide their own request

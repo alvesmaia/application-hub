@@ -552,6 +552,16 @@ app answers like a decision (`{"status": "expired"}`; 409 if it was already clos
 is retried every minute for a day; 404/422 (an app or SDK that does not take `expire`) are not retried - that app
 reads the status with `approvals.status()`. A request already decided is never expired.
 
+**The request as a modal over the app's screen.** Any app page opened with `?hub-approval=<approval_id>` shows
+that request as the hub's modal (`hub-approval.js`, in the shell): the same card as its page (status, deadline,
+requester, Approve/Reject for whoever may decide, a link to the full page); the decision goes to the hub
+(`POST /approvals/app/{app}/{approval_id}/decide`), never to the app. The app page's CSP reaches only
+`/approvals/app/{its own id}/`; someone who may not see the request (or an unknown id) gets no modal. Closing it
+drops the parameter (after a decision the app's page reloads). With `approval_request(..., open_in_app=True)` (and a
+`link`), the e-mails' button opens `link` with that parameter instead of the request's page in the hub (the
+default). When the hub's admin turns on Outlook Actionable Messages, the pending e-mail also carries a card to decide
+inside Outlook; nothing changes for the app.
+
 **The app's own layout for the "pending" e-mail.** `approval_request(..., mail_subject=…, mail_html=…)` (at most
 200 000 characters) replaces the hub's text for that request's pending e-mails; the hub fills `{{link}}` (the
 stable link below), `{{title}}`, `{{body}}`, `{{requester}}`, `{{app}}`, `{{stage}}`, `{{stage_count}}` (values

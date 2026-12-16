@@ -73,4 +73,4 @@ async def sweep(app: FastAPI, now: int) -> None:
     for n in inbox.expired_to_tell():
         it = inbox.items[n]
         if now - int(it["approval"]["decided_at"]) > RETRY_MS or await tell_app(app, it):
-            inbox.told(n)
+            inbox.merge_approval(n, {"notify": None})

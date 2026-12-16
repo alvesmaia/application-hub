@@ -617,7 +617,7 @@ control characters).
 Notification for the hub Inbox. ``link`` = path of the app itself (``/{id}/…``);
 ``to_users`` (logins) / ``to_roles`` (roles) empty → only whoever caused it (``user``).
 
-### `approval_request(user: str, approval_id: str, title: str, body: str='', link: str='', to_users: list[str] | tuple[str, ...]=(), to_roles: list[str] | tuple[str, ...]=(), level: str='warning', stages: list[dict[str, Any]] | None=None, attachments: list[str] | tuple[str, ...]=(), mail_subject: str='', mail_html: str='', expires_at: datetime | int | None=None) -> Event`
+### `approval_request(user: str, approval_id: str, title: str, body: str='', link: str='', to_users: list[str] | tuple[str, ...]=(), to_roles: list[str] | tuple[str, ...]=(), level: str='warning', stages: list[dict[str, Any]] | None=None, attachments: list[str] | tuple[str, ...]=(), mail_subject: str='', mail_html: str='', expires_at: datetime | int | None=None, open_in_app: bool=False) -> Event`
 
 Approval request: the decision comes back at ``POST /{app}/_hub/approvals/{approval_id}``
 (ver :mod:`hub_sdk.approvals`). ``stages`` (from :func:`hub_sdk.approvals.stage`, at most 10, in order)
@@ -630,6 +630,9 @@ with ``{{link}}`` (the request's page in the hub), ``{{title}}``, ``{{body}}``, 
 empty subject keeps the hub's. The hub still picks the recipients and sends the outcome e-mails.
 ``expires_at`` (an aware ``datetime`` or ms since the epoch, at most a year ahead): past it nobody may decide,
 the hub mails the requester and calls the app's decision endpoint with ``decision="expire"``.
+``open_in_app``: the e-mail's button opens ``link`` (the app's own page) with ``?hub-approval=<approval_id>``,
+where the hub shows the request as a modal over that page; by default it opens the request's page in the hub.
+Any app page opens it the same way with that parameter.
 
 ### `async write(conn: Any, ev: Event) -> str`
 

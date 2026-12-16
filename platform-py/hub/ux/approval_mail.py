@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import secrets
 import time
 from collections.abc import Callable
 from html import escape
@@ -24,6 +25,7 @@ from hub.auth.rbac import permissions
 from hub.connections import mail
 from hub.connections.conn_model import ConnError
 from hub.storage import StorageError
+from hub.ux import approval_am as am
 from hub.ux import approval_flow as flow
 from hub.ux.store import Prefs
 from hub.ux.texts import parse_lang, t, tn
@@ -172,10 +174,21 @@ def default_subject(event: str, it: dict[str, Any], lang: str) -> str:
 
 def request_url(it: dict[str, Any], item_id: int, base: str) -> str:
     """The stable link by the app's own id (`/approvals/app/{app}/{id}`): `i:N` comes back after a restored inbox
-    reissues it, so an old e-mail could open another request; a request without the app's id keeps `i:N`."""
-    if ext := (it["approval"] or {}).get("ext_id"):
+    reissues it, so an old e-mail could open another request; a request without the app's id keeps `i:N`. With
+    `open_in_app` (and a link) it is the app's own page, where the shell opens the request as a modal."""
+    ap = it["approval"] or {}
+    if ap.get("open_in_app") and it["link"] and ap.get("ext_id"):
+        return in_app_url(f"{base.rstrip('/')}{it['link']}", ap["ext_id"])
+    if ext := ap.get("ext_id"):
         return f"{base.rstrip('/')}/approvals/app/{quote(it['app'], safe='')}/{quote(ext, safe='')}"
     return f"{base.rstrip('/')}/approvals/i:{item_id}"
+
+
+def in_app_url(url: str, approval_id: str) -> str:
+    """The app's page with `hub-approval=<id>`: the hub's shell opens the request there as a modal."""
+    head, hash_, frag = url.partition("#")
+    sep = "&" if "?" in head else "?"
+    return f"{head}{sep}hub-approval={quote(approval_id, safe='')}{hash_}{frag}"
 
 
 def message(
@@ -263,8 +276,17 @@ async def deliver(app: FastAPI, item_id: int, event: str, request_base: str = ""
         return
     entry = app.state.gateway.registry.get(it["app"])
     name, base = (str(entry.name) if entry else it["app"]), hub_base(request_base)
+    cards = _cards(app, item_id, event, [e for e, _ in who])
     results = [
-        await _send(conns, event, e, *message(event, it, item_id, base, name, lang)) for e, lang in who
+        await _send(
+            conns,
+            event,
+            e,
+            *_with_card(
+                message(event, it, item_id, base, name, lang), cards.get(e), it, item_id, base, name, lang
+            ),
+        )
+        for e, lang in who
     ]
     app.state.inbox.log_mails(item_id, results)
     failed = [r for r in results if r["status"] >= 300]
@@ -273,6 +295,33 @@ async def deliver(app: FastAPI, item_id: int, event: str, request_base: str = ""
     if results:
         sent, why = len(results) - len(failed), (f"HTTP {failed[-1]['status']}" if failed else "")
         await _audit(app, it, item_id, event, sent, why)
+
+
+def _with_card(
+    mail_: tuple[str, str],
+    ticket: str | None,
+    it: dict[str, Any],
+    item_id: int,
+    base: str,
+    name: str,
+    lang: str,
+) -> tuple[str, str]:
+    """(subject, HTML) plus Outlook's actionable card when the recipient has a ticket (`approval_am`)."""
+    if not ticket:
+        return mail_
+    page = request_url(it, item_id, base)
+    return mail_[0], am.with_card(mail_[1], am.card(it, name, f"{base}/am/approvals/{ticket}", page, lang))
+
+
+def _cards(app: FastAPI, item_id: int, event: str, emails: list[str]) -> dict[str, str]:
+    """A random ticket per recipient of a pending e-mail, kept in the request before sending, when Actionable
+    Messages is on; none otherwise."""
+    if event != "pending" or am.config() is None or not emails:
+        return {}
+    tickets = {e: secrets.token_urlsafe(24) for e in emails}
+    known = dict((app.state.inbox.item(item_id) or {}).get("approval", {}).get("am") or {})
+    app.state.inbox.merge_approval(item_id, {"am": known | {tk: e for e, tk in tickets.items()}})
+    return tickets
 
 
 def spawn(app: FastAPI, item_id: int, event: str) -> None:

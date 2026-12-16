@@ -56,7 +56,8 @@ def csp_with(
             scripts += f" {o(f'{frag}/assets/{file}')}"
     if origin:
         connect = (
-            f"{o(frag)} {o(frag + '/')} {_ws_origin(origin, f'{au}/ws/')} {_ws_origin(origin, f'{au}/ws')}"
+            f"{o(frag)} {o(frag + '/')} {_ws_origin(origin, f'{au}/ws/')} {_ws_origin(origin, f'{au}/ws')} "
+            f"{o(f'/approvals/app/{app}/')}"  # hub-approval.js: this app's own requests as a modal (card, decision)
         )
         forms = (
             f"{o(au)} {o(au + '/')} {o('/logout')} {o('/account/prefs')} {o('/account/notifications/read')}"

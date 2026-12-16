@@ -166,6 +166,7 @@ def approval_request(
     mail_subject: str = "",
     mail_html: str = "",
     expires_at: datetime | int | None = None,
+    open_in_app: bool = False,
 ) -> Event:
     """Approval request: the decision comes back at ``POST /{app}/_hub/approvals/{approval_id}``
     (ver :mod:`hub_sdk.approvals`). ``stages`` (from :func:`hub_sdk.approvals.stage`, at most 10, in order)
@@ -177,7 +178,10 @@ def approval_request(
     ``{{stage}}``, ``{{stage_count}}`` (values HTML-escaped); without ``{{link}}`` the hub appends its button, an
     empty subject keeps the hub's. The hub still picks the recipients and sends the outcome e-mails.
     ``expires_at`` (an aware ``datetime`` or ms since the epoch, at most a year ahead): past it nobody may decide,
-    the hub mails the requester and calls the app's decision endpoint with ``decision="expire"``."""
+    the hub mails the requester and calls the app's decision endpoint with ``decision="expire"``.
+    ``open_in_app``: the e-mail's button opens ``link`` (the app's own page) with ``?hub-approval=<approval_id>``,
+    where the hub shows the request as a modal over that page; by default it opens the request's page in the hub.
+    Any app page opens it the same way with that parameter."""
     if len(attachments) > 10:
         raise ValueError(f"at most 10 attachments per request, got {len(attachments)}")
     if len(mail_html) > MAX_MAIL_HTML:
@@ -191,6 +195,8 @@ def approval_request(
         meta["mail"] = {"subject": _cut(mail_subject, 255), "html": mail_html}
     if expires_at is not None:
         meta["expires_at"] = _ms(expires_at)
+    if open_in_app:
+        meta["open_in_app"] = True
     return Event(
         kind=APPROVAL_REQUEST,
         user=_cut(user, 120),

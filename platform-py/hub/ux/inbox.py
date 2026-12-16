@@ -296,10 +296,13 @@ class InboxStore:
         return [n for n, it in self.items.items() if (it.get("approval") or {}).get("notify")]
 
     @_txn
-    def told(self, item_id: int) -> None:
-        if it := self.items.get(item_id):
-            it["approval"].pop("notify", None)
-            self._save()
+    def merge_approval(self, item_id: int, changes: dict[str, Any]) -> None:
+        """Sets these approval fields (`None` removes one): the expiry's `notify`, the e-mail cards' `am`."""
+        if not (it := self.items.get(item_id)) or not it["approval"]:
+            return
+        kept = {k: v for k, v in (it["approval"] | changes).items() if v is not None}
+        it["approval"] = kept
+        self._save()
 
     @_txn
     def unstick(self, now: int) -> int:

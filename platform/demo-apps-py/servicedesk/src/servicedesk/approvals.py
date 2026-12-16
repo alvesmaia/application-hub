@@ -52,6 +52,7 @@ async def request_approval(
         f"{base('servicedesk')}/requests?protocolo={url_enc(protocol)}",
         to_roles=approver_roles(),
         level="warning",
+        open_in_app=True,  # the e-mail opens the ticket list with the request as the hub's modal over it
     )
     await outbox.write(c, ev)
 

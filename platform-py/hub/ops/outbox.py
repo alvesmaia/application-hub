@@ -72,6 +72,8 @@ def approval_from(ev: dict[str, Any], allow_roles: RoleFilter) -> dict[str, Any]
         return False
     if deadline:
         ap = ap | {"expires_at": deadline}
+    if m.get("open_in_app") is True:  # the e-mail opens the app's link with the request as a modal
+        ap = ap | {"open_in_app": True}
     if tpl := approval_mail.template_of(m.get("mail")):
         ap = ap | {"mail": tpl}
     return ap | {"attachments": ids} if ids else ap

@@ -104,6 +104,32 @@ With a `mail` connection, the hub e-mails the approvers of each stage the reques
 and the requester at the final result. The e-mail links to the request page and has no approve/reject button:
 deciding requires signing in. People with an account can turn it off in their notification preferences.
 
+With `open_in_app=True` (and a `link`), the e-mail's button opens the app's page with the request as a modal over
+it (see below) instead of the hub's request page.
+
+**Outlook cards (optional).** When the admin configures Actionable Messages (`HUB_AM_ORIGINATOR`,
+`HUB_AM_AUDIENCE`, `HUB_AM_TENANT`), the pending e-mail also carries an Adaptive Card: in Outlook (Exchange Online)
+it refreshes when opened - a decided or expired request shows its result - and lets the approver approve or reject
+inside the e-mail. Other clients show the usual e-mail. Setup, once per tenant:
+
+1. In Entra, register an app (single tenant), expose an API (Application ID URI, e.g.
+   `api://auth-am-<guid>/<guid>`), add a scope and pre-authorize the Actionable Messages app
+   `48af08dc-f6d2-435f-b2a7-069abd99c086` for it.
+2. In the Actionable Email Developer Dashboard (https://aka.ms/ActionableMessagesPortal), register a provider:
+   sender = the mail connection's mailbox, target URL = the hub's public HTTPS address, "MsEntra Auth" with that
+   app's id and Application ID URI; scope "Organization" (approved by the tenant's admin).
+3. On the hub: `HUB_AM_ORIGINATOR` = the provider id, `HUB_AM_AUDIENCE` = the Application ID URI, `HUB_AM_TENANT`
+   = the tenant id. Outlook calls `POST /am/approvals/{ticket}`, so the hub must be reachable over HTTPS.
+
+Only the e-mail's own recipient acts (a random ticket per recipient, checked against the Outlook account in Entra's
+token), and the decision follows the Inbox rules for that person's hub account.
+
+## Deadline
+
+`approval_request(..., expires_at=datetime(..., tzinfo=UTC))` (or ms since the epoch, at most a year ahead): past
+it, the request becomes `expired` - nobody decides it, the requester gets an e-mail and the app's decision endpoint
+gets `decision="expire"` (`ApprovalDecision.status == "expired"`, sent by the hub itself, no permission checked).
+
 The app can style the "pending" e-mail:
 
 ```python
@@ -122,6 +148,8 @@ Without `{{link}}` the hub adds its button. Recipients and the final-result e-ma
 - **Sidebar:** `hub_sdk.render.approvals_nav(app_id)` in `AppInfo.nav` opens `/approvals?app=<id>`.
 - **Link from the app:** `approvals.approval_url(approval_id)` gives `/approvals/app/<id>/<approval_id>`, the stable
   page of that request.
+- **Modal over the app:** any app page with `?hub-approval=<approval_id>` opens that request as the hub's modal
+  (status, deadline, Approve/Reject); the decision goes to the hub. Someone who may not see it gets no modal.
 - **JSON:** `GET /api/me/approvals` and `GET /api/me/approvals/{id}` for participants.
 
 Example: the Service Desk sample app (`platform/demo-apps-py/servicedesk`, `approvals.py`) asks a single-step

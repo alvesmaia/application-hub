@@ -11,8 +11,16 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 - Approval deadline: `approval_request(..., expires_at=…)`; past it the request becomes `expired`, the requester
   gets an e-mail and the app's decision endpoint gets `{"decision": "expire"}` (retried for a day). The request's
   page shows the deadline; `approvals.status()` returns `expires_at`.
+- Approval as a modal over the app: `?hub-approval=<approval_id>` on any app page opens the request's card (approve or
+  reject there, in the hub); `approval_request(..., open_in_app=True)` makes the e-mail's button open the app's link
+  that way. The service desk uses it.
+- Outlook Actionable Messages on the approval e-mails (optional, off by default): with `HUB_AM_ORIGINATOR`,
+  `HUB_AM_AUDIENCE` and `HUB_AM_TENANT`, the pending e-mail carries a card that refreshes on open and approves or
+  rejects inside Outlook (`POST /am/approvals/{ticket}`, Entra token + per-recipient ticket).
 
 ### Fixed
+- The runtime probe no longer shares an in-flight daemon read across event loops ("attached to a different loop"
+  on a second test client).
 - Service desk: the requester may approve their own ticket when `HUB_APPROVALS_ALLOW_SELF=1` (the hub's switch).
 
 ## [0.38.0] - 2026-12-16
