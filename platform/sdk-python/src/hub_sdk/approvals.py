@@ -117,3 +117,59 @@ async def upload_attachment(name: str, content: bytes, content_type: str = "appl
     if resp.status >= 300:
         raise _error(resp.status, raw, _retry_after(resp))
     return str(json.loads(raw)["id"])
+
+
+@dataclass(frozen=True)
+class MailStatus:
+    """One e-mail the hub sent about the request: ``event`` = ``pending`` (to an approver of the stage) or
+    ``approved``/``rejected`` (the outcome, to the requester); ``status`` = the hub's HTTP status for the send
+    (202 accepted by Microsoft Graph; 4xx/5xx refused, 503 without a mail connection) and ``error`` its reason."""
+
+    event: str
+    to: str
+    status: int
+    request_id: str = ""  # Graph's request-id, for the tenant's admin
+    error: str = ""
+    at: int = 0  # ms since the epoch
+
+    @property
+    def ok(self) -> bool:
+        return self.status < 300
+
+
+@dataclass(frozen=True)
+class ApprovalStatus:
+    approval_id: str
+    ref: str  # the Inbox item, "i:<id>"
+    status: str  # "pending" | "sending" | "approved" | "rejected" | "error"
+    stage: int | None
+    mails: tuple[MailStatus, ...]
+
+
+async def status(approval_id: str) -> ApprovalStatus:
+    """The app's request as the hub keeps it, with the result of each e-mail sent about it (through the broker,
+    ``GET /_hub/approvals/{approval_id}``). Raises :class:`NotFound` (not published, discarded or another app's),
+    :class:`hub_sdk.storage.StorageError` (401/503) and ``ValueError`` for an invalid id."""
+    if not valid_id(approval_id):
+        raise ValueError(f"approval_id inválido: {approval_id!r} (até 80 de A-Z a-z 0-9 _ . : -)")
+    base, token = os.environ.get("HUB_STORAGE_URL", ""), os.environ.get("HUB_STORAGE_TOKEN", "")
+    if not base or len(token) < 16:
+        raise StorageError(503, "Status indisponível: o app não tem o broker do hub (HUB_STORAGE_URL).")
+    url = f"{base.rstrip('/')}/_hub/approvals/{quote(approval_id, safe='')}"
+    conn, resp = await _call("GET", url, {"Authorization": f"Bearer {token}"}, None, 30.0)
+    try:
+        raw = await asyncio.to_thread(resp.read)
+    finally:
+        conn.close()
+    if resp.status == 404:
+        raise NotFound(approval_id)
+    if resp.status >= 300:
+        raise _error(resp.status, raw, _retry_after(resp))
+    return _status_of(json.loads(raw))
+
+
+def _status_of(d: dict[str, Any]) -> ApprovalStatus:
+    mails = tuple(
+        MailStatus(**{k: m[k] for k in MailStatus.__dataclass_fields__ if k in m}) for m in d["mails"]
+    )
+    return ApprovalStatus(d["approval_id"], d["ref"], d["status"], d.get("stage"), mails)

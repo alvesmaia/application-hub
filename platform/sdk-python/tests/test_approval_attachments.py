@@ -42,6 +42,28 @@ class _Broker(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(out)
 
+    def do_GET(self) -> None:
+        _Broker.seen.append({"path": self.path, "auth": self.headers.get("authorization")})
+        known = self.path == "/_hub/approvals/ct-1"
+        mails = [
+            {"event": "pending", "to": "ana@x", "status": 202, "request_id": "r-1", "error": "", "at": 5},
+            {
+                "event": "approved",
+                "to": "req@x",
+                "status": 502,
+                "request_id": "",
+                "error": "Graph recusou",
+                "at": 9,
+            },
+        ]
+        reply = {"approval_id": "ct-1", "ref": "i:7", "status": "approved", "stage": None, "mails": mails}
+        out = json.dumps(reply if known else {"error": "Pedido de aprovação desconhecido"}).encode()
+        self.send_response(200 if known else 404)
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(out)))
+        self.end_headers()
+        self.wfile.write(out)
+
     @override
     def log_message(self, format: str, *args: Any) -> None:
         pass
@@ -88,3 +110,19 @@ def test_approval_request_carries_the_attachment_ids() -> None:
     assert plain.meta is not None and "attachments" not in plain.meta
     with pytest.raises(ValueError, match="10"):
         outbox.approval_request("ana@x", "ct-3", "Compra", attachments=[ATT_ID] * 11)
+
+
+def test_status_returns_the_request_and_its_mails(broker: None) -> None:
+    st = asyncio.run(approvals.status("ct-1"))
+    assert _Broker.seen[-1]["auth"] == "Bearer " + "t" * 32
+    assert (st.approval_id, st.ref, st.status, st.stage) == ("ct-1", "i:7", "approved", None)
+    pending, done = st.mails
+    assert pending == approvals.MailStatus("pending", "ana@x", 202, "r-1", "", 5)
+    assert done.status == 502 and done.error == "Graph recusou" and not done.ok and pending.ok
+
+
+def test_status_of_an_unknown_request_raises_not_found(broker: None) -> None:
+    with pytest.raises(approvals.NotFound):
+        asyncio.run(approvals.status("nao-existe"))
+    with pytest.raises(ValueError):
+        asyncio.run(approvals.status("id inválido/../x"))

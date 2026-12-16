@@ -382,3 +382,4 @@
   - ✅ textos, docs, testes, E2E, ui-sweep, carga
 - ✅ 207 · `hub docs`: índice, tópico, busca e cópia da doc do hub em uso (mesma fonte do /developers)
 - ✅ 208 · Recibo do outbox (publicado/descartado + motivo) e do e-mail (`MailReceipt`)
+- ✅ 209 · Status dos e-mails da aprovação (pendente aos aprovadores, conclusão ao solicitante) para o app

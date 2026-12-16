@@ -22,6 +22,7 @@ from hub.ux import approval_flow as flow
 from hub.ux.texts import ago
 
 MAX_ITEMS = 5000
+MAX_MAIL_LOG = 200  # approval e-mail results kept per request
 ACCESS_PENDING_MAX = 5
 ACCESS_COOLDOWN_MS = 24 * 3600 * 1000
 OPEN = ("pending", "sending", "error")
@@ -218,6 +219,24 @@ class InboxStore:
 
     def item(self, item_id: int) -> dict[str, Any] | None:
         return self.items.get(item_id)
+
+    def approval_of_app(self, app: str, ext_id: str) -> dict[str, Any] | None:
+        """The app's request with its own id (`approval_id`); the newest one when the id was reused."""
+        mine = [
+            i
+            for i in self.items.values()
+            if i["app"] == app and (i["approval"] or {}).get("ext_id") == ext_id
+        ]
+        return max(mine, key=lambda i: int(i["id"])) if mine else None
+
+    @_txn
+    def log_mails(self, item_id: int, entries: list[dict[str, Any]]) -> None:
+        """Result of each approval e-mail (`approval_mail.deliver`); the newest `MAX_MAIL_LOG` stay."""
+        it = self.items.get(item_id)
+        if it is None or not it["approval"] or not entries:
+            return
+        it["approval"]["mails"] = [*it["approval"].get("mails", []), *entries][-MAX_MAIL_LOG:]
+        self._save()
 
     @_txn
     def push(self, item: dict[str, Any]) -> int:

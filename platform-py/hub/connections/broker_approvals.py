@@ -5,7 +5,7 @@ broker token may upload; the audit keeps the name and size, never the content.""
 
 from __future__ import annotations
 
-from typing import cast
+from typing import TYPE_CHECKING, Any, cast
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, Response
@@ -25,6 +25,9 @@ from hub.connections.broker_ctx import (
 )
 from hub.storage import Body, StorageError
 from hub.ux import approval_files as files
+
+if TYPE_CHECKING:
+    from hub.ux.inbox import InboxStore
 
 router = APIRouter()
 
@@ -76,3 +79,31 @@ async def upload_attachment(request: Request, name: str = "", b: BrokerCtx = Dep
         return storage_fail(e)
     await c.record("Aprovações: anexo enviado", shown)
     return JSONResponse(att, status_code=201)
+
+
+def status_view(it: dict[str, Any]) -> dict[str, Any]:
+    ap = it["approval"]
+    return {
+        "approval_id": ap["ext_id"],
+        "ref": f"i:{it['id']}",
+        "status": ap["status"],
+        "stage": ap.get("stage"),
+        "mails": ap.get("mails", []),
+    }
+
+
+@router.get("/_hub/approvals/{approval_id}")
+async def approval_status(request: Request, approval_id: str, b: BrokerCtx = Depends(bctx)) -> Response:
+    """The app's own request: its state and the result of each e-mail the hub sent about it."""
+    owner = await b.store.token_owner(bearer(request))
+    if owner is None:
+        return fail(401, "Token do broker ausente ou inválido.")
+    inbox = cast("InboxStore | None", request.app.state.inbox)
+    if inbox is None:
+        return fail(503, "Aprovações indisponíveis neste hub.")
+    it = inbox.approval_of_app(owner[0], approval_id)
+    if it is None:
+        return fail(
+            404, f"Pedido de aprovação desconhecido para o app {owner[0]}: {clip(approval_id, 80)!r}."
+        )
+    return JSONResponse(status_view(it))

@@ -90,6 +90,22 @@ Stores one file in the hub for an approval request; returns its id (``att_…``)
 ``approval_request(attachments=[...])``. Raises :class:`hub_sdk.storage.StorageError` (400 bad name, 413 too
 large, 429 too many uploads waiting for a request, 503 broker or object store unavailable).
 
+### class `MailStatus`
+
+One e-mail the hub sent about the request: ``event`` = ``pending`` (to an approver of the stage) or
+``approved``/``rejected`` (the outcome, to the requester); ``status`` = the hub's HTTP status for the send
+(202 accepted by Microsoft Graph; 4xx/5xx refused, 503 without a mail connection) and ``error`` its reason.
+
+- `ok() -> bool`
+
+### class `ApprovalStatus`
+
+### `async status(approval_id: str) -> ApprovalStatus`
+
+The app's request as the hub keeps it, with the result of each e-mail sent about it (through the broker,
+``GET /_hub/approvals/{approval_id}``). Raises :class:`NotFound` (not published, discarded or another app's),
+:class:`hub_sdk.storage.StorageError` (401/503) and ``ValueError`` for an invalid id.
+
 ## `hub_sdk.assets`
 
 The app's own files for the browser (fonts, images) - adapting an existing app keeps them.

@@ -137,6 +137,8 @@ def test_final_outcome_mails_the_requester(hub: TestClient) -> None:
     assert r.json()["status"] == "approved"
     assert sent_to(fg) == [("req@fora.com", "Pedido aprovado: Férias")]
     assert "boas férias" in fg.sent[0][1]["message"]["body"]["content"]
+    (kept,) = inbox_of(hub).items[item]["approval"]["mails"]  # the app reads it at GET /_hub/approvals/ap-f
+    assert (kept["event"], kept["to"], kept["status"]) == ("approved", "req@fora.com", 202)
 
 
 async def test_outbox_ingest_mails_the_first_stage(hub: TestClient) -> None:

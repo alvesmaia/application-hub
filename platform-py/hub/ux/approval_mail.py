@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import time
 from collections.abc import Callable
 from html import escape
 from typing import Any
@@ -29,6 +30,7 @@ from hub.ux.texts import parse_lang, t, tn
 
 log = logging.getLogger("hub.approval_mail")
 MAX_MAILS = 50
+NO_MAIL = "sem conexão de e-mail no hub"
 FALLBACK_BASE = "http://localhost:8090"  # no HUB_PUBLIC_URL and no request (outbox ingest): the dev address
 _BUTTON = (
     "display:inline-block;padding:10px 18px;border-radius:6px;background:#1f6f54;color:#ffffff;"
@@ -230,25 +232,47 @@ async def _audit(app: FastAPI, it: dict[str, Any], item_id: int, event: str, sen
     await app.state.admin.audit("plataforma", title, detail, icon="users")
 
 
+def _entry(event: str, to: str, status: int, request_id: str = "", error: str = "") -> dict[str, Any]:
+    at = int(time.time() * 1000)
+    return {"event": event, "to": to, "status": status, "request_id": request_id, "error": error, "at": at}
+
+
+async def _send(conns: Any, event: str, email: str, subject: str, html: str) -> dict[str, Any]:
+    """One e-mail; its result (HTTP status, Graph's request-id or the reason), never raised."""
+    try:
+        sent = await mail.send(conns, mail.MailMessage(to=[email], subject=subject, html=html))
+    except (ConnError, StorageError) as e:
+        return _entry(event, email, e.status, error=str(e)[:200])
+    except ValueError as e:
+        return _entry(event, email, 400, error=str(e)[:200])
+    except httpx.HTTPError as e:
+        return _entry(event, email, 502, error=type(e).__name__)
+    return _entry(event, email, 202, sent["request_id"])
+
+
 async def deliver(app: FastAPI, item_id: int, event: str, request_base: str = "") -> None:
-    """Sends `event`'s e-mails for the request (one message per person); skipped when there is no mail connection.
-    Errors are logged and audited (kind only, no addresses or secrets), never raised."""
+    """Sends `event`'s e-mails for the request (one message per person) and keeps each result in the request
+    (`approval.mails`, read by the app at `GET /_hub/approvals/{id}`). Without a mail connection each recipient
+    gets a 503 entry. Errors are logged and audited (kind only, no addresses or secrets), never raised."""
     conns, it = app.state.conns, app.state.inbox.item(item_id)
-    if it is None or mail.mail_connection(conns) is None:
+    if it is None:
+        return
+    who = await _who(app, it, event)
+    if mail.mail_connection(conns) is None:
+        app.state.inbox.log_mails(item_id, [_entry(event, e, 503, error=NO_MAIL) for e, _ in who])
         return
     entry = app.state.gateway.registry.get(it["app"])
     name, base = (str(entry.name) if entry else it["app"]), hub_base(request_base)
-    sent, failed = 0, ""
-    for email, lang in await _who(app, it, event):
-        subject, html = message(event, it, item_id, base, name, lang)
-        try:
-            await mail.send(conns, mail.MailMessage(to=[email], subject=subject, html=html))
-            sent += 1
-        except (ConnError, StorageError, ValueError, httpx.HTTPError) as e:
-            failed = type(e).__name__
-            log.warning("approval e-mail for i:%s (%s) not sent: %s", item_id, event, failed)
-    if sent or failed:
-        await _audit(app, it, item_id, event, sent, failed)
+    results = [
+        await _send(conns, event, e, *message(event, it, item_id, base, name, lang)) for e, lang in who
+    ]
+    app.state.inbox.log_mails(item_id, results)
+    failed = [r for r in results if r["status"] >= 300]
+    for r in failed:
+        log.warning("approval e-mail for i:%s (%s) not sent: HTTP %s", item_id, event, r["status"])
+    if results:
+        sent, why = len(results) - len(failed), (f"HTTP {failed[-1]['status']}" if failed else "")
+        await _audit(app, it, item_id, event, sent, why)
 
 
 def spawn(app: FastAPI, item_id: int, event: str) -> None:

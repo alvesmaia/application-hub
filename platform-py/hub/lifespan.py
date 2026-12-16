@@ -103,6 +103,7 @@ async def _start_broker(app: FastAPI) -> Any:
             app.state.admin,
             app.state.gateway.opts.user_sig_key or user_sig_key(),
             app.state.approval_files,
+            app.state.inbox,
         ),
         app.state.broker_addr,
     )

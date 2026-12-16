@@ -533,6 +533,16 @@ account › Notification preferences › Approvals › E-mail). The e-mail links
 and carries **no** approve/reject action (deciding requires signing in); its language is the person's hub
 language, else pt-BR. Each send (or failure) is audited with the count, never the addresses or the body.
 
+**Status of the request and its e-mails (for the app).** The hub keeps, in the request, the result of each e-mail
+(pending to an approver, outcome to the requester): `{"event": "pending"|"approved"|"rejected", "to", "status",
+"request_id", "error", "at"}` - `status` is the same HTTP status `POST /_hub/mail` would answer (202 = Microsoft
+Graph accepted it; 502 Graph refused; 503 no mail connection, one entry per recipient), `request_id` is Graph's
+`request-id`; the newest 200 stay. The app reads its own request on the broker, `GET /_hub/approvals/{approval_id}`
+(broker token) → `{"approval_id", "ref": "i:<id>", "status", "stage", "mails": [...]}`; another app's or an
+unknown id → **404**. SDK: `await hub_sdk.approvals.status(approval_id)` → `ApprovalStatus(approval_id, ref,
+status, stage, mails)` with `MailStatus(event, to, status, request_id, error, at, ok)`; `NotFound` for 404.
+The entries carry the recipients' addresses (role members included): the app sees who the hub e-mailed.
+
 **The app's own layout for the "pending" e-mail.** `approval_request(..., mail_subject=…, mail_html=…)` (at most
 200 000 characters) replaces the hub's text for that request's pending e-mails; the hub fills `{{link}}` (the
 stable link below), `{{title}}`, `{{body}}`, `{{requester}}`, `{{app}}`, `{{stage}}`, `{{stage_count}}` (values

@@ -7,6 +7,11 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- Approval e-mail status: the hub keeps the result of each e-mail about a request - pending to the approvers and
+  the outcome to the requester - with the HTTP status, Graph's `request-id` and the reason; the app reads it on
+  the broker (`GET /_hub/approvals/{approval_id}`) or with `hub_sdk.approvals.status(approval_id)`.
+
 ## [0.37.0] - 2026-12-16
 
 ### Added

@@ -35,6 +35,7 @@ from hub.connections.sql import SQL_KINDS, SqlBackend, SqlError, sql_hash
 from hub.connections.store import ConnError, ConnStore, link_policy
 from hub.storage import Body, StorageError, clean_file
 from hub.ux.approval_files import ApprovalFiles
+from hub.ux.inbox import InboxStore
 
 router = APIRouter()
 
@@ -254,12 +255,18 @@ async def not_found(request: Request, exc: Any) -> Response:
 
 
 def build_broker(
-    store: ConnStore, admin: AdminStore, key: bytes, files: ApprovalFiles | None = None
+    store: ConnStore,
+    admin: AdminStore,
+    key: bytes,
+    files: ApprovalFiles | None = None,
+    inbox: InboxStore | None = None,
 ) -> FastAPI:
-    """`files`: where approval attachments go (`/_hub/approvals/attachments`); `None` refuses them (503)."""
+    """`files`: where approval attachments go (`/_hub/approvals/attachments`); `None` refuses them (503).
+    `inbox`: where the app reads its requests' status (`GET /_hub/approvals/{id}`); `None` answers 503."""
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.broker = b = BrokerCtx(store, admin, key)
     app.state.approval_files = files
+    app.state.inbox = inbox if inbox is not None else (files.inbox if files else None)
     app.middleware("http")(b.source_guard)
     app.include_router(router)
     app.include_router(broker_mail.router)
