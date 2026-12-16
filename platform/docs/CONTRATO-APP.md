@@ -1012,8 +1012,10 @@ attributes - none of them serves JavaScript.
 HTTP request (`x-hub-user` + `x-hub-user-sig`, `x-hub-env`, `x-hub-base`,
 `x-hub-locale`; the browser's `hub_*` cookies and `x-hub-*` headers never pass). It requires `Origin` equal to
 `Host` (403 otherwise - WebSocket has no CORS); up to `HUB_WS_MAX_PER_USER` (8) sockets per user and
-app (429); message up to `HUB_WS_MAX_MESSAGE_KB` (256); the hub sends no *ping* of its own and closes the
-socket when the browser sends nothing for `HUB_WS_IDLE_SECS` (60 s; `data-hub-ws` reconnects); maximum duration `HUB_WS_MAX_SECS` (900 s = validity of the
+app (429); message up to `HUB_WS_MAX_MESSAGE_KB` (256); dead peers are found by the protocol
+*ping* (every 20 s towards the browser and towards the app; it also keeps proxies such as Cloudflare from timing out),
+and a socket with no message in **either** direction for `HUB_WS_IDLE_SECS` (60 s) is closed (`data-hub-ws`
+reconnects) - a feed that only pushes to the browser stays open; maximum duration `HUB_WS_MAX_SECS` (900 s = validity of the
 `x-hub-user` signature) → closes with 1012 and `data-hub-ws` reconnects, going through the
 session again. An open socket does not hold up blue/green: when the old container stops, it closes and the
 client reconnects to the new one. The app's page CSP allows `connect-src ws(s)://<hub>/apps/{id}/ws/`.

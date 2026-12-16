@@ -285,6 +285,19 @@ def ws_upstream() -> Iterator[int]:
         except WebSocketDisconnect:
             return
 
+    @up.websocket("/ativos/ws/feed")
+    async def feed(ws: WebSocket) -> None:  # pushes only: the browser never sends anything
+        await ws.accept()
+        for i in range(6):
+            await asyncio.sleep(0.4)
+            await ws.send_text(f"tick:{i}")
+        await asyncio.sleep(30)
+
+    @up.websocket("/ativos/ws/quiet")
+    async def quiet(ws: WebSocket) -> None:  # no traffic either way
+        await ws.accept()
+        await asyncio.sleep(30)
+
     port = _free_port()
     server = uvicorn.Server(uvicorn.Config(up, host="127.0.0.1", port=port, log_level="error"))
     t = threading.Thread(target=server.run, daemon=True)
@@ -311,6 +324,36 @@ def test_websocket_echo(ws_upstream: int) -> None:
         c.websocket_connect("/apps/ativos/ws/echo", headers={"origin": "http://evil"}),
     ):
         pass
+
+
+def _ws_client(port: int, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    monkeypatch.setenv("HUB_WS_IDLE_SECS", "1")
+    reg = Registry([AppEntry("ativos", "Ativos", f"http://127.0.0.1:{port}")])
+    return client_for(create_app(gateway=Gateway(reg, GwOptions(user_sig_key=KEY))))
+
+
+WS_HDRS = {"origin": "http://testserver", "cookie": f"hub_session={SESSION}"}
+
+
+def test_websocket_that_only_receives_is_not_idle(ws_upstream: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Server-push feeds (the browser only listens) used to drop every HUB_WS_IDLE_SECS: the idle clock only
+    # counted the browser's messages. Liveness of the peers is the protocol ping (uvicorn and websockets).
+    c = _ws_client(ws_upstream, monkeypatch)
+    with c.websocket_connect("/apps/ativos/ws/feed", headers=WS_HDRS) as ws:
+        assert [ws.receive_text() for _ in range(6)] == [f"tick:{i}" for i in range(6)]  # 2.4 s > idle 1 s
+
+
+def test_websocket_without_traffic_either_way_closes_on_idle(
+    ws_upstream: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    c = _ws_client(ws_upstream, monkeypatch)
+    started = time.monotonic()
+    with (
+        c.websocket_connect("/apps/ativos/ws/quiet", headers=WS_HDRS) as ws,
+        pytest.raises(WebSocketDisconnect),
+    ):
+        ws.receive_text()
+    assert time.monotonic() - started < 5
 
 
 def test_websocket_in_hub_dev(ws_upstream: int, tmp_path: Any) -> None:

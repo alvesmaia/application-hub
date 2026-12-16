@@ -123,7 +123,7 @@ are set in Administração › Variáveis. Values marked "secret - never commit"
 | `HUB_UPSTREAM_IDLE_SECS` | `60` | Idle timeout of upstream connections. |
 | `HUB_WS_MAX_PER_USER` | `8` | WebSockets per user. |
 | `HUB_WS_MAX_MESSAGE_KB` | `256` | Maximum WebSocket message size. |
-| `HUB_WS_IDLE_SECS` | `60` | Closes a WebSocket when the browser sends nothing for this long (no hub ping). |
+| `HUB_WS_IDLE_SECS` | `60` | Closes a WebSocket with no message in either direction for this long (liveness: protocol ping every 20 s). |
 | `HUB_WS_MAX_SECS` | `900` | Maximum WebSocket lifetime. |
 | `HUB_BROKER_ADDR` | (empty = off) | Listen address of the storage broker (e.g. `0.0.0.0:8081`); `off` disables it. |
 | `HUB_BROKER_PUBLIC_URL` | `http://hub-web:8081` | Broker URL given to the apps (`HUB_STORAGE_URL`). |

@@ -7,6 +7,10 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+- App WebSockets that only push to the browser (live feeds) no longer drop every `HUB_WS_IDLE_SECS`: the idle clock
+  now counts messages in both directions, and dead peers are found by the protocol ping (20 s).
+
 ## [0.35.0] - 2026-12-15
 
 ### Added

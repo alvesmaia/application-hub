@@ -116,23 +116,41 @@ async def proxy_ws(gw: Gateway, ws: WebSocket, app_id: str, rest: str) -> None:
             del _CONNS[slot]
 
 
-async def _client_to_upstream(ws: WebSocket, up: websockets.ClientConnection, idle: int) -> None:
+class _Activity:
+    """Last message in either direction. Peer liveness is the protocol ping (uvicorn towards the browser,
+    websockets towards the app, 20 s each); this only closes a socket with no traffic at all."""
+
+    def __init__(self) -> None:
+        self.moved = asyncio.Event()
+
+    def touch(self) -> None:
+        self.moved.set()
+
+    async def idle_for(self, idle: int) -> None:
+        while True:
+            try:
+                await asyncio.wait_for(self.moved.wait(), idle)
+            except TimeoutError:
+                return
+            self.moved.clear()
+
+
+async def _client_to_upstream(ws: WebSocket, up: websockets.ClientConnection, seen: _Activity) -> None:
     while True:
-        try:
-            msg = await asyncio.wait_for(ws.receive(), idle)
-        except TimeoutError:
-            return
+        msg = await ws.receive()
         if msg["type"] == "websocket.disconnect":
             return
+        seen.touch()
         if (t := msg.get("text")) is not None:
             await up.send(t)
         elif (b := msg.get("bytes")) is not None:
             await up.send(b)
 
 
-async def _upstream_to_client(ws: WebSocket, up: websockets.ClientConnection) -> None:
+async def _upstream_to_client(ws: WebSocket, up: websockets.ClientConnection, seen: _Activity) -> None:
     try:
         async for m in up:
+            seen.touch()
             if isinstance(m, str):
                 await ws.send_text(m)
             else:
@@ -142,10 +160,11 @@ async def _upstream_to_client(ws: WebSocket, up: websockets.ClientConnection) ->
 
 
 async def _pump(ws: WebSocket, up: websockets.ClientConnection, idle: int, max_life: int) -> None:
-    started = time.monotonic()
+    started, seen = time.monotonic(), _Activity()
     tasks = [
-        asyncio.ensure_future(_client_to_upstream(ws, up, idle)),
-        asyncio.ensure_future(_upstream_to_client(ws, up)),
+        asyncio.ensure_future(_client_to_upstream(ws, up, seen)),
+        asyncio.ensure_future(_upstream_to_client(ws, up, seen)),
+        asyncio.ensure_future(seen.idle_for(idle)),
     ]
     try:
         await asyncio.wait(tasks, timeout=max_life, return_when=asyncio.FIRST_COMPLETED)

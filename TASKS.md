@@ -372,3 +372,4 @@
 - ✅ 202 · Validação completa: E2E inteiro + ui-sweep (instância padrão) e E2E da liberação do solicitante (instância com a chave)
 - ✅ 203 · CONTRATO-APP: tirar proteções que o hub não tem (ping WS, teto de buffer, hosts Graph)
 - ✅ 204 · Inbox: limite por app e por destinatário (429), configurável
+- ✅ 205 · WebSocket: inatividade conta tráfego nos dois sentidos (feed só de envio não cai)
