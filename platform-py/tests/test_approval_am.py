@@ -20,6 +20,7 @@ from fastapi.testclient import TestClient
 from test_mail import MAIL, FakeGraph, use_graph
 
 from hub.ux import approval_am as am
+from hub.ux import approval_flow as flow
 from hub.ux import approval_mail
 from hub.ux.inbox import approval_of, item_of
 
@@ -187,3 +188,38 @@ def test_only_the_emails_recipient_decides(hub: TestClient, am_on: None) -> None
 
 def test_off_the_route_answers_404(hub: TestClient) -> None:
     assert hub.post("/am/approvals/qualquer", json={"decision": "approve"}).status_code == 404
+
+
+def test_staged_the_next_stage_gets_its_card_and_the_first_loses_the_buttons(
+    hub: TestClient, am_on: None
+) -> None:
+    assert hub.post("/api/admin/connections", json={**MAIL, "bindings": []}).status_code < 300
+    fg = FakeGraph()
+    use_graph(hub, fg)
+    stages = [{"approvers": [{"user": ME}]}, {"approvers": [{"user": "dois@fora.com"}]}]
+    ap = flow.staged_approval(approval_of("sd-2"), stages)
+    it = item_of(
+        "approval", "servicedesk", "Compra em etapas", by="req@fora.com", source="sd:e2", approval=ap
+    )
+    n = int(hub.app.state.inbox.push(it))  # type: ignore[attr-defined]
+    tm.run(approval_mail.deliver(hub.app, n, "pending"))  # type: ignore[arg-type]
+    tk, auth = ticket_of(fg), {"authorization": f"Bearer {token()}"}
+    r = hub.post(f"/am/approvals/{tk}", json={"decision": "approve", "comment": ""}, headers=auth)
+    assert r.status_code == 200, r.text
+    assert hub.app.state.inbox.items[n]["approval"]["stage"] == 1  # type: ignore[attr-defined]
+    for card in (r.json(), hub.post(f"/am/approvals/{tk}", content="", headers=auth).json()):
+        assert not any(a["type"] == "Action.Http" for a in card["actions"])  # stage 1 done: no buttons
+    to = fg.sent[-1][1]["message"]["toRecipients"][0]["emailAddress"]["address"]
+    assert to == "dois@fora.com" and "adaptivecard" in sent_html(fg)  # stage 2 gets its own card
+
+
+def test_the_card_says_the_stage_and_who_decided_only_at_the_end() -> None:
+    stages = [{"approvers": [{"user": ME}]}, {"approvers": [{"user": "dois@fora.com"}]}]
+    ap = flow.staged_approval(approval_of("sd-3"), stages) or {}
+    it = item_of("approval", "servicedesk", "Compra", by="req@fora.com", approval=ap)
+    it["approval"] |= {"stage": 1, "decided_by": ME}  # stage 1 decided, stage 2 waiting
+    text = json.dumps(am.card(it, "SD", "https://h/am/x", "https://h/p", "pt-BR"), ensure_ascii=False)
+    assert "Etapa 2 de 2 · Aguardando decisão" in text and "Decidido por" not in text
+    it["approval"] |= {"status": "approved"}
+    done = json.dumps(am.card(it, "SD", "https://h/am/x", "https://h/p", "pt-BR"), ensure_ascii=False)
+    assert f"Aprovado · Decidido por {ME}" in done

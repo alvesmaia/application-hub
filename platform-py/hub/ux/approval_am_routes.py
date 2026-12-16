@@ -14,8 +14,8 @@ from fastapi.responses import JSONResponse, Response
 from hub.gate import _set_principal
 from hub.ux import approval_am as am
 from hub.ux import approval_mail
-from hub.ux.inbox import InboxError
-from hub.ux.inbox_routes import DecideIn, InboxCtx, ctx, decide_and_mail
+from hub.ux.inbox import InboxError, can_decide
+from hub.ux.inbox_routes import DecideIn, InboxCtx, ctx, decide_and_mail, who_of
 
 router = APIRouter()
 
@@ -53,9 +53,8 @@ def _card(request: Request, c: InboxCtx, n: int, ticket: str) -> Response:
     entry = request.app.state.gateway.registry.get(it["app"])
     base = approval_mail.hub_base(str(request.base_url))
     page = approval_mail.request_url(it, n, base)
-    body = am.card(
-        it, str(entry.name) if entry else it["app"], f"{base}/am/approvals/{ticket}", page, request.state.lang
-    )
+    name, decides = str(entry.name) if entry else it["app"], can_decide(it, who_of(request))
+    body = am.card(it, name, f"{base}/am/approvals/{ticket}", page, request.state.lang, decides)
     return JSONResponse(body, headers={"CARD-UPDATE-IN-BODY": "true"})
 
 

@@ -52,8 +52,18 @@ def config() -> AmConfig | None:
 
 
 def _status_text(ap: dict[str, Any], lang: str) -> str:
+    """The result and who decided it; while waiting, the stage it waits on (a staged request)."""
     text = t(_STATUS.get(ap["status"], "inbox.pending"), lang)
-    return f"{text} · {tn('inbox.decided_by', ap['decided_by'], lang)}" if ap.get("decided_by") else text
+    if ap["status"] in _STATUS:
+        return f"{text} · {tn('inbox.decided_by', ap['decided_by'], lang)}" if ap.get("decided_by") else text
+    if stages := ap.get("stages"):
+        stage = (
+            t("approvals.stage_of", lang)
+            .replace("{x}", str(ap["stage"] + 1))
+            .replace("{n}", str(len(stages)))
+        )
+        return f"{stage} · {text}"
+    return text
 
 
 def _decide_action(title: str, url: str, decision: str) -> dict[str, Any]:
@@ -69,10 +79,13 @@ def _decide_action(title: str, url: str, decision: str) -> dict[str, Any]:
     }
 
 
-def card(it: dict[str, Any], app_name: str, action_url: str, page_url: str, lang: str) -> dict[str, Any]:
-    """The request's card: what it is, its status, and Approve/Reject while it waits for a decision."""
+def card(
+    it: dict[str, Any], app_name: str, action_url: str, page_url: str, lang: str, decides: bool = True
+) -> dict[str, Any]:
+    """The request's card: what it is, its status, and Approve/Reject while it waits for this person's decision
+    (`decides`: false once their stage is past, e.g. a staged request on its next stage)."""
     ap, cfg = it["approval"], config()
-    open_ = ap["status"] in ("pending", "error")
+    open_ = decides and ap["status"] in ("pending", "error")
     body: list[dict[str, Any]] = [
         {"type": "TextBlock", "text": it["title"], "weight": "bolder", "size": "medium", "wrap": True},
         {
