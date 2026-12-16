@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-16
+
 ### Added
 - Approval deadline: `approval_request(..., expires_at=…)`; past it the request becomes `expired`, the requester
   gets an e-mail and the app's decision endpoint gets `{"decision": "expire"}` (retried for a day). The request's
