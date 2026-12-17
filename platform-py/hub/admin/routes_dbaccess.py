@@ -128,7 +128,7 @@ async def dbaccess_page(request: Request, c: AdminCtx) -> Response:
                          "until_text": a["until"].strftime("%d/%m/%Y") if a["until"] else "-"})  # fmt: skip
     meta = dumps({"roles": [], "apps": [], "dbs": dbs, "hub_db": hub_db,
                   "users": [{"id": u["id"], "name": u["name"], "email": u["email"]} for u in users.values() if u["active"]]})  # fmt: skip
-    return c.render(request, "admin_dbaccess.html", "Acesso", "Database access",
+    return c.render(request, "admin_dbaccess.html", "Access", "Database access",
                     "Contas só de leitura para dashboards e clientes SQL, por host e porta, com TLS.",
                     rows=rows, conn=conn_info(request), meta=meta, problem=problem, has_dbs=bool(dbs or hub_db))  # fmt: skip
 

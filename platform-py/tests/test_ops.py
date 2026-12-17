@@ -852,7 +852,7 @@ def test_forbidden_page_is_inside_the_shell_and_loader_text(hub: TestClient) -> 
     reader = add_user(hub, "leitor-f7a", ["Leitor"])
     r = reader.get("/admin/users")
     assert r.status_code == 403
-    assert 'class="page-title">Acesso negado<' in r.text and 'class="eyebrow">Acesso<' in r.text
+    assert 'class="page-title">Acesso negado<' in r.text and 'class="eyebrow">Access<' in r.text
     assert 'id="app-root"' in r.text
     page = hub.get("/apps/inventory")
     assert page.status_code == 200 and "Preparando sua aplicação" in page.text

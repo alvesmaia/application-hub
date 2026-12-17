@@ -67,7 +67,7 @@ test('consentimento OAuth: aprovar, usar o /mcp, ver e revogar em Apps autorizad
   await page.goto('/');
   await page.locator('details.hub-user-menu > summary').click();
   await page.locator('.hub-user-popover').getByRole('link', { name: 'Minha conta' }).click();
-  await page.locator('nav.hub-tabbar').getByRole('link', { name: 'Acessos' }).click();
+  await page.locator('nav.hub-tabbar').getByRole('link', { name: 'Access' }).click();
   await expect(page).toHaveURL(/\/account\/access$/);
   const row = page.locator('[data-oauth-grant]', { hasText: `Langdock E2E ${RUN}` });
   await expect(row).toBeVisible();

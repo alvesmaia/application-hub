@@ -122,7 +122,7 @@ test.describe('celular 390×844', () => {
     await page.locator('.hub-drawer-backdrop').dispatchEvent('click');
     await expect(rail).toBeHidden();
     await burger.click();
-    await rail.getByRole('link', { name: 'Aplicações', exact: true }).click();
+    await rail.getByRole('link', { name: 'Applications', exact: true }).click();
     await expect(page).toHaveURL(/\/applications$/);
     await expect(page.locator('#hub-rail')).toBeHidden();
     await noHorizontalOverflow(page);

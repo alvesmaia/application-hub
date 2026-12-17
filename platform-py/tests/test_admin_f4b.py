@@ -19,7 +19,7 @@ def hub(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
 
 def test_admin_landing_settings_and_menu_by_permission(hub: TestClient) -> None:
     r = hub.get("/admin")
-    assert r.status_code == 200 and "Configurações da plataforma" in r.text
+    assert r.status_code == 200 and "Platform settings" in r.text
     assert 'id="hub-admin-menu"' in r.text and "Cofre de segredos" in r.text
     tech = add_user(hub, "tech", ["Power User"])
     assert tech.get("/admin").status_code == 200

@@ -424,3 +424,4 @@
 - ✅ 236 · Página e item do menu passam a "App settings" em todos os idiomas
 - ✅ 237 · Implantações passa a "Deployments" no título e no menu, em todos os idiomas
 - ✅ 238 · Users and roles (Users, Roles, Database access), Tasks, Health, Logs and audit (Logs, Audit) em inglês em todos os idiomas: menu, título e abas
+- ✅ 239 · Todas as telas do hub em inglês em qualquer idioma: grupos e itens do menu, título, eyebrow e abas (portal do desenvolvedor fora)

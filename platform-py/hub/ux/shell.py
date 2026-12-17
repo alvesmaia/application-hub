@@ -3,44 +3,19 @@
 from __future__ import annotations
 
 import json
-from copy import deepcopy
 from functools import cache
 from pathlib import Path
 from typing import Any, cast
 
-from hub.ux.texts import _LANGS, _table, t, tr
+from hub.ux.texts import _LANGS, _table
 
 _WEB = Path(__file__).parent.parent / "web"
-# menu labels translated by key (the rest come from the catalog)
-_KEYED = {
-    "Início": "shell.home",
-    "Aplicações": "shell.apps",
-    "Status": "shell.status",
-    "Inbox": "shell.inbox",
-}
-
-
-_GROUPS = {"Operação": ("Operations",), "Governança": ("Governance",)}
-
-
-def label(text: str, lang: str) -> str:
-    if text in _KEYED:
-        return t(_KEYED[text], lang)
-    if text in _GROUPS and lang in _LANGS[1:]:
-        return _GROUPS[text][_LANGS.index(lang) - 1]
-    return tr(text, lang)
 
 
 @cache
 def nav_for(lang: str) -> dict[str, Any]:
     nav = cast(dict[str, Any], json.loads((_WEB / "nav.json").read_text(encoding="utf-8")))
-    nav = deepcopy(nav)
-    for it in nav["top"]:
-        it["label"] = label(it["label"], lang)
-    for g in nav["groups"]:
-        g["name"] = label(g["name"], lang)
-        for it in g["items"]:
-            it["label"] = label(it["label"], lang)
+    # Menu names are English in every language (owner's decision, 2026-12-17); `lang` keys the cache only.
     return nav
 
 
@@ -86,7 +61,7 @@ TAB_SETS: tuple[tuple[tuple[str, str, str], ...], ...] = (
         ("/admin/users", "db", "Database access"),
     ),
     (("/admin/logs", "", "Logs"), ("/admin/audit", "", "Audit")),
-    (("/admin/env", "", "Variáveis"), ("/admin/connections", "", "Conexões")),
+    (("/admin/env", "", "Variables"), ("/admin/connections", "", "Connections")),
 )
 
 
@@ -121,9 +96,9 @@ def eyebrow_for(path: str, lang: str) -> str:
             key=lambda m: m[0],
             default=None,
         )
-        return best[1] if best else t("shell.admin", lang)
-    for prefix, key in (("/applications", "shell.apps"), ("/status", "shell.status"), ("/inbox", "shell.inbox"), ("/approvals", "shell.inbox"),
-                        ("/account", "acct.eyebrow")):  # fmt: skip
+        return best[1] if best else "Administration"
+    for prefix, name in (("/applications", "Applications"), ("/status", "Status"), ("/inbox", "Inbox"), ("/approvals", "Inbox"),
+                         ("/account", "Account")):  # fmt: skip
         if path.startswith(prefix):
-            return t(key, lang)
-    return t("shell.home", lang) if path == "/" else ""
+            return name
+    return "Home" if path == "/" else ""

@@ -12,7 +12,7 @@ Keywords: **must** (mandatory - the suite verifies it), **should** (recommended)
 | Who | Responsibility |
 |---|---|
 | Hub (gateway) | Login, RBAC, CSRF, upload limit, CSP, streaming, identity (`x-hub-user`), blocking `/_hub/*` for the browser, removal of hub cookies/credentials |
-| Hub (control plane) | Blue/green deployment, health check, variables, outbox collection, Operação › Tasks (Operations › Tasks), backups |
+| Hub (control plane) | Blue/green deployment, health check, variables, outbox collection, Operations › Tasks, backups |
 | App | HTML fragments of its workspace, business rules, own database, outbox auditing, durable tasks, idempotency, graceful shutdown |
 
 The app runs in its own container, on the `hub-app-<id>` network (only it and hub-web) and on the network of its
@@ -150,7 +150,7 @@ Dynamic responses **must** have `Cache-Control: no-store`.
 | `HUB_APP_VERSION_MARKER` | build marker (goes into `x-app-version`) |
 | `HUB_STORAGE_URL`, `HUB_STORAGE_TOKEN` | access to the hub's broker - every app × environment (§22) |
 | `HUB_CONNECTIONS` | storage connections bound to the app × environment (§22) |
-| others | variables bound to the app × environment in Aplicações › Variáveis (Applications › Variables) |
+| others | variables bound to the app × environment in Applications › App settings |
 
 ## 6. Internal endpoints `/{id}/_hub/*`
 
@@ -348,7 +348,7 @@ When no `data-hub-*` resolves (e.g. a rich editor), the app declares the file in
 - on import the hub computes the **sha384** of each file and the *Front-end* (Front-end) step shows it as
   **REVISE: App traz JavaScript próprio** (REVIEW: app brings its own JavaScript) (files, reasons and hashes);
 - the **security review** is a **separate** approval from the deployment approval
-  (Aplicações › Deployments (Applications › Deployments) › "Aprovar JavaScript" (Approve JavaScript), or
+  (Applications › Deployments › "Aprovar JavaScript" (Approve JavaScript), or
   `POST /api/ops/deployments/{id}/scripts/approve`, only with a session and the settings permission; recorded in the audit trail with who, files, hashes and reasons). Production
   **is not approved** while a script is pending. **Separation of duties:** whoever
   sent the package (the person, or the owner of the CI token that sent it - compared by the **stable user id**, never by name) **may not** approve their JavaScript; tokens do not
@@ -623,7 +623,7 @@ as key, `register`, `number`, `money_cents`, `date`; in the templates `t`, `mone
 
 The app stores files (attachments, documents) through **a single interface** of the SDK, and the destination is
 **configuration**: the app's own bucket (S3/MinIO directly, `HUB_S3_*`) or a **platform connection** registered in
-«Aplicações › Conexões» (Applications › Connections) (SharePoint via Microsoft Graph, or
+«Applications › App settings › Connections» (SharePoint via Microsoft Graph, or
 S3) and bound to the app × environment - like connection strings.
 
 **Variables** (`HUB_STORAGE_URL` and `HUB_STORAGE_TOKEN` for every app × environment - approval attachments and
@@ -640,9 +640,9 @@ never creates a container to apply variables, and clears the mark only after tha
 
 The names `HUB_STORAGE_TOKEN`, `HUB_STORAGE_URL`, `HUB_CONNECTIONS` and `HUB_INTERNAL_TOKEN` (and the
 source names `…_<APP>[_<AMB>]`) are **reserved to the platform**: creating or editing a regular variable
-with them (directly or through the "nome no container" (name in the container)) is refused in Aplicações › Variáveis (Applications › Variables).
+with them (directly or through the "nome no container" (name in the container)) is refused in Applications › App settings.
 
-**Storage provisioned by the hub (wave 12, item 2.7)** - Aplicações › Conexões (Applications › Connections) →
+**Storage provisioned by the hub (wave 12, item 2.7)** - Applications › App settings › Connections →
 "Provisionar armazenamento" (Provision storage) creates the bucket `app-<id>` (staging: `stg-<id>`, a prefix that does not collide with another app's production) in the platform's
 object store, a MinIO user with a policy restricted to that bucket, and an S3 connection with the
 same name bound to the app × environment. For the app it is a connection like any other: it appears in
@@ -1087,7 +1087,7 @@ change (works with several replicas).
 
 Optional in the SDK, with the tables (`hub_saga_once`, `hub_uploads` in the `SCHEMA_SQL`).
 
-- **Saga** (`hub_sdk.saga.Saga`): a durable task type with `action + compensation` steps. The state lives in the task's checkpoint (`{"saga": {"v": 1, "state", "steps": [{"name", "state", "output"}], "reason"}}`) and the hub shows it in Operação › Tasks (Operations › Tasks) (`GET /{app}/_hub/jobs` already returns the checkpoint; the hub exposes only `{state, steps: [{name, state}], reason}`). A definitive failure (or a transient one on the last attempt) compensates in reverse order, starting from the failed step; a crash → another worker resumes (forward or compensating). Each step receives the key `<tarefa>:<passo>` (`…:undo` on compensation) for external idempotency; effects on the app's database must use `StepCtx::once` (exactly once). Compensations must be idempotent and tolerate "nothing to undo". Changing the list of steps with sagas in progress fails those sagas (definitive).
+- **Saga** (`hub_sdk.saga.Saga`): a durable task type with `action + compensation` steps. The state lives in the task's checkpoint (`{"saga": {"v": 1, "state", "steps": [{"name", "state", "output"}], "reason"}}`) and the hub shows it in Operations › Tasks (`GET /{app}/_hub/jobs` already returns the checkpoint; the hub exposes only `{state, steps: [{name, state}], reason}`). A definitive failure (or a transient one on the last attempt) compensates in reverse order, starting from the failed step; a crash → another worker resumes (forward or compensating). Each step receives the key `<tarefa>:<passo>` (`…:undo` on compensation) for external idempotency; effects on the app's database must use `StepCtx::once` (exactly once). Compensations must be idempotent and tolerate "nothing to undo". Changing the list of steps with sagas in progress fails those sagas (definitive).
 - **Two-phase upload** (`hub_sdk.uploads.Uploads`): `begin` → file at `_staging/<id>/<nome>` (by the app/broker or by a presigned `PUT` to S3 directly) → `commit(tx, id, caminho_final)` **in the transaction that writes the record** (enqueues the `hub.upload.promote` task, which moves it to the final path) → `location(id)` says where to read. Unconfirmed uploads expire (24 h by default) and `cleanup` deletes expired and orphaned staging files; register `promote_handler()` in the worker and run `spawn_cleanup`.
 
 ## 28. Typed OpenAPI (wave 12, item 2.4)

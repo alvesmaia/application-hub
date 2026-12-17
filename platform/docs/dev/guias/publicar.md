@@ -34,7 +34,7 @@ hub pack --build-dir .
 
 Whoever imports needs the **Edit platform settings** (Editar configurações da plataforma) permission in the hub. Step by step:
 
-1. **Open the screen.** Applications › Deployments (Aplicações › Deployments), tab **Import package** (Importar pacote),
+1. **Open the screen.** Applications › Deployments, tab **Import package** (Importar pacote),
    or go straight to [@HUB@/admin/deploys?tab=import](@HUB@/admin/deploys?tab=import).
 2. **Choose the `.hubapp`.** Drag the file onto the box or click it to pick one. Nothing is deployed yet: the hub only
    reads the package's `manifest.json` and shows a **Package preview** (Prévia do pacote):
@@ -76,7 +76,7 @@ limit, `hub pack` lists the largest files; the common case is a `.venv/` or a `v
 
 ## Remove the app
 
-**Applications › Containers** (Aplicações › Containers) › the app's details › **Remover aplicação** (Remove
+**Applications › Containers** › the app's details › **Remover aplicação** (Remove
 application): type the app's name, confirm with your password. It removes containers, images, database, storage,
 variables and configuration (optionally after a backup, or keeping the data); the audit trail stays. Through the API:
 `POST /api/v1/apps/{app}/remove` with `{"confirm": "<name or id>", "backup": true, "keep_data": false}` (MCP tool

@@ -86,7 +86,7 @@ test('403 com cabeçalho de página; login com "Mostrar senha" @core', async ({ 
   const p = await ctx.newPage();
   await p.goto('/admin/users');
   await expect(p.locator('#app-root .page-title')).toHaveText('Acesso negado');
-  await expect(p.locator('#app-root .eyebrow')).toHaveText('Acesso');
+  await expect(p.locator('#app-root .eyebrow')).toHaveText('Access');
   await ctx.close();
   const anon = await browser.newContext({ baseURL: HUB, storageState: { cookies: [], origins: [] } });
   const lp = await anon.newPage();

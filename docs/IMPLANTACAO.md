@@ -69,9 +69,9 @@ superuser password (`APP_HUB_APP_DB_PASSWORD`). What isolates the apps there:
   `HUB_APP_DB_TEMP_FILE_LIMIT` (5GB; `-1` = none).
 - **Connections:** `max_connections=200` with 30 reserved for superusers, so the hub still connects when the apps use
   every normal slot.
-- **Not isolated:** total CPU, I/O and disk space (Postgres has no per-database quota); watch them in Operação › Health.
+- **Not isolated:** total CPU, I/O and disk space (Postgres has no per-database quota); watch them in Operations › Health.
 
-An app can still use another Postgres by hand: point its `DATABASE_URL_<APP>` variable (Administração › Variáveis) at
+An app can still use another Postgres by hand: point its `DATABASE_URL_<APP>` variable (Applications › App settings) at
 it. The hub's backup, restore, staging clone and password rotation only act on the platform's server.
 
 **Installs from before the single Postgres** had the hub's database in its own server (`<project>-db`); see
@@ -114,7 +114,7 @@ bash platform-py/scripts/install.sh --db-public-port 5432 [--db-allowed-cidrs 10
 The interactive installer asks it under the advanced options, and a rerun on an existing install asks it once (or
 takes the flags above); the rerun recreates the database container with the port. `--no-db-public` turns it off.
 
-- **Who gets in:** only the read accounts made in **Acesso › Users and roles › Database access** (members of
+- **Who gets in:** only the read accounts made in **Access › Users and roles › Database access** (members of
   `hub_readers`), always over TLS (`sslmode=require`), from `HUB_DB_ALLOWED_CIDRS` when given; without it, from any origin that reaches the port (for a server reachable only from the corporate network or VPN: the network limits it). The hub's and the apps'
   service roles stay reachable only from the Docker networks. The hub writes `pg_hba.conf` and turns TLS on.
 - **Certificate:** self-signed, made once (its SHA-256 fingerprint is on the page). To use the company's, mount the
@@ -208,7 +208,7 @@ controller delegated, builds and creates the containers without a CPU limit (mem
 
 ## Remove an application
 
-**Aplicações › Containers** (Applications › Containers), the app's production row › details › **Remover aplicação**
+**Applications › Containers**, the app's production row › details › **Remover aplicação**
 (Remove application). Works for any app: one deployed through the hub (`apps.dynamic.json`) or a sample app of the
 read-only registry file. The modal asks for the app's name (display name or id, any case), no password (Entra users have none in the hub); two
 options: **Fazer backup do banco antes de apagar** (back up the database first; on by default) and **Manter os dados**
@@ -254,7 +254,7 @@ Sign-in with Microsoft (OIDC authorization code + PKCE, v2 endpoints). Optional:
    file) or in a file outside git (`chmod 600`) pointed to by `HUB_ENTRA_CLIENT_SECRET_FILE`. Note the expiry date and renew before it expires.
 5. **API permissions**: `openid`, `profile`, `email` (Microsoft Graph, delegated) - already included by default.
 6. Optional, roles by group: **Token configuration › Add groups claim** (security group IDs) or create **App roles** and assign them in *Enterprise applications*. Map them in `HUB_ENTRA_ROLE_MAP` (`{"<group objectId or app role value>":"Administrador"}`). With a mapping, the user's roles are synced on every login; with no mapped group, whoever signs in for the first time gets `HUB_ENTRA_DEFAULT_ROLE` (default `User`; the default roles are `Administrador`, `Power User` and `User`). A default role that manages users (e.g. `Administrador`) is ignored and `User` is used: admin comes only from a mapped group or from an administrator. The installer's account (`Administrador`) takes the person's name on the first Entra sign-in with the same e-mail.
-7. Set `HUB_SSO_PROVIDER=entra` and restart `app-hub-web`. Check it in **Administração › Configurações › Login único (SSO)** (Administration › Settings › Single sign-on (SSO)).
+7. Set `HUB_SSO_PROVIDER=entra` and restart `app-hub-web`. Check it in **Governance › Settings › Login único (SSO)**.
 
 Rules: the id_token is validated (signature by the cached JWKS, issuer, audience, nonce, validity, tenant); `HUB_ENTRA_ALLOWED_DOMAINS` restricts e-mail domains; a user deactivated in the hub cannot sign in; the first sign-in creates the user (origin "Entra ID" in Usuários - Users) or links to a local user with the same e-mail. SSO sign-ins and refusals go to the audit trail. Local login stays on (`HUB_LOCAL_LOGIN=1`) so the administrator can sign in even if Entra fails; `HUB_LOCAL_LOGIN=admins` leaves e-mail/password only for administrators.
 

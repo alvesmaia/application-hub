@@ -50,7 +50,7 @@ async def logs_page(request: Request, c: InsightCtx = Depends(ctx)) -> Response:
     return c.render(
         request,
         "admin_logs.html",
-        "Operação",
+        "Operations",
         "Logs",
         "Registros reais: requisições, acessos, operações e a saída dos contêineres dos apps. Filtre ou acompanhe em tempo real.",
         tab="Logs",
@@ -126,7 +126,7 @@ async def audit_page(request: Request, scope: str = "", c: InsightCtx = Depends(
     return c.render(
         request,
         "admin_audit.html",
-        "Governança",
+        "Governance",
         "Audit",
         "Eventos administrativos recentes, filtrados por aplicação. A trilha é encadeada por hashes e assinada: "
         "qualquer edição, remoção ou reordenação é detectada.",

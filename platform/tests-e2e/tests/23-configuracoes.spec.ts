@@ -55,8 +55,8 @@ test('menu do usuário só com Minha conta, Desenvolvedores, tour e Sair @core',
   await pop.screenshot({ path: path.join(DIST, 'user-menu-after-light.png') });
   await pop.getByRole('link', { name: 'Minha conta' }).click();
   await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Minha conta' })).toBeVisible();
-  await expect(page.locator('.eyebrow').first()).toHaveText(/Conta/i);
+  await expect(page.getByRole('heading', { level: 1, name: 'My account' })).toBeVisible();
+  await expect(page.locator('.eyebrow').first()).toHaveText('Account');
 });
 
 test('seções: perfil, tema persiste, idioma aplica, senha ida e volta @core', async ({ page }) => {
@@ -89,7 +89,7 @@ test('seções: perfil, tema persiste, idioma aplica, senha ida e volta @core', 
   await page.locator('#acct-lang-select').selectOption('pt-BR');
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
   // Password (Security tab): its own credential screen, returns here.
-  await page.locator('nav.hub-tabbar').getByRole('link', { name: 'Segurança' }).click();
+  await page.locator('nav.hub-tabbar').getByRole('link', { name: 'Security' }).click();
   await page.locator('[data-acct-password]').click();
   await expect(page).toHaveURL(/\/account\/password\?next=/);
   await expect(page.locator('.auth-card')).toBeVisible();
@@ -100,10 +100,10 @@ test('seções: perfil, tema persiste, idioma aplica, senha ida e volta @core', 
 test('tokens e apps autorizados dentro de Configurações; links antigos valem @core', async ({ page, browser }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/account');
-  await page.locator('nav.hub-tabbar').getByRole('link', { name: 'Acessos' }).click();
+  await page.locator('nav.hub-tabbar').getByRole('link', { name: 'Access' }).click();
   await expect(page).toHaveURL(/\/account\/access$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Minha conta' })).toBeVisible();
-  await expect(page.locator('nav.hub-tabbar [aria-current="page"]')).toHaveText('Acessos');
+  await expect(page.getByRole('heading', { level: 1, name: 'My account' })).toBeVisible();
+  await expect(page.locator('nav.hub-tabbar [aria-current="page"]')).toHaveText('Access');
   const name = `e2e-cfg-${RUN}`;
   await page.locator('[data-acct-new-token]').click();
   const dlg = page.locator('#new-token');
@@ -121,12 +121,12 @@ test('tokens e apps autorizados dentro de Configurações; links antigos valem @
   const lp = await ctx.newPage();
   for (const url of ['/account', '/account/security', '/account/access']) {
     await lp.goto(url);
-    await expect(lp.getByRole('heading', { level: 1, name: 'Minha conta' })).toBeVisible();
+    await expect(lp.getByRole('heading', { level: 1, name: 'My account' })).toBeVisible();
   }
   await lp.goto('/account/authorized-apps'); // old link: redirects to the Access tab
   await expect(lp.getByRole('heading', { level: 2, name: 'Apps autorizados' })).toBeVisible();
   await expect(lp.locator('[data-acct-apps]')).toBeVisible();
-  await expect(lp.locator('nav.hub-tabbar [aria-current="page"]')).toHaveText('Acessos');
+  await expect(lp.locator('nav.hub-tabbar [aria-current="page"]')).toHaveText('Access');
   await ctx.close();
 });
 

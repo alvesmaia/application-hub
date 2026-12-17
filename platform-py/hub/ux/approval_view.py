@@ -23,7 +23,7 @@ _STATUS_KEY = {"approved": "approved", "rejected": "rejected", "expired": "expir
 
 def inbox_tabs(on_approvals: bool) -> list[tuple[str, str, bool]]:
     """Tabs under the title of the Inbox and of the Approvals pages (labels translated by `_tabs.html`)."""
-    return [("/inbox", "Inbox", not on_approvals), ("/approvals", "Aprovações", on_approvals)]
+    return [("/inbox", "Inbox", not on_approvals), ("/approvals", "Approvals", on_approvals)]
 
 
 def keep(row: dict[str, Any], f: str, app: str) -> bool:

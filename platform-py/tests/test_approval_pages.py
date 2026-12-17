@@ -85,7 +85,7 @@ def test_list_filters_and_app_header(hub: TestClient) -> None:
     page = hub.get("/approvals").text
     assert "Etapa 1 de 2" in page and 'class="hub-tabbar"' in page
     by_app = hub.get("/approvals?app=servicedesk").text
-    assert "Aprovações · App Servicedesk" in by_app and listed("/approvals?app=servicedesk") == [str(mine)]
+    assert "Approvals · App Servicedesk" in by_app and listed("/approvals?app=servicedesk") == [str(mine)]
     assert listed("/approvals?app=inventory") == []
 
 

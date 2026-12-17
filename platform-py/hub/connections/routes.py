@@ -71,8 +71,8 @@ async def connections_page(request: Request, c: ConnCtx = Depends(ctx)) -> Respo
     ep = Endpoints.from_env()
     data = c.page_ctx(request) | {
         "icon": c.icon,
-        "eyebrow": "Aplicações",
-        "title": tr_("conn.title"),
+        "eyebrow": "Applications",
+        "title": "Connections",
         "subtitle": tr_("conn.subtitle"),
         "rows": rows,
         "pending_apps": await pend.panel(c.app.state, pending, apps),

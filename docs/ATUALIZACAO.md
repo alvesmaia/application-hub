@@ -87,7 +87,7 @@ backup (§5). That is why the hub's migrations are additive only (the previous v
 **First time with the edge** (installations prior to 0.3.0): the `dc up -d` in §3 creates the edge, which takes over the
 `HUB_PORT` of the hub (a ~10 s stop, this time only). After that, use `hub_update.py`.
 
-New version notice in Operação › Health (Operations › Health): `HUB_UPDATE_CHECK=1` in `.prod.env`.
+New version notice in Operations › Health: `HUB_UPDATE_CHECK=1` in `.prod.env`.
 
 The steps below are the manual path (with a short stop).
 
@@ -133,7 +133,7 @@ Only the hub changed? `dc build app-hub-web && dc up -d --no-deps app-hub-web` (
 
 ## 5. Check and roll back
 
-Check login, `/apps/<id>`, Operação › Health (Operations › Health) and the logs (`docker logs <project>-web`). If something goes wrong:
+Check login, `/apps/<id>`, Operations › Health and the logs (`docker logs <project>-web`). If something goes wrong:
 
 ```bash
 git checkout v<previous-version> && dc build && dc up -d

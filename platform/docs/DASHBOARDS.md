@@ -18,7 +18,7 @@ and `tests/test_painel.py`.
 
 | Where | How |
 |---|---|
-| Hub | «Administração › Conexões» (Administration › Connections) → **Banco PostgreSQL / MySQL / SQL Server**; test and bind to the app × environment. The app queries through the broker (`hub_sdk.sql.connection("vendas")`); the password is only in the hub vault. |
+| Hub | «Applications › App settings › Connections» → **Banco PostgreSQL / MySQL / SQL Server**; test and bind to the app × environment. The app queries through the broker (`hub_sdk.sql.connection("vendas")`); the password is only in the hub vault. |
 | `hub dev` | `.hub/connections.toml` (copied from `dev/connections.toml` the first time; `dev/<nome>.sql` becomes `.hub/<nome>.db`). `url` = SQLite or a real database (`postgresql+psycopg://…`, `mysql+pymysql://…`, `mssql+pytds://…` with the driver in the project). |
 | The app's own database | `hub_sdk.sql.from_engine(hub_sdk.db.engine())`. |
 

@@ -163,7 +163,7 @@ CSS only for the hub (`hub.css`; not an app contract - no new `data-hub-*`):
   `td.hub-card-actions` (menu "⋯", target ≥ 40px) in the 1st row; other cells with a label from
   `data-label`. `.hub-hide-cards` disappears and `.hub-cards-only` appears in the cards (e.g.
   "Editar" (Edit) inside the menu). Use explicit `role="table|rowgroup|row|columnheader|cell"`
-  (the `display` changes and the browser would lose the semantics). Applied in Acesso › Usuários (Access › Users).
+  (the `display` changes and the browser would lose the semantics). Applied in Access › Users and roles.
 - **Column filters** (`<table data-hub-colfilter data-hub-colfilter-empty="…">`, `hub-ux-colfilter.js`;
   apps get it through HubKit.mount): each `<th data-hub-col="chave" data-hub-col-label="Rótulo"
   [data-hub-col-type="list|date"] [data-hub-col-options='[["v","Rótulo"],…]']>` becomes a button (label,
@@ -182,7 +182,7 @@ CSS only for the hub (`hub.css`; not an app contract - no new `data-hub-*`):
   table's `.table-toolbar` when it is the table's previous sibling): clears every filter and the sort,
   back to the original order; disabled while nothing is filtered or sorted. < 768px the menu becomes a
   bottom sheet and the "Filtros" (Filters) button lists the columns (suits the card layout, which has
-  no header). Applied in Operação › Tasks (Operations › Tasks).
+  no header). Applied in Operations › Tasks.
 - **Button with menu** (`details.hub-row-menu.hub-new-menu` with `summary.primary-button`):
   a main action with variations ("Nova conexão ▾" (New connection)); items `role="menuitem"`, arrows ↑/↓.
 - **"⋯" menu** (`details.hub-row-menu`): `hub-ux.js` opens upward

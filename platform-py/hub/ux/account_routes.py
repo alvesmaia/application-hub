@@ -49,8 +49,8 @@ class AccountCtx:
 
     def frame(self, request: Request, tab: str) -> dict[str, Any]:
         """Common context of the three tabs: Profile, Security and Access."""
-        items = [("/account", "Perfil", "perfil"), ("/account/security", "Segurança", "seguranca")]
-        items.append(("/account/access", "Acessos", "acessos"))
+        items = [("/account", "Profile", "perfil"), ("/account/security", "Security", "seguranca")]
+        items.append(("/account/access", "Access", "acessos"))
         return self.page_ctx(request) | {
             "tab": tab,
             "icon": self.icon,

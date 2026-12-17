@@ -34,7 +34,7 @@ async def health_page(
     return c.render(
         request,
         "admin_health.html",
-        "Operação",
+        "Operations",
         "Health",
         "Serviços e integrações conectados.",
         rows=rows,

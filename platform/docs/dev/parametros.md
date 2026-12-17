@@ -2,7 +2,7 @@
 
 Every environment variable read by the hub, the SDK (what each app receives) and the CLI. The hub's are set in
 `platform-py/.prod.env` (template: `platform-py/prod.env.example`) or in the compose files; an app's own variables
-are set in Administração › Variáveis. Values marked "secret - never commit" belong only in `.prod.env` or the vault.
+are set in Applications › App settings. Values marked "secret - never commit" belong only in `.prod.env` or the vault.
 
 ## Hub: address and access
 

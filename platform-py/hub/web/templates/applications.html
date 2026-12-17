@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ t('shell.apps') }} · {{ brand }}{% endblock %}
+{% block title %}Applications · {{ brand }}{% endblock %}
 {% block main %}
 <div class="page-container">
-<div class="app-page-header page-head"><div class="page-head-text"><div class="eyebrow">{{ t('shell.apps') }}</div><div class="page-title-row"><h1 class="page-title">{{ t('shell.apps') }}</h1>{% with info_title=t('shell.apps'), info_text=t('apps.subtitle') %}{% include "_page_info.html" %}{% endwith %}</div></div><div class="page-actions admin-actions"></div></div>
+<div class="app-page-header page-head"><div class="page-head-text"><div class="eyebrow">Applications</div><div class="page-title-row"><h1 class="page-title">Applications</h1>{% with info_title=t('shell.apps'), info_text=t('apps.subtitle') %}{% include "_page_info.html" %}{% endwith %}</div></div><div class="page-actions admin-actions"></div></div>
 {% if not mine %}<div class="empty-state">{{ t('apps.empty') }}</div>{% endif %}
 <div class="app-grid app-catalog-grid">
 {% for c, tx in mine %}<article class="app-card" data-app="{{ c.id }}">

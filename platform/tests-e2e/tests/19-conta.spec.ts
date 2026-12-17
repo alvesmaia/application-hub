@@ -87,10 +87,10 @@ test('apps autorizados: no shell, estado vazio, cliente listado após consentime
   await lp.goto('/');
   await lp.locator('details.hub-user-menu > summary').click();
   await lp.locator('.hub-user-popover').getByRole('link', { name: 'Minha conta' }).click();
-  await lp.locator('nav.hub-tabbar').getByRole('link', { name: 'Acessos' }).click();
+  await lp.locator('nav.hub-tabbar').getByRole('link', { name: 'Access' }).click();
   await expect(lp).toHaveURL(/\/account\/access$/);
   await inShell(lp);
-  await expect(lp.locator('.eyebrow').first()).toHaveText(/Conta/i);
+  await expect(lp.locator('.eyebrow').first()).toHaveText('Account');
   await expect(lp.getByRole('heading', { level: 2, name: 'Apps autorizados' })).toBeVisible();
   await expect(lp.locator('[data-oauth-empty]')).toContainText('Nenhum aplicativo conectado');
   await expect(lp.locator('body')).not.toContainText('/api/me/tokens');
@@ -124,7 +124,7 @@ test('tokens pessoais: criar (mostrado uma vez) e revogar @core', async ({ page 
   await page.goto('/');
   await page.locator('details.hub-user-menu > summary').click();
   await page.locator('.hub-user-popover').getByRole('link', { name: 'Minha conta' }).click();
-  await page.locator('nav.hub-tabbar').getByRole('link', { name: 'Acessos' }).click();
+  await page.locator('nav.hub-tabbar').getByRole('link', { name: 'Access' }).click();
   await expect(page).toHaveURL(/\/account\/access$/);
   await inShell(page);
   const name = `e2e-token-${RUN}`;
@@ -191,10 +191,10 @@ test('Rail: seções administrativas no nível principal (sem "Administração")
   const svgs = await page.locator('.rail-nav .rail-icon svg').evaluateAll((els) => els.map((e) => e.innerHTML));
   expect(new Set(svgs).size).toBe(svgs.length);
   await page.goto('/admin/users');
-  await expect(page.locator('.eyebrow').first()).toHaveText('Acesso');
+  await expect(page.locator('.eyebrow').first()).toHaveText('Access');
   const groups = page.locator('#hub-admin-menu .rail-group');
   await expect(groups).toHaveCount(4);
-  await expect(page.locator('#hub-admin-menu .rail-group-label')).toContainText(['Acesso', 'Aplicações', 'Operação', 'Governança']);
+  await expect(page.locator('#hub-admin-menu .rail-group-label')).toContainText(['Access', 'Applications', 'Operations', 'Governance']);
   for (const g of await groups.all()) {
     const id = await g.getAttribute('aria-labelledby');
     await expect(g).toHaveAttribute('role', 'group');
@@ -211,7 +211,7 @@ test('Rail: seções administrativas no nível principal (sem "Administração")
     const b = page.locator(`#hub-admin-group-${g}`);
     if (await b.count()) await expect(b).toHaveAttribute('aria-expanded', 'false');
   }
-  await page.locator('#hub-admin-menu .rail-group-label', { hasText: 'Governança' }).click();
+  await page.locator('#hub-admin-menu .rail-group-label', { hasText: 'Governance' }).click();
   await page.locator('#hub-admin-menu a[href="/admin"]').click();
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.locator('#hub-admin-menu a.rail-subitem.active')).toHaveAttribute('href', '/admin');
