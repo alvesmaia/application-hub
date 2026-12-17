@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.40.2] - 2026-12-17
+
 ### Changed
 - Screen names are the same in every language: "App settings" (Variables), "Deployments", "Users and roles"
   (tabs Users, Roles, Database access), "Tasks", "Health" and "Logs and audit" (tabs Logs, Audit) - sidebar,
