@@ -43,7 +43,7 @@ test('containers: lista limpa e painel com variáveis mascaradas, logs e inspect
   // Background does not close.
   await page.mouse.click(50, 450);
   await expect(drawer).toBeVisible();
-  await drawer.getByRole('tab', { name: 'Variáveis vinculadas' }).click();
+  await drawer.getByRole('tab', { name: 'Linked variables' }).click();
   const vars = drawer.locator('.ops-detail:not([hidden]) [data-ops-vars]');
   await expect(vars).toBeVisible();
   const parsed = JSON.parse((await vars.textContent()) || '{}');
@@ -60,7 +60,7 @@ test('containers: lista limpa e painel com variáveis mascaradas, logs e inspect
   for (const e of ins.Config.Env as string[]) expect(e).toMatch(/=••••$/);
   await drawer.getByRole('tab', { name: 'Logs' }).click();
   await expect(drawer.locator('[data-ops-logs-status]:visible')).not.toHaveText('Últimas linhas e novas em tempo real.', { timeout: 30_000 });
-  await drawer.getByRole('tab', { name: 'Variáveis vinculadas' }).click();
+  await drawer.getByRole('tab', { name: 'Linked variables' }).click();
   await page.screenshot({ path: path.join(DIST, 'runtime-details.png') });
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();

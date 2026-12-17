@@ -20,7 +20,7 @@ def _panel(page: str, key: str) -> str:
 
 def test_settings_are_split_in_tabs(page: str) -> None:
     tabs = page.split('data-ptabs=""', 1)[1].split("</div>", 1)[0]
-    for label in (">Geral<", ">Aplicações<", ">Segurança e chaves<", ">Uso<"):
+    for label in (">General<", ">Applications<", ">Security and keys<", ">Usage<"):
         assert label in tabs, label
     assert "settings-grid" not in page and "check-group" not in page  # the old boxes of checkboxes
 

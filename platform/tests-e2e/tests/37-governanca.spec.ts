@@ -10,8 +10,8 @@ test('governança: abas e chave "visível no catálogo" salva @core', async ({ p
   const before = await json(await api.get('/api/admin/settings'));
   try {
     await page.goto('/admin');
-    for (const t of ['Geral', 'Aplicações', 'Segurança e chaves', 'Uso']) await expect(page.getByRole('tab', { name: t })).toBeVisible();
-    await page.getByRole('tab', { name: 'Aplicações' }).click();
+    for (const t of ['General', 'Applications', 'Security and keys', 'Usage']) await expect(page.getByRole('tab', { name: t })).toBeVisible();
+    await page.getByRole('tab', { name: 'Applications' }).click();
     const sw = page.locator('input[name="catalog_visible_app"][value="collector"]');
     await expect(sw).toBeChecked();
     await sw.uncheck();

@@ -100,3 +100,20 @@ def test_tabs_are_english(hub: TestClient, lang: str, path: str) -> None:
 def test_password_page_title_is_english(hub: TestClient) -> None:
     for lang in LANGS:
         assert "<title>Change password · " in page(hub, "/account/password", lang)
+
+
+# in-page tabs (role="tab"), English in every language too
+PAGE_TABS = {
+    "/admin": ["General", "Applications", "Security and keys", "Usage"],
+    "/admin/health": ["Services", "SLOs", "Observability"],
+    "/admin/backups": ["Policies", "History", "Pre-restore copies"],
+    "/admin/deploys": ["History", "Import package", "Pipeline and CI"],
+    "/admin/runtime": ["Overview", "Linked variables", "Logs", "Inspect"],
+}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("path", list(PAGE_TABS))
+def test_in_page_tabs_are_english(hub: TestClient, lang: str, path: str) -> None:
+    tabs = re.findall(r'role="tab"[^>]*>([^<]+)<', page(hub, path, lang))
+    assert tabs == PAGE_TABS[path], path
