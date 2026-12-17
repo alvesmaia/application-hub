@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.40.5] - 2026-12-17
+
 ### Changed
 - In-page tabs are English in every language too: Settings (General, Applications, Security and keys, Usage),
   Health (Services, SLOs, Observability), Backups (Policies, History, Pre-restore copies), Deployments (History,

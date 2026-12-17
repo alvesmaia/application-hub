@@ -629,7 +629,7 @@ wheels = [
 
 [[package]]
 name = "hub"
-version = "0.40.4"
+version = "0.40.5"
 source = { editable = "../" }
 dependencies = [
     { name = "argon2-cffi" },
