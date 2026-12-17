@@ -425,3 +425,4 @@
 - ✅ 237 · Implantações passa a "Deployments" no título e no menu, em todos os idiomas
 - ✅ 238 · Users and roles (Users, Roles, Database access), Tasks, Health, Logs and audit (Logs, Audit) em inglês em todos os idiomas: menu, título e abas
 - ✅ 239 · Todas as telas do hub em inglês em qualquer idioma: grupos e itens do menu, título, eyebrow e abas (portal do desenvolvedor fora)
+- ✅ 240 · Menu colapsado: grupos voltam a mostrar o ícone (alvo do hover que abre as opções); aberto segue sem ícone

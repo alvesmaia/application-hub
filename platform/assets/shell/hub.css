@@ -403,6 +403,10 @@ select,input,textarea{color-scheme:inherit}
 .rail-expanded .rail-group-items{padding-left:var(--space-14)}
 .rail-collapsed .rail-group-label{display:grid;place-items:center;position:relative;width:34px;height:24px;padding:0;cursor:default;color:color-mix(in srgb,var(--color-chrome-text) 60%,transparent)}
 .rail-collapsed .rail-group-name,.rail-collapsed .rail-group-count,.rail-collapsed .rail-group-chevron{display:none}
+/* group icon only in the collapsed rail: there it is the hover target that opens the group (expanded groups have no icon) */
+.rail-group-icon{display:none}
+.rail-collapsed .rail-group-icon{display:inline-grid;place-items:center;width:16px;height:16px}
+.rail-collapsed .rail-group-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .rail-collapsed .rail-group-label:hover .rail-tooltip,.rail-collapsed .rail-group-label:focus-visible .rail-tooltip{opacity:1}
 .rail-collapsed .rail-group-label .rail-tooltip{left:44px}
 

@@ -7,6 +7,10 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+- Collapsed sidebar: the groups show their icon again, so hovering them opens their items (the expanded sidebar
+  keeps groups without icons).
+
 ## [0.40.3] - 2026-12-17
 
 ### Changed
