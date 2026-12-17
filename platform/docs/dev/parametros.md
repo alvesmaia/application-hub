@@ -156,7 +156,7 @@ are set in Administração › Variáveis. Values marked "secret - never commit"
 | `HUB_ROLLOUT_INTERVAL_S` | `1` | Probe interval during a rollout. |
 | `HUB_ALLOW_WITHOUT_API` | (off) | `1` = deployment pipeline accepts apps without an API. |
 | `HUB_SCRIPTS_ALLOW_SELF_APPROVAL` | (off) | `1` = the author may approve their own deploy scripts (single-admin installs). |
-| `HUB_AM_ORIGINATOR` | (off) | Actionable Messages provider id (Developer Dashboard): with the two below, the pending approval e-mails carry an Outlook card (refresh and Approve/Reject in the e-mail). |
+| `HUB_AM_ORIGINATOR` | (off) | Actionable Messages provider id (Developer Dashboard): with the two below, the pending approval e-mails of the apps that ask for it (manifest `"approvals": {"outlook_card": true}`) carry an Outlook card (refresh and Approve/Reject in the e-mail). |
 | `HUB_AM_AUDIENCE` | (off) | Application ID URI of the Entra app registered for Actionable Messages (the token's `aud`). |
 | `HUB_AM_TENANT` | (off) | Tenant id (GUID) whose Entra tokens the hub accepts for the cards. |
 | `HUB_APPROVALS_ALLOW_SELF` | (off) | `1` = the requester may decide their own approval request (testing a flow with one account); marked in the audit trail. Access requests stay locked. |

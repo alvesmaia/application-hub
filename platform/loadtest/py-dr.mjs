@@ -16,8 +16,10 @@ import { fileURLToPath } from 'node:url';
 const HUB = process.env.HUB || 'http://localhost:8090';
 const USER = process.env.HUB_USER || 'admin@demo.local';
 const PASS = process.env.HUB_PASSWORD || process.env.HUB_DEMO_PASSWORD || 'admin';
-const DBC = process.env.PY_DB_CONTAINER || 'app-hub-app-db';
-const OBJ = process.env.PY_OBJSTORE_CONTAINER || 'app-hub-objstore';
+// Container prefix as in py-resilience.mjs (isolated instance: E2E_CONTAINER_PREFIX=app-hub-iso-, E2E_APP_DB).
+const CP = process.env.E2E_CONTAINER_PREFIX || 'app-hub-';
+const DBC = process.env.PY_DB_CONTAINER || process.env.E2E_APP_DB || `${CP}app-db`;
+const OBJ = process.env.PY_OBJSTORE_CONTAINER || `${CP}objstore`;
 const OBJ_PASS = process.env.APP_HUB_OBJSTORE_PASSWORD || 'hubpy-objstore-dev';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const t0 = Date.now();

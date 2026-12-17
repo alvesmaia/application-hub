@@ -65,7 +65,7 @@ def _manifest(directory: Path) -> dict[str, Any]:
 
 def manifest_problems(m: dict[str, Any]) -> list[str]:
     """Rules for the Manifest step of the hub pipeline (+ `requires`), without needing the hub."""
-    from hub.models import requires_error
+    from hub.models import approvals_error, requires_error
 
     out: list[str] = []
     mid = str(m.get("id", ""))
@@ -80,7 +80,7 @@ def manifest_problems(m: dict[str, Any]) -> list[str]:
         out.append(f"routes devem ficar sob /{mid}/")
     if not (m.get("api") or {}).get("enabled"):
         out.append("api.enabled deve ser true (API obrigatória, contrato §23)")
-    err = requires_error(m.get("requires"))
+    err = requires_error(m.get("requires")) or approvals_error(m.get("approvals"))
     if err:
         out.append(err)
     return out

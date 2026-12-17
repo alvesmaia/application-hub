@@ -9,7 +9,7 @@ import json
 import re
 from typing import Any
 
-from hub.models import requires_error, search_error
+from hub.models import approvals_error, requires_error, search_error
 
 SDK_MAJOR = "1"
 ROOT_FILES = {
@@ -69,7 +69,7 @@ def _route_error(mid: str, routes: list[Any], registered: list[Any]) -> str:
 
 
 def _policy_error(m: dict[str, Any]) -> str:
-    """Resources, declared scripts and `requires`, checked in this order."""
+    """Resources, declared scripts, `requires`, `search` and `approvals`, checked in this order."""
     res = m.get("resources") or {"cpu": 0.5, "memory": "256Mi", "pids": 100}
     mm = _MEM.match(str(res.get("memory", "")))
     if not (0 < float(res.get("cpu", 0)) <= 4) or not mm or int(res.get("pids", 0)) not in range(1, 1025):
@@ -80,7 +80,11 @@ def _policy_error(m: dict[str, Any]) -> str:
             or not 10 <= len(str(s.get("reason", "")).strip()) <= 500
         ):
             return f"scripts: {s.get('path')!r} inválido (ui/assets/<nome>.js e motivo de 10–500 caracteres)"
-    err = requires_error(m.get("requires")) or search_error(m.get("search"))
+    err = (
+        requires_error(m.get("requires"))
+        or search_error(m.get("search"))
+        or approvals_error(m.get("approvals"))
+    )
     return err[:200] if err else ""
 
 

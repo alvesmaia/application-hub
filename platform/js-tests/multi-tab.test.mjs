@@ -146,7 +146,10 @@ test('política do carregamento: deep link, novas tentativas e erros', () => {
   assert.ok(Policy.deepLink('/apps/ativos/assets', '', 'ativos'));
   assert.ok(!Policy.deepLink('/apps/ativos', '', 'ativos'));
   assert.deepEqual([0, 1, 2, 3, 4].map(Policy.retryDelay), [2000, 4000, 8000, 15000, 15000]);
-  assert.ok(Policy.retriable(502, '') && Policy.retriable(0, '') && Policy.retriable(503, ''));
+  assert.ok(Policy.retriable(502, '') && Policy.retriable(0, '') && Policy.retriable(504, ''));
+  // A 503 is "restarting" only as the gateway's page; an app's own 503 (its message) is final.
+  assert.ok(Policy.retriable(503, '<section class="empty-state" data-hub-unavailable="">'));
+  assert.ok(!Policy.retriable(503, '<div class="notice">Banco indisponível</div>'));
   assert.ok(Policy.retriable(404, '<section data-hub-unavailable="">'));
   assert.ok(!Policy.retriable(404, '<section>não existe</section>'));
 });

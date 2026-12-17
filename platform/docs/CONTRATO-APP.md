@@ -242,6 +242,9 @@ The manifest declares the types (`jobs: [{"name": "<id>.<nome>", "max_duration_s
 
 - The app **must** limit simultaneous heavy operations (`HUB_HEAVY_MAX`) and answer the excess **right away** with
   **429** + `Retry-After` (seconds) - never queue in memory until OOM. `hub.js` shows "em fila…" (queued…) (`data-hub-queued`) and retries on its own.
+- An app's own error answer is **final**: a **503** with the app's HTML (e.g. "banco indisponível", a row with its
+  message) is shown at once, on a page or a form, and not sent again. Only the gateway's "app indisponível" page
+  (`data-hub-unavailable`), **502**/**504** and network failures count as "restarting" and are retried by the shell.
 - Large downloads in **streaming** (constant memory); the slot is returned at the end of the
   body **and also** if the client gives up before/during sending or the response is never
   sent (Python SDK: `PermitStreamingResponse`). Downloads: `Content-Disposition: attachment;
@@ -381,6 +384,7 @@ When no `data-hub-*` resolves (e.g. a rich editor), the app declares the file in
   "forward_auth_schemes": [], "backup": { "pre": "/contratos/_hub/backup/pre" },  // optional
   "scripts": [{ "path": "ui/assets/editor.js", "reason": "…" }],  // optional - reviewed exception (§13.1)
   "search": "contratos?q=",          // optional - the header's search box inside the app (§19)
+  "approvals": { "outlook_card": true },  // optional - Outlook's actionable card on approval e-mails (§20)
   "requires": {                      // optional (developer kit): what the hub provisions at deployment
     "database": true, "storage": false,
     "variables": ["API_URL"], "secrets": ["API_KEY"]   // names; values set in the hub, never in the package

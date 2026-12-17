@@ -393,3 +393,7 @@
 - ✅ 213 · hub-nav: um 503 do próprio app (ex.: pedido em 2 etapas sem broker) aparece na hora; só a página "indisponível" do gateway é repetida
 - ✅ 214 · Página do pedido/Inbox: decisão recusada pelo hub (403 etc.) mostra a mensagem em vez de não fazer nada
 - ✅ 215 · IMPLANTACAO.md: medição de carga de 16/12 (v0.38.0 × v0.39.x, mesma máquina)
+- ✅ 216 · hub.js: página do app (GET) com 503 próprio mostra a mensagem; regra única em `Policy.retriable` (formulários também)
+- ✅ 217 · Docs: regra do 503 no contrato; Entra com token v1 e escopo "Test Users" no guia de aprovações; cartão com etapas
+- ✅ 218 · Validação pesada: E2E completo, DR (`py-dr.mjs`) e resiliência (`py-resilience.mjs`)
+- ✅ 219 · Cartão do Outlook opcional por app: manifesto `approvals.outlook_card` (padrão `false`) + `HUB_AM_*` no hub; validação no deploy e no `hub check`; instruções no AGENTS.md

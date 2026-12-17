@@ -5,7 +5,15 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 
 class CompatibleModel(BaseModel):
@@ -107,17 +115,35 @@ class AppRequires(BaseModel):
 _ENV_NAME = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
 
 
-def requires_error(raw: object) -> str | None:
-    """Short message if the manifest's `requires` is invalid (None = ok or absent)."""
+def _section_error(key: str, model: type[BaseModel], raw: object) -> str | None:
+    """Short message if the manifest section `key` is invalid for `model` (None = ok or absent)."""
     if raw is None:
         return None
     try:
-        AppRequires.model_validate(raw)
+        model.model_validate(raw)
     except ValidationError as e:
         err = e.errors()[0]
         where = ".".join(str(x) for x in err["loc"])
-        return f"requires{'.' + where if where else ''}: {err['msg'].removeprefix('Value error, ')}"
+        return f"{key}{'.' + where if where else ''}: {err['msg'].removeprefix('Value error, ')}"
     return None
+
+
+def requires_error(raw: object) -> str | None:
+    """Short message if the manifest's `requires` is invalid (None = ok or absent)."""
+    return _section_error("requires", AppRequires, raw)
+
+
+def approvals_error(raw: object) -> str | None:
+    """Short message if the manifest's `approvals` is invalid (None = ok or absent)."""
+    return _section_error("approvals", AppApprovals, raw)
+
+
+class AppApprovals(BaseModel):
+    """Manifest `approvals`: the app's choices for its approval requests. `outlook_card` = the pending e-mail carries
+    Outlook's actionable card (approve/reject inside the e-mail) when the hub has Actionable Messages on."""
+
+    model_config = ConfigDict(extra="forbid")
+    outlook_card: StrictBool = False
 
 
 class AppManifest(CompatibleModel):
@@ -131,6 +157,7 @@ class AppManifest(CompatibleModel):
     api: dict[str, Any] = Field(default_factory=dict)
     mcp: dict[str, Any] = Field(default_factory=dict)
     requires: AppRequires | None = None
+    approvals: AppApprovals = Field(default_factory=AppApprovals)
     # the app's own search page for the header box, relative to the app with one parameter left open: "assets?q="
     search: str | None = None
 

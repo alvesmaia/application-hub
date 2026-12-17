@@ -7,6 +7,7 @@ from __future__ import annotations
 import base64
 import json
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -17,8 +18,11 @@ from admin_helper import make_hub
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 from test_mail import MAIL, FakeGraph, use_graph
 
+from hub.models import AppApprovals, AppManifest, approvals_error
+from hub.ops import package_checks
 from hub.ux import approval_am as am
 from hub.ux import approval_flow as flow
 from hub.ux import approval_mail
@@ -76,11 +80,24 @@ def hub(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     return make_hub(tmp_path, monkeypatch, fake)
 
 
-@pytest.fixture
-def am_on(monkeypatch: pytest.MonkeyPatch) -> None:
+def hub_am(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The admin turned Actionable Messages on in the hub."""
     monkeypatch.setenv("HUB_AM_ORIGINATOR", "11111111-aaaa-bbbb-cccc-222222222222")
     monkeypatch.setenv("HUB_AM_AUDIENCE", AUD)
     monkeypatch.setenv("HUB_AM_TENANT", TID)
+
+
+def opt_in(c: TestClient, app_id: str = "servicedesk") -> None:
+    """The app's manifest asks for the Outlook card (`approvals.outlook_card`)."""
+    reg = c.app.state.gateway.registry  # type: ignore[attr-defined]
+    entry = reg.get(app_id)
+    reg.add(replace(entry, manifest=AppManifest(id=app_id, approvals=AppApprovals(outlook_card=True))))
+
+
+@pytest.fixture
+def am_on(hub: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    hub_am(monkeypatch)
+    opt_in(hub)
 
 
 def pending(c: TestClient) -> tuple[int, FakeGraph]:
@@ -111,6 +128,39 @@ def ticket_of(fg: FakeGraph) -> str:
 def test_off_by_default_the_email_has_no_card(hub: TestClient) -> None:
     _, fg = pending(hub)
     assert "adaptivecard" not in sent_html(fg)
+
+
+def test_on_in_the_hub_but_the_app_did_not_ask_no_card(
+    hub: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hub_am(monkeypatch)
+    _, fg = pending(hub)
+    assert "adaptivecard" not in sent_html(fg)
+
+
+def test_the_app_asks_but_the_hub_is_off_no_card(hub: TestClient) -> None:
+    opt_in(hub)
+    _, fg = pending(hub)
+    assert "adaptivecard" not in sent_html(fg)
+
+
+def test_the_manifest_key_is_a_bool_and_nothing_else() -> None:
+    assert AppManifest(id="x").approvals.outlook_card is False
+    assert AppManifest.model_validate({"id": "x", "approvals": {"outlook_card": True}}).approvals.outlook_card
+    for bad in ({"outlook_card": "sim"}, {"outlook_cards": True}):
+        with pytest.raises(ValidationError):
+            AppManifest.model_validate({"id": "x", "approvals": bad})
+
+
+def test_the_deploy_and_the_cli_refuse_a_bad_approvals_key() -> None:
+    assert approvals_error(None) is None and approvals_error({"outlook_card": True}) is None
+    assert (
+        approvals_error({"outlook_card": "sim"}) == "approvals.outlook_card: Input should be a valid boolean"
+    )
+    assert str(approvals_error({"cards": True})).startswith("approvals.cards:")
+    assert package_checks._policy_error({"approvals": {"outlook_card": 1}}).startswith(
+        "approvals.outlook_card"
+    )
 
 
 def test_on_the_pending_email_carries_the_card(hub: TestClient, am_on: None) -> None:

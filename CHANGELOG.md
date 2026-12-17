@@ -7,6 +7,22 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Changed
+- Outlook card on approval e-mails is now opt-in per app: manifest `"approvals": {"outlook_card": true}` (default
+  `false`), on top of `HUB_AM_*` in the hub. Apps that did not ask get the usual e-mail even with the hub configured.
+  The deploy's Manifest step and `hub check` refuse a malformed `approvals`. The Service Desk sample app opts in.
+
+### Fixed
+- An app's page answering its own 503 (e.g. a dependency down) shows the app's message at once instead of
+  "restarting" and retrying; the rule lives in one place (`Policy.retriable` in `hub.js`) for pages and forms.
+
+### Docs
+- App contract: an app's own 503 is final; only the gateway's "app unavailable" page, 502/504 and network failures
+  are retried.
+- Approvals guide: the Entra app must issue v1 tokens; "Test Users" scope to try Outlook cards; the card on a staged
+  request.
+- Agents guide (`AGENTS.md`): deadline, modal (`open_in_app`), the Outlook card per app, and the app's own 503.
+
 ## [0.39.2] - 2026-12-16
 
 ### Fixed

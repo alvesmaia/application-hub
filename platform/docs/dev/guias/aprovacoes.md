@@ -107,19 +107,30 @@ deciding requires signing in. People with an account can turn it off in their no
 With `open_in_app=True` (and a `link`), the e-mail's button opens the app's page with the request as a modal over
 it (see below) instead of the hub's request page.
 
-**Outlook cards (optional).** When the admin configures Actionable Messages (`HUB_AM_ORIGINATOR`,
-`HUB_AM_AUDIENCE`, `HUB_AM_TENANT`), the pending e-mail also carries an Adaptive Card: in Outlook (Exchange Online)
+**Outlook cards (optional).** Two switches, both needed: the admin turns Actionable Messages on in the hub
+(`HUB_AM_ORIGINATOR`, `HUB_AM_AUDIENCE`, `HUB_AM_TENANT`, setup below) and the app asks for it in its manifest,
+`"approvals": {"outlook_card": true}` (default `false`). Nothing else changes in the app: the decision made in
+Outlook reaches it through the same `sdk.approvals`. With either switch off the e-mail is the usual HTML one.
+Then the pending e-mail also carries an Adaptive Card: in Outlook (Exchange Online)
 it refreshes when opened - a decided or expired request shows its result - and lets the approver approve or reject
 inside the e-mail. Other clients show the usual e-mail. Setup, once per tenant:
 
 1. In Entra, register an app (single tenant), expose an API (Application ID URI, e.g.
    `api://auth-am-<guid>/<guid>`), add a scope and pre-authorize the Actionable Messages app
-   `48af08dc-f6d2-435f-b2a7-069abd99c086` for it.
+   `48af08dc-f6d2-435f-b2a7-069abd99c086` for it. Keep the app on v1 access tokens (manifest
+   `requestedAccessTokenVersion` = `null` or `1`): with v2 the token's audience is the app's GUID, not the
+   Application ID URI, and the hub refuses it. If the portal generates its own Application ID URI, add it to the
+   app's identifier URIs too.
 2. In the Actionable Email Developer Dashboard (https://aka.ms/ActionableMessagesPortal), register a provider:
    sender = the mail connection's mailbox, target URL = the hub's public HTTPS address, "MsEntra Auth" with that
-   app's id and Application ID URI; scope "Organization" (approved by the tenant's admin).
+   app's id and Application ID URI; scope "Organization" (approved by the tenant's admin). To try it first, scope
+   "Test Users" is approved at once and works only for the mailboxes listed in it.
 3. On the hub: `HUB_AM_ORIGINATOR` = the provider id, `HUB_AM_AUDIENCE` = the Application ID URI, `HUB_AM_TENANT`
    = the tenant id. Outlook calls `POST /am/approvals/{ticket}`, so the hub must be reachable over HTTPS.
+
+On a staged request the card follows the stage: while it waits it shows "Etapa x de n", and only the people who may
+decide the current stage see Approve/Reject (an earlier stage's approver sees the status only); "Decidido por" appears
+with the final result.
 
 Only the e-mail's own recipient acts (a random ticket per recipient, checked against the Outlook account in Entra's
 token), and the decision follows the Inbox rules for that person's hub account.

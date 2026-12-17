@@ -26,7 +26,7 @@
  *      responds with Content-Disposition and the gateway passes the body through as a stream;
  *   8. on failure (e.g. 502 from the gateway with the app down) shows the friendly message
  *      inside the shell, never a blank page; if the app is restarting
- *      (502/503/504, network, `data-hub-unavailable`), it shows "restarting" and retries
+ *      (502/504, network, the gateway's `data-hub-unavailable` page; an app's own 503 is its message), it shows "restarting" and retries
  *      on its own with increasing wait (2 s → 15 s), swapping in the content when the
  *      app comes back - navigating elsewhere cancels the attempts; 429 (heavy operation
  *      queued in the app) shows "queued…" (the app's label in `data-hub-queued`, e.g.
@@ -46,9 +46,10 @@
     retryDelay(attempt) {
       return Math.min(2000 * 2 ** attempt, 15000);
     },
-    /** Does the response indicate the app is restarting/unavailable (retry)? */
+    /** Does the response indicate the app is restarting/unavailable (retry)? A 503 only as the gateway's own
+     *  page (`data-hub-unavailable`): an app answers 503 with its own message (a dependency down), shown at once. */
     retriable(status, html) {
-      return status === 0 || status === 502 || status === 503 || status === 504 || /data-hub-unavailable/.test(html || '');
+      return status === 0 || status === 502 || status === 504 || /data-hub-unavailable/.test(html || '');
     },
     /** Maximum number of automatic new attempts after a 429 (the app's queue). */
     QUEUE_MAX: 5,

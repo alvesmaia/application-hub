@@ -72,6 +72,14 @@ cd <id-do-app> && uv sync
     `approval_request(..., attachments=[att])` (25 MB each, up to 10; production only; every app has the broker);
   - sidebar: `render.approvals_nav(app_id)` in `AppInfo.nav` opens the hub page `/approvals?app=<id>`; or a
     screen of its own from its own records. No approve buttons of its own.
+  - deadline: `approval_request(..., expires_at=datetime(..., tzinfo=UTC))`; past it the request is `expired` and
+    `decide` gets `d.status == "expired"` (`decision="expire"`): undo what waited for it, as on a rejection;
+  - modal: `approval_request(..., open_in_app=True)` makes the e-mail open the request as a modal over the app's
+    own screen (`?hub-approval=<approval_id>`), instead of the hub's request page;
+  - Outlook card (Actionable Messages): optional, per app - `"approvals": {"outlook_card": true}` in the manifest.
+    It shows only when the admin also turned it on in the hub (`HUB_AM_*`); otherwise the usual e-mail. The app's
+    code is the same with or without it (the decision arrives through `sdk.approvals`); never build e-mails or
+    cards of its own.
   - Example: the Service Desk sample app (single step when opening a ticket; 2 stages + attachment from its menu).
 
 ## 5. Verify
@@ -242,7 +250,9 @@ No app JS by default. Each row has a full recipe (original → ported code, the 
 
 A valid `POST` answers `303` to the list or the detail (the public base or the app's own path both work): the
 hub follows the redirect, shows that page and updates the address bar. Validation errors answer `422` with the
-form (use `data-hub-target` to replace only the form). Audit and notifications go in the same transaction as the
+form (use `data-hub-target` to replace only the form). A dependency down (database, broker) answers `503` with
+the app's own message (the page, or the row/form with a notice): the hub shows it at once; only its own "app
+unavailable" page makes it retry. Audit and notifications go in the same transaction as the
 change: `with engine.begin() as conn:` … `sdk.outbox.in_transaction(conn, ev)`. Template variables cannot be
 named `conn`, `template`, `active` or `status` (parameters of `render.page`).
 

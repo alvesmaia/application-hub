@@ -136,6 +136,9 @@
         "libs": [
           "asyncpg"
         ]
+      },
+      "approvals": {
+        "outlook_card": true
       }
     },
     "upstream": "http://hub-app-servicedesk:8080",

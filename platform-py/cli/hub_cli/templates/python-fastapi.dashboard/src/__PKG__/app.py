@@ -125,7 +125,7 @@ def create_app() -> FastAPI:
             ctx["error"] = "Conexão de dados indisponível. Vincule a conexão vendas em Conexões."
         ctx["filters"] = dash.filters_form(painel.BOARD.params, values, f"{base}/painel")
         ctx["export"] = dash.export_links(f"/_frag/{APP_ID}/painel/exportar", values)
-        # 200 with a warning (503 would mean "app restarting" in the shell)
+        # 200 with a warning: the page stays usable (a 503 would show only the message)
         return page(req, "painel.html", "painel", **ctx)
 
     @app.get(f"/{APP_ID}/painel/exportar")

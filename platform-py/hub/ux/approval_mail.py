@@ -313,13 +313,22 @@ def _with_card(
     return mail_[0], am.with_card(mail_[1], am.card(it, name, f"{base}/am/approvals/{ticket}", page, lang))
 
 
+def _wants_card(app: FastAPI, app_id: str) -> bool:
+    """Actionable Messages on in the hub and asked for by the app's manifest (`approvals.outlook_card`)."""
+    entry = app.state.gateway.registry.get(app_id)
+    return am.config() is not None and bool(
+        entry and entry.manifest and entry.manifest.approvals.outlook_card
+    )
+
+
 def _cards(app: FastAPI, item_id: int, event: str, emails: list[str]) -> dict[str, str]:
-    """A random ticket per recipient of a pending e-mail, kept in the request before sending, when Actionable
-    Messages is on; none otherwise."""
-    if event != "pending" or am.config() is None or not emails:
+    """A random ticket per recipient of a pending e-mail, kept in the request before sending, when the card is on
+    for this app (`_wants_card`); none otherwise."""
+    it = app.state.inbox.item(item_id) or {}
+    if event != "pending" or not emails or not _wants_card(app, str(it.get("app", ""))):
         return {}
     tickets = {e: secrets.token_urlsafe(24) for e in emails}
-    known = dict((app.state.inbox.item(item_id) or {}).get("approval", {}).get("am") or {})
+    known = dict(it.get("approval", {}).get("am") or {})
     app.state.inbox.merge_approval(item_id, {"am": known | {tk: e for e, tk in tickets.items()}})
     return tickets
 

@@ -32,5 +32,8 @@
     "libs": [
       "asyncpg"
     ]
+  },
+  "approvals": {
+    "outlook_card": true
   }
 }
