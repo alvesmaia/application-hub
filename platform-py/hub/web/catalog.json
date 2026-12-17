@@ -136,8 +136,8 @@
 "The new password must differ from the current one."
 ],
 [
-"A rotação é por aplicação, em Configuração das apps; o app recebe o valor novo ao Aplicar (reiniciar).",
-"Rotation is per application, in App configuration; the app gets the new value on Apply (restart)."
+"A rotação é por aplicação, em App settings; o app recebe o valor novo ao Aplicar (reiniciar).",
+"Rotation is per application, in App settings; the app gets the new value on Apply (restart)."
 ],
 [
 "A senha atual não confere.",
@@ -862,10 +862,6 @@
 [
 "CI/CD · GitHub Actions",
 "CI/CD · GitHub Actions"
-],
-[
-"Configuração das apps",
-"App configuration"
 ],
 [
 "CPU / memória / processos",

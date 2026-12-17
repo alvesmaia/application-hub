@@ -35,7 +35,7 @@ async def health_page(
         request,
         "admin_health.html",
         "Operação",
-        "Saúde da plataforma",
+        "Health",
         "Serviços e integrações conectados.",
         rows=rows,
         slos=slo_rows(data.get("slos", []), c.tel.metrics, c.short),

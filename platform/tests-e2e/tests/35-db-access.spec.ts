@@ -9,7 +9,7 @@ const NAME = `e2e_${uniq().toLowerCase()}`;
 
 test('conta de leitura do banco: criar, ver a senha uma vez, nova senha e remover @core', async ({ page }) => {
   await page.goto('/admin/users');
-  await page.locator('nav.hub-tabbar, .hub-tabbar').getByRole('link', { name: 'Acesso ao banco' }).click();
+  await page.locator('nav.hub-tabbar, .hub-tabbar').getByRole('link', { name: 'Database access' }).click();
   await expect(page).toHaveURL(/\/admin\/users\?tab=db$/);
   await expect(page.locator('[data-dbaccess-new]')).toBeVisible();
 

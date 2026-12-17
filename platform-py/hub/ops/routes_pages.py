@@ -156,7 +156,7 @@ async def deploys_page(request: Request, ops: OpsCtx = Depends(ctx)) -> Response
             rows.append({"app": aid, "name": ops.name_of(aid), "cur": cur, "vers": vs})
     rows, pager = paginate(request, rows)
     supply = "Assinatura: não configurada · Vulnerabilidades: não configurado"
-    return render(ops, request, "ops_deploys.html", "Aplicações", "Implantações",
+    return render(ops, request, "ops_deploys.html", "Aplicações", "Deployments",
                   "Publique novas versões das aplicações em staging ou produção. Pacotes enviados aqui ou pelo CI/CD passam pelas mesmas validações.",
                   rows=rows, steps=pl.STEPS, rollout=ROLLOUT, supply=supply, ci_snippet=CI_SNIPPET, pager=pager,
                   example=MANIFEST_EXAMPLE, cmds=SDK_CMDS)  # fmt: skip
@@ -233,7 +233,7 @@ async def tasks_page(request: Request, ops: OpsCtx = Depends(ctx)) -> Response:
     numbered, pager = paginate(request, list(enumerate(shown, 1)))
     lines, now = list(ops.admin.logs.lines), now_ms()  # the panel's log: only for the rows of this page
     rows = [tv.task_row(t, i, tv.task_log(lines, t, now)) for i, t in numbered]
-    return render(ops, request, "ops_tasks.html", "Operação", "Tarefas",
+    return render(ops, request, "ops_tasks.html", "Operação", "Tasks",
                   "Importações, exportações e outros processos longos dos apps: acompanhe, reprocesse ou cancele.",
                   rows=rows, summary=summary, pager=pager)  # fmt: skip
 

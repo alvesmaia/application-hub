@@ -166,9 +166,9 @@ def docker(hub: TestClient) -> FakeDocker:
 # ---- RBAC, pages and API ----
 def test_pages_render_and_rbac(hub: TestClient, docker: FakeDocker) -> None:
     for p, title in (
-        ("deploys", "Implantações"),
+        ("deploys", "Deployments"),
         ("runtime", "Containers"),
-        ("tasks", "Tarefas"),
+        ("tasks", "Tasks"),
         ("backups", "Backups"),
     ):
         r = hub.get(f"/admin/{p}")
@@ -931,3 +931,11 @@ def test_deploys_page_without_history_shows_an_empty_state(hub: TestClient) -> N
     page = hub.get("/admin/deploys").text
     assert "data-detail-row" not in page
     assert 'class="empty-state"' in page and "Nenhuma implantação registrada." in page
+
+
+def test_deploys_is_called_deployments_in_every_language(hub: TestClient) -> None:
+    for lang in ("pt-BR", "en"):
+        html = hub.get("/admin/deploys", headers={"accept-language": lang}).text
+        assert '<h1 class="page-title">Deployments' in html
+        rail = html.split('href="/admin/deploys"', 1)[1].split("</a>", 1)[0]
+        assert 'aria-label="Deployments"' in rail

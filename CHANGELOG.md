@@ -7,6 +7,16 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Changed
+- Screen names are the same in every language: "App settings" (Variables), "Deployments", "Users and roles"
+  (tabs Users, Roles, Database access), "Tasks", "Health" and "Logs and audit" (tabs Logs, Audit) - sidebar,
+  page title and tabs.
+
+### Fixed
+- Variables page: the Variable column has a fixed width and long names end in an ellipsis (full name on hover);
+  Description takes the remaining width again (a leftover rule shrank it to 68 px).
+- Variables page: truncated values show the full shown value on hover (secrets stay masked).
+
 ## [0.40.1] - 2026-12-17
 
 ### Fixed

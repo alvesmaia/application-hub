@@ -414,3 +414,13 @@
 - ✅ 230 · iso-instance.sh down remove também as imagens app-hub-iso-*
 - ✅ 231 · Implantações sem histórico: estado vazio na tela; E2E 29 tolera instância nova
 - ✅ 232 · ui-sweep: nomes no filtro da coluna Variável na allowlist (0 achados abertos)
+
+## Protótipo navegável da interface (2026-12-17)
+- ✅ 233 · Captura de todas as telas do hub (instância isolada, dados demo) em HTML estático navegável, com fetch simulado
+- ✅ 234 · Varredura de segredos na captura e publicação como artefato privado
+
+## Ajustes de Variáveis pós-protótipo (2026-12-17)
+- ✅ 235 · /admin/env: coluna Variável com largura fixa (280 px) e reticências; Descrição volta a ocupar o resto (regra antiga de 68 px removida)
+- ✅ 236 · Página e item do menu passam a "App settings" em todos os idiomas
+- ✅ 237 · Implantações passa a "Deployments" no título e no menu, em todos os idiomas
+- ✅ 238 · Users and roles (Users, Roles, Database access), Tasks, Health, Logs and audit (Logs, Audit) em inglês em todos os idiomas: menu, título e abas

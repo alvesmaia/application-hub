@@ -34,7 +34,7 @@ hub pack --build-dir .
 
 Whoever imports needs the **Edit platform settings** (Editar configurações da plataforma) permission in the hub. Step by step:
 
-1. **Open the screen.** Operations › Deployments (Operações › Implantações), tab **Import package** (Importar pacote),
+1. **Open the screen.** Applications › Deployments (Aplicações › Deployments), tab **Import package** (Importar pacote),
    or go straight to [@HUB@/admin/deploys?tab=import](@HUB@/admin/deploys?tab=import).
 2. **Choose the `.hubapp`.** Drag the file onto the box or click it to pick one. Nothing is deployed yet: the hub only
    reads the package's `manifest.json` and shows a **Package preview** (Prévia do pacote):

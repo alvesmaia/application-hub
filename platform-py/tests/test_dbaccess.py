@@ -258,7 +258,7 @@ async def test_admin_creates_rotates_suspends_and_removes(
     hub = make_hub(tmp_path, monkeypatch)
     hub.app.state.dbaccess = DbAccess(run_pg)  # type: ignore[attr-defined]
     page = hub.get("/admin/users?tab=db").text
-    assert "Acesso ao banco" in page and app in page
+    assert "Database access" in page and app in page
     assert (
         "Acesso externo desligado" not in page and "data-dbaccess-status" not in page
     )  # no explanatory lines

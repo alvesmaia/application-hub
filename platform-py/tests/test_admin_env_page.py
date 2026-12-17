@@ -120,3 +120,18 @@ def test_new_texts_are_translated(hub: TestClient) -> None:
 
 def test_secret_value_never_rendered(hub: TestClient) -> None:
     assert SECRET not in hub.get("/admin/env").text
+
+
+def test_page_is_called_app_settings_in_every_language(hub: TestClient) -> None:
+    for lang in ("pt-BR", "en"):
+        html = hub.get("/admin/env", headers={"accept-language": lang}).text
+        assert '<h1 class="page-title">App settings' in html and "<title>App settings" in html
+        assert "Variáveis de ambiente" not in html and "Environment variables" not in html
+        rail = html.split('href="/admin/env"', 1)[1].split("</a>", 1)[0]
+        assert 'aria-label="App settings"' in rail and "Configuração das apps" not in html
+
+
+def test_value_cell_shows_the_full_shown_value_on_hover_never_the_secret(hub: TestClient) -> None:
+    html = hub.get("/admin/env").text
+    assert 'class="env-value env-value-trunc" title="1">1</code>' in html
+    assert SECRET not in html

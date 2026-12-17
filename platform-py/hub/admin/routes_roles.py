@@ -106,7 +106,7 @@ async def roles_page(request: Request, c: AdminCtx) -> Response:
         request,
         "admin_roles.html",
         "Acesso",
-        "Funções e permissões",
+        "Roles",
         subtitle,
         roles=roles,
         editable=editable,

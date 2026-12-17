@@ -163,7 +163,7 @@
 .env-table{table-layout:fixed;width:100%;min-width:0}
 .env-table th,.env-table td{padding:6px 10px;height:auto;line-height:20px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Variables page (admin-env.js): Variável | Tipo | Aplicação | Valor | Descrição; rows open the side panel */
-.env-table th:nth-child(1){width:24%}.env-table th:nth-child(2){width:165px}.env-table th:nth-child(3){width:140px}.env-table th:nth-child(4){width:20%}.env-table th:nth-child(5){width:auto}
+.env-table th:nth-child(1){width:280px}.env-table th:nth-child(2){width:150px}.env-table th:nth-child(3){width:140px}.env-table th:nth-child(4){width:220px}.env-table th:nth-child(5){width:auto}
 .env-table tbody tr[data-env-row]{cursor:pointer}
 .env-table tbody tr[data-env-row]:hover td{background:var(--color-surface-hover)}
 .env-table tbody tr[data-env-row]:focus-visible{outline:2px solid var(--color-accent);outline-offset:-2px}
@@ -192,7 +192,6 @@
 .env-table .env-meta{font-size:12px;color:var(--color-text-subtle);margin-left:6px}
 .env-table .env-value,.env-table .env-value-trunc{display:inline-block;max-width:100%;background:none;padding:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .env-table .status-pill,.env-table [class*="pill"]{font-size:12px;line-height:22px;height:22px;padding:0 8px;vertical-align:middle}
-.env-table th:nth-child(1){width:30%}.env-table th:nth-child(2){width:13%}.env-table th:nth-child(3){width:24%}.env-table th:nth-child(4){width:auto}.env-table th:nth-child(5){width:68px}
 .env-table td:nth-child(2) .status-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
 td.ops-actions{display:table-cell}
 

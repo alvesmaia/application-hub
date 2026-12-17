@@ -182,7 +182,7 @@ CSS only for the hub (`hub.css`; not an app contract - no new `data-hub-*`):
   table's `.table-toolbar` when it is the table's previous sibling): clears every filter and the sort,
   back to the original order; disabled while nothing is filtered or sorted. < 768px the menu becomes a
   bottom sheet and the "Filtros" (Filters) button lists the columns (suits the card layout, which has
-  no header). Applied in Operação › Tarefas (Operations › Tasks).
+  no header). Applied in Operação › Tasks (Operations › Tasks).
 - **Button with menu** (`details.hub-row-menu.hub-new-menu` with `summary.primary-button`):
   a main action with variations ("Nova conexão ▾" (New connection)); items `role="menuitem"`, arrows ↑/↓.
 - **"⋯" menu** (`details.hub-row-menu`): `hub-ux.js` opens upward

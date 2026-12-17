@@ -12,7 +12,7 @@ Keywords: **must** (mandatory - the suite verifies it), **should** (recommended)
 | Who | Responsibility |
 |---|---|
 | Hub (gateway) | Login, RBAC, CSRF, upload limit, CSP, streaming, identity (`x-hub-user`), blocking `/_hub/*` for the browser, removal of hub cookies/credentials |
-| Hub (control plane) | Blue/green deployment, health check, variables, outbox collection, Operações › Tarefas (Operations › Tasks), backups |
+| Hub (control plane) | Blue/green deployment, health check, variables, outbox collection, Operação › Tasks (Operations › Tasks), backups |
 | App | HTML fragments of its workspace, business rules, own database, outbox auditing, durable tasks, idempotency, graceful shutdown |
 
 The app runs in its own container, on the `hub-app-<id>` network (only it and hub-web) and on the network of its
@@ -348,7 +348,7 @@ When no `data-hub-*` resolves (e.g. a rich editor), the app declares the file in
 - on import the hub computes the **sha384** of each file and the *Front-end* (Front-end) step shows it as
   **REVISE: App traz JavaScript próprio** (REVIEW: app brings its own JavaScript) (files, reasons and hashes);
 - the **security review** is a **separate** approval from the deployment approval
-  (Operações › Implantações (Operations › Deployments) › "Aprovar JavaScript" (Approve JavaScript), or
+  (Aplicações › Deployments (Applications › Deployments) › "Aprovar JavaScript" (Approve JavaScript), or
   `POST /api/ops/deployments/{id}/scripts/approve`, only with a session and the settings permission; recorded in the audit trail with who, files, hashes and reasons). Production
   **is not approved** while a script is pending. **Separation of duties:** whoever
   sent the package (the person, or the owner of the CI token that sent it - compared by the **stable user id**, never by name) **may not** approve their JavaScript; tokens do not
@@ -1087,7 +1087,7 @@ change (works with several replicas).
 
 Optional in the SDK, with the tables (`hub_saga_once`, `hub_uploads` in the `SCHEMA_SQL`).
 
-- **Saga** (`hub_sdk.saga.Saga`): a durable task type with `action + compensation` steps. The state lives in the task's checkpoint (`{"saga": {"v": 1, "state", "steps": [{"name", "state", "output"}], "reason"}}`) and the hub shows it in Operações › Tarefas (Operations › Tasks) (`GET /{app}/_hub/jobs` already returns the checkpoint; the hub exposes only `{state, steps: [{name, state}], reason}`). A definitive failure (or a transient one on the last attempt) compensates in reverse order, starting from the failed step; a crash → another worker resumes (forward or compensating). Each step receives the key `<tarefa>:<passo>` (`…:undo` on compensation) for external idempotency; effects on the app's database must use `StepCtx::once` (exactly once). Compensations must be idempotent and tolerate "nothing to undo". Changing the list of steps with sagas in progress fails those sagas (definitive).
+- **Saga** (`hub_sdk.saga.Saga`): a durable task type with `action + compensation` steps. The state lives in the task's checkpoint (`{"saga": {"v": 1, "state", "steps": [{"name", "state", "output"}], "reason"}}`) and the hub shows it in Operação › Tasks (Operations › Tasks) (`GET /{app}/_hub/jobs` already returns the checkpoint; the hub exposes only `{state, steps: [{name, state}], reason}`). A definitive failure (or a transient one on the last attempt) compensates in reverse order, starting from the failed step; a crash → another worker resumes (forward or compensating). Each step receives the key `<tarefa>:<passo>` (`…:undo` on compensation) for external idempotency; effects on the app's database must use `StepCtx::once` (exactly once). Compensations must be idempotent and tolerate "nothing to undo". Changing the list of steps with sagas in progress fails those sagas (definitive).
 - **Two-phase upload** (`hub_sdk.uploads.Uploads`): `begin` → file at `_staging/<id>/<nome>` (by the app/broker or by a presigned `PUT` to S3 directly) → `commit(tx, id, caminho_final)` **in the transaction that writes the record** (enqueues the `hub.upload.promote` task, which moves it to the final path) → `location(id)` says where to read. Unconfirmed uploads expire (24 h by default) and `cleanup` deletes expired and orphaned staging files; register `promote_handler()` in the worker and run `spawn_cleanup`.
 
 ## 28. Typed OpenAPI (wave 12, item 2.4)

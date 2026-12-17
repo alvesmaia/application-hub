@@ -18,7 +18,11 @@ def hub(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
 
 @pytest.mark.parametrize(
     ("lang", "new", "title"),
-    [("pt-BR", "Novo usuário", "Usuários"), ("en", "New user", "Users"), ("es", "New user", "Users")],
+    [
+        ("pt-BR", "Novo usuário", "Users"),
+        ("en", "New user", "Users"),
+        ("es", "New user", "Users"),
+    ],  # title in English everywhere
 )
 def test_admin_users_per_language(hub: TestClient, lang: str, new: str, title: str) -> None:
     html = hub.get("/admin/users", headers={"accept-language": lang}).text

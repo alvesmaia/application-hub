@@ -339,7 +339,7 @@ def test_pages_render_and_rbac(hub: TestClient) -> None:
     assert old.status_code == 308 and old.headers["location"] == "/admin/health?app=inventory#obs"
     assert hub.get("/admin/analytics", follow_redirects=False).headers["location"] == "/admin#uso"
     assert hub.get("/admin/flags", follow_redirects=False).status_code == 308  # removed screen
-    assert "Logs · " in hub.get("/admin/logs").text and "Auditoria · " in hub.get("/admin/audit").text
+    assert "Logs · " in hub.get("/admin/logs").text and "Audit · " in hub.get("/admin/audit").text
     colab = add_user(hub, "colab", ["User"])
     for p in ("logs", "audit", "health", "observability", "analytics"):
         assert colab.get(f"/admin/{p}").status_code == 403, p

@@ -69,7 +69,7 @@ superuser password (`APP_HUB_APP_DB_PASSWORD`). What isolates the apps there:
   `HUB_APP_DB_TEMP_FILE_LIMIT` (5GB; `-1` = none).
 - **Connections:** `max_connections=200` with 30 reserved for superusers, so the hub still connects when the apps use
   every normal slot.
-- **Not isolated:** total CPU, I/O and disk space (Postgres has no per-database quota); watch them in Administração › Saúde.
+- **Not isolated:** total CPU, I/O and disk space (Postgres has no per-database quota); watch them in Operação › Health.
 
 An app can still use another Postgres by hand: point its `DATABASE_URL_<APP>` variable (Administração › Variáveis) at
 it. The hub's backup, restore, staging clone and password rotation only act on the platform's server.
@@ -114,7 +114,7 @@ bash platform-py/scripts/install.sh --db-public-port 5432 [--db-allowed-cidrs 10
 The interactive installer asks it under the advanced options, and a rerun on an existing install asks it once (or
 takes the flags above); the rerun recreates the database container with the port. `--no-db-public` turns it off.
 
-- **Who gets in:** only the read accounts made in **Administração › Usuários › Acesso ao banco** (members of
+- **Who gets in:** only the read accounts made in **Acesso › Users and roles › Database access** (members of
   `hub_readers`), always over TLS (`sslmode=require`), from `HUB_DB_ALLOWED_CIDRS` when given; without it, from any origin that reaches the port (for a server reachable only from the corporate network or VPN: the network limits it). The hub's and the apps'
   service roles stay reachable only from the Docker networks. The hub writes `pg_hba.conf` and turns TLS on.
 - **Certificate:** self-signed, made once (its SHA-256 fingerprint is on the page). To use the company's, mount the

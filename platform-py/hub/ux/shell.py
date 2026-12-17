@@ -78,14 +78,14 @@ def visible_nav(nav: dict[str, Any], perms: list[str]) -> dict[str, Any]:
     return nav | {"groups": groups}
 
 
-# Tabs per page: (path, ?tab= value, pt-BR label). The whole set appears under the title.
+# Tabs per page: (path, ?tab= value, label). Names kept in English in every language (owner, 2026-12-17). The whole set appears under the title.
 TAB_SETS: tuple[tuple[tuple[str, str, str], ...], ...] = (
     (
-        ("/admin/users", "", "Usuários"),
-        ("/admin/users", "roles", "Funções"),
-        ("/admin/users", "db", "Acesso ao banco"),
+        ("/admin/users", "", "Users"),
+        ("/admin/users", "roles", "Roles"),
+        ("/admin/users", "db", "Database access"),
     ),
-    (("/admin/logs", "", "Logs"), ("/admin/audit", "", "Auditoria")),
+    (("/admin/logs", "", "Logs"), ("/admin/audit", "", "Audit")),
     (("/admin/env", "", "Variáveis"), ("/admin/connections", "", "Conexões")),
 )
 

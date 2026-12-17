@@ -24,7 +24,7 @@
    "items": [
     {
      "href": "/admin/users",
-     "label": "Usuários e funções",
+     "label": "Users and roles",
      "icon": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6\"/>"
     }
    ]
@@ -36,7 +36,7 @@
    "items": [
     {
      "href": "/admin/deploys",
-     "label": "Implantações",
+     "label": "Deployments",
      "icon": "<path d=\"M6 4v16l14-8Z\"/>"
     },
     {
@@ -46,7 +46,7 @@
     },
     {
      "href": "/admin/env",
-     "label": "Configuração das apps",
+     "label": "App settings",
      "icon": "<path d=\"M8 3H6.5A1.5 1.5 0 0 0 5 4.5V8a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3.5A1.5 1.5 0 0 0 6.5 17H8\"/><path d=\"M16 3h1.5A1.5 1.5 0 0 1 19 4.5V8a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3.5a1.5 1.5 0 0 1-1.5 1.5H16\"/>",
      "also": [
       "/admin/connections"
@@ -61,7 +61,7 @@
    "items": [
     {
      "href": "/admin/tasks",
-     "label": "Tarefas",
+     "label": "Tasks",
      "icon": "<path d=\"M10 6h10M10 12h10M10 18h10\"/><path d=\"m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17\"/>"
     },
     {
@@ -71,12 +71,12 @@
     },
     {
      "href": "/admin/health",
-     "label": "Saúde",
+     "label": "Health",
      "icon": "<path d=\"M20.8 11A5.5 5.5 0 0 0 12 5.6 5.5 5.5 0 0 0 3.2 11\"/><path d=\"M3 13h4l2-3 3 6 2-3h7\"/><path d=\"M5.5 16.5 12 21l6.5-4.5\"/>"
     },
     {
      "href": "/admin/logs",
-     "label": "Logs e auditoria",
+     "label": "Logs and audit",
      "icon": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"m7 9 3 3-3 3\"/><path d=\"M12 15h5\"/>",
      "also": [
       "/admin/audit"

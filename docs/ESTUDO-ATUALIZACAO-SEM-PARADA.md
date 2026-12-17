@@ -48,7 +48,7 @@ manual (`docs/ATUALIZACAO.md` §5).
      old version is not compatible, the command warns before starting and the rollback requires restoring the
      backup, with confirmation.
 4. **New version notice:** optional (`HUB_UPDATE_CHECK=1`). The hub checks the repository's releases once
-   a day and shows a notice in Administração › Saúde (Administration › Health) with the update command. Nothing updates on its own.
+   a day and shows a notice in Operação › Health (Operations › Health) with the update command. Nothing updates on its own.
 
 ## Risks
 
