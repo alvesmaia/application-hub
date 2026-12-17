@@ -88,6 +88,12 @@
       "route": "^/approvals/i:[0-9]+$",
       "message": "status of 404",
       "reason": "Mesmo caso: o 404 da página de aprovação para quem não participa do pedido."
+    },
+    {
+      "check": "jargao",
+      "route": "^/admin/env$",
+      "selector": "hub-cf-",
+      "reason": "Variáveis de ambiente: o filtro da coluna Variável lista os nomes das variáveis - são o próprio dado da tela."
     }
   ]
 }

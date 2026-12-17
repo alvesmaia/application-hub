@@ -408,3 +408,9 @@
 - ✅ 226 · Demais telas: Tarefas e Variáveis usam o filtro na coluna; Uso, Auditoria e Observabilidade mantêm select (consulta paginada no servidor)
 - ✅ 228 · Nome de variável: limite único de 80 caracteres (tela, API e MCP)
 - ✅ 227 · Validação: hub-check, E2E, ui-sweep, release
+
+## Pendências pós v0.40.0 (2026-12-17)
+- ✅ 229 · Conformidade: espera aceita container sem healthcheck (instância isolada: 259 s → 51 s)
+- ✅ 230 · iso-instance.sh down remove também as imagens app-hub-iso-*
+- ✅ 231 · Implantações sem histórico: estado vazio na tela; E2E 29 tolera instância nova
+- ✅ 232 · ui-sweep: nomes no filtro da coluna Variável na allowlist (0 achados abertos)

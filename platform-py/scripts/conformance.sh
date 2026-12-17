@@ -21,7 +21,8 @@ docker build -q -t app-hub-conformance conformance >/dev/null
 wait_healthy() {
   for _ in $(seq 1 90); do
     s="$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$1" 2>/dev/null || true)"
-    [ "$s" = "healthy" ] && return 0
+    # no healthcheck (e.g. the isolated instance's hub): the template yields the plain state, "running"
+    [ "$s" = "healthy" ] || [ "$s" = "running" ] && return 0
     sleep 2
   done
   echo "conformance: $1 não ficou saudável" >&2

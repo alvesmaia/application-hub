@@ -924,3 +924,10 @@ def test_no_screen_uses_a_banner():
     ]
     hits = [p.name for p in shown if banner.search(p.read_text(encoding="utf-8"))]
     assert hits == [], f"banner markup/styles in {hits}; expected a muted line (ops-muted) instead"
+
+
+def test_deploys_page_without_history_shows_an_empty_state(hub: TestClient) -> None:
+    # a fresh install has no deploys: the table must say so instead of showing bare headers
+    page = hub.get("/admin/deploys").text
+    assert "data-detail-row" not in page
+    assert 'class="empty-state"' in page and "Nenhuma implantação registrada." in page

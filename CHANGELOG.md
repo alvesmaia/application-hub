@@ -7,6 +7,12 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+- Deploys page without history shows an empty state instead of bare table headers.
+- Conformance suite: waiting for the hub to come back accepts a container without a healthcheck (isolated
+  instance: about 3 minutes less).
+- `iso-instance.sh down` also removes the `app-hub-iso-*` images it built.
+
 ## [0.40.0] - 2026-12-17
 
 ### Changed

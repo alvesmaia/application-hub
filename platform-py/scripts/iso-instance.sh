@@ -93,7 +93,7 @@ down)
   docker network rm "$NET" >/dev/null 2>&1 || true
   for v in data db appdb obj; do docker volume rm "$P-$v" >/dev/null 2>&1 || true; done
   for v in $(docker volume ls -q --filter "name=^$P-"); do docker volume rm "$v" >/dev/null 2>&1 || true; done
-  for i in $(docker images --format '{{.Repository}}:{{.Tag}}' | grep "^$P-app-"); do docker rmi "$i" >/dev/null 2>&1 || true; done
+  for i in $(docker images --format '{{.Repository}}:{{.Tag}}' | grep "^$P-"); do docker rmi "$i" >/dev/null 2>&1 || true; done
   rm -f "$ENVF"
   echo "instância isolada removida"
   ;;

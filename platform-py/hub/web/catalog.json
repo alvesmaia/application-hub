@@ -8590,5 +8590,9 @@
 [
 "Excluir a variável {}? As aplicações deixam de recebê-la na próxima implantação ou reinício. Não dá para desfazer.",
 "Delete the variable {}? Apps stop receiving it at the next deploy or restart. This cannot be undone."
+],
+[
+"Nenhuma implantação registrada.",
+"No deploys yet."
 ]
 ]
