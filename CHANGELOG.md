@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-17
+
 ### Changed
 - Variables page (`/admin/env`): a row opens a side panel already in edit mode; no actions column, no separate
   search box. Columns Variable, Type, Application (a counter with the apps and environments on hover), Value and
