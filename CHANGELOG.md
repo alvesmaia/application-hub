@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.39.3] - 2026-12-17
+
 ### Changed
 - Outlook card on approval e-mails is now opt-in per app: manifest `"approvals": {"outlook_card": true}` (default
   `false`), on top of `HUB_AM_*` in the hub. Apps that did not ask get the usual e-mail even with the hub configured.

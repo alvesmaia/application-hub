@@ -1,10 +1,10 @@
 {
- "CONTRATO-APP.md": "2026-12-16",
- "dev/AGENTS.md": "2026-12-16",
+ "CONTRATO-APP.md": "2026-12-17",
+ "dev/AGENTS.md": "2026-12-17",
  "dev/cli.md": "2026-12-16",
  "dev/comecar.md": "2026-12-15",
  "dev/guias/adaptar-app.md": "2026-11-26",
- "dev/guias/aprovacoes.md": "2026-12-16",
+ "dev/guias/aprovacoes.md": "2026-12-17",
  "dev/guias/armazenamento.md": "2026-10-14",
  "dev/guias/banco.md": "2026-10-14",
  "dev/guias/dashboards.md": "2026-11-27",
@@ -15,6 +15,6 @@
  "dev/guias/telas.md": "2026-12-15",
  "dev/guias/tempo-real.md": "2026-10-14",
  "dev/mcp.md": "2026-12-15",
- "dev/parametros.md": "2026-12-16",
+ "dev/parametros.md": "2026-12-17",
  "dev/sdk.md": "2026-12-16"
 }
