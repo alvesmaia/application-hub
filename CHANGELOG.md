@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.40.3] - 2026-12-17
+
 ### Changed
 - Every hub screen uses English names in every language: sidebar groups (Access, Applications, Operations,
   Governance) and items, page titles, the line above the title and the tabs (Variables/Connections,
