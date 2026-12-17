@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.40.1] - 2026-12-17
+
 ### Fixed
 - Deploys page without history shows an empty state instead of bare table headers.
 - Conformance suite: waiting for the hub to come back accepts a container without a healthcheck (isolated
