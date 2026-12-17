@@ -186,9 +186,9 @@ test('Rail: seções administrativas no nível principal (sem "Administração")
   await expect(page.locator('[data-rail-toggle]')).toHaveCount(0);
   await expect(page.locator('.rail-nav > .rail-divider')).toHaveCount(1);
   await expect(page.locator('#hub-admin-group-access')).toBeVisible();
-  await expect(page.locator('#hub-admin-menu .rail-group-label .rail-group-icon svg')).toHaveCount(4);
-  // Distinct icons on the rail (sections and items).
-  const svgs = await page.locator('.rail-nav .rail-icon svg, .rail-nav .rail-group-icon svg').evaluateAll((els) => els.map((e) => e.innerHTML));
+  await expect(page.locator('#hub-admin-menu .rail-group-label svg:not(.rail-group-chevron)')).toHaveCount(0); // sections: no icon
+  // Distinct icons on the rail items.
+  const svgs = await page.locator('.rail-nav .rail-icon svg').evaluateAll((els) => els.map((e) => e.innerHTML));
   expect(new Set(svgs).size).toBe(svgs.length);
   await page.goto('/admin/users');
   await expect(page.locator('.eyebrow').first()).toHaveText('Acesso');

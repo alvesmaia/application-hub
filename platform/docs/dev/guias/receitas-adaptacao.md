@@ -137,9 +137,12 @@ Ported:
   <tbody><tr><td>…</td><td data-hub-value="1766188800000">20/11</td></tr></tbody>
 </table>
 ```
-Mark the **same columns** the original filtered, in the header (a funnel in each `<th>`: sort, the column's values
-with search and "Select all", or a date range). State lives in the URL (`f.<key>=a,b`, `sort=<key>:asc|desc`). A
-cell's value is its text, or `data-hub-value` (use it when the text is decorated: badges, avatars; dates in ms).
+Mark the **same columns** the original filtered, in the header (each `<th>` becomes a button: sort, the column's
+values with search and "Select all", or a date range; every change applies at once, and "Clear filters" above the
+table resets filters and sort). State lives in the URL (`f.<key>=a,b`, `sort=<key>:asc|desc`). A
+cell's value is its text, or `data-hub-value` (use it when the text is decorated: badges, avatars; dates in ms), or
+`data-hub-values="a|b"` + `data-hub-labels="A|B"` for a cell with several values. `data-hub-col-options` on the `<th>`
+(JSON `[["v","Label"],…]`) fixes the list and its order.
 Never replace the header filters with filter fields above the table.
 
 ## 6. Modal with a form, 422 and PRG 303

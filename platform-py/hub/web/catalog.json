@@ -2844,12 +2844,12 @@
 "Service name"
 ],
 [
-"Nome inválido: use letras maiúsculas, números e _ (ex.: MINHA_VARIAVEL).",
-"Invalid name: use uppercase letters, numbers and _ (e.g.: MY_VARIABLE)."
+"Nome inválido: até {} caracteres, letras maiúsculas, números e _ (ex.: MINHA_VARIAVEL).",
+"Invalid name: up to {} characters, capital letters, digits and _ (e.g. MY_VARIABLE)."
 ],
 [
-"Nome no container inválido (letras maiúsculas, números e _).",
-"Invalid name in the container (uppercase letters, numbers and _)."
+"Nome no container inválido (até {} caracteres, letras maiúsculas, números e _).",
+"Invalid name in the container (up to {} characters, capital letters, digits and _)."
 ],
 [
 "Nome: 2 a 40 caracteres, letras minúsculas, números e hífen (ex.: contratos-docs).",
@@ -8526,5 +8526,69 @@
 [
 "Erro {} ao falar com o servidor.",
 "Error {} talking to the server."
+],
+[
+"1 aplicação",
+"1 application"
+],
+[
+"{} aplicações",
+"{} applications"
+],
+[
+"id de cada aplicação",
+"each app's id"
+],
+[
+"Nenhuma variável com estes filtros.",
+"No variables with these filters."
+],
+[
+"Todas, em Produção e Staging",
+"All, in Production and Staging"
+],
+[
+"O id de cada aplicação",
+"Each app's id"
+],
+[
+"Oculto",
+"Hidden"
+],
+[
+"Dentro do container",
+"Inside the container"
+],
+[
+"Injetada pela plataforma",
+"Injected by the platform"
+],
+[
+"Para que serve esta variável",
+"What this variable is for"
+],
+[
+"Até 500 caracteres.",
+"Up to 500 characters."
+],
+[
+"Secret (valor mascarado)",
+"Secret (masked value)"
+],
+[
+"Connection string (secret)",
+"Connection string (secret)"
+],
+[
+"Criar variável",
+"Create variable"
+],
+[
+"Excluir variável",
+"Delete variable"
+],
+[
+"Excluir a variável {}? As aplicações deixam de recebê-la na próxima implantação ou reinício. Não dá para desfazer.",
+"Delete the variable {}? Apps stop receiving it at the next deploy or restart. This cannot be undone."
 ]
 ]

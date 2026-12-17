@@ -40,6 +40,7 @@ WEB_SCRIPTS = (
     "hub-i18n.js",
     "logshare.js",
     "admin.js",
+    "admin-env.js",
     "ops.js",
     "ops-drawer.js",
     "ops-remove.js",

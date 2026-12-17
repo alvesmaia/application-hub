@@ -22,7 +22,7 @@ test('a column filter keeps the paging of data-hub-table', async ({ page }) => {
     <th data-hub-col="k">K</th><th>N</th></tr></thead><tbody>${rows}</tbody></table>`);
   const visible = () => page.locator('#t tbody tr:not([hidden])');
   await expect(visible()).toHaveCount(3);
-  await expect(page.locator('nav.hub-pager .hub-muted')).toHaveText('1 / 4');
+  await expect(page.locator('nav.hub-pager .hub-pager-pos')).toHaveText('Página 1 de 4');
   await page.evaluate(() => {
     const t = document.querySelector('#t') as HTMLTableElement;
     [...t.tBodies[0].rows].forEach((r) => r.toggleAttribute('data-hub-colfiltered', r.cells[0].textContent !== 'a'));
@@ -30,8 +30,9 @@ test('a column filter keeps the paging of data-hub-table', async ({ page }) => {
   });
   await expect(visible()).toHaveCount(3);
   await expect(page.locator('nav.hub-pager')).toHaveCount(1);
-  await expect(page.locator('nav.hub-pager .hub-muted')).toHaveText('1 / 2');
-  await page.locator('nav.hub-pager button').last().click();
+  await expect(page.locator('nav.hub-pager .hub-pager-pos')).toHaveText('Página 1 de 2');
+  await expect(page.locator('nav.hub-pager .hub-pager-info')).toHaveText('1–3 de 6');
+  await page.locator('nav.hub-pager').getByRole('button', { name: 'Próxima' }).click();
   await expect(visible()).toHaveCount(3);
   await expect(visible().first().locator('td').first()).toHaveText('a');
 });

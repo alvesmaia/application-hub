@@ -161,32 +161,40 @@
 /* Variables: compact table with no horizontal scrolling (rows ~36–38px, fixed columns). */
 .content-panel:has(> .env-table){padding:0;border:0;margin:0;overflow:visible}
 .env-table{table-layout:fixed;width:100%;min-width:0}
-.env-table th:nth-child(1){width:34%}.env-table th:nth-child(2){width:14%}.env-table th:nth-child(3){width:28%}.env-table th:nth-child(4){width:18%}.env-table th:nth-child(5){width:6%}
 .env-table th,.env-table td{padding:6px 10px;height:auto;line-height:20px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Variables page (admin-env.js): Variável | Tipo | Aplicação | Valor | Descrição; rows open the side panel */
+.env-table th:nth-child(1){width:24%}.env-table th:nth-child(2){width:165px}.env-table th:nth-child(3){width:140px}.env-table th:nth-child(4){width:20%}.env-table th:nth-child(5){width:auto}
+.env-table tbody tr[data-env-row]{cursor:pointer}
+.env-table tbody tr[data-env-row]:hover td{background:var(--color-surface-hover)}
+.env-table tbody tr[data-env-row]:focus-visible{outline:2px solid var(--color-accent);outline-offset:-2px}
+.env-table tbody tr[aria-current=true] td{background:var(--color-violet-soft)}
+.env-table .env-desc-cell{color:var(--color-text-secondary)}.env-table .env-desc-cell.empty{color:var(--color-text-muted)}
+.env-perapp{font-style:italic;color:var(--color-text-muted)}
+.env-count{border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text-secondary);border-radius:999px;padding:3px 10px;font:inherit;font-size:var(--font-size-2xs);font-weight:600;line-height:16px;cursor:default}
+.env-count:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.env-count-pop{display:none;position:fixed;z-index:60;min-width:220px;max-width:380px;padding:10px 12px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:0 8px 24px rgba(10,20,40,.16);white-space:normal}
+.env-count-pop.show{display:block}
+.env-count-pop ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.env-count-pop li{display:flex;justify-content:space-between;gap:12px;font-size:var(--font-size-xs);color:var(--color-text-strong)}
+.env-count-pop li small{color:var(--color-text-muted)}
+.env-count-pop p{margin:0;font-size:var(--font-size-xs);line-height:1.5;color:var(--color-text-strong)}
+.env-drawer-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.env-drawer .ops-facts code{font-family:var(--font-mono);font-size:var(--font-size-xs);overflow-wrap:anywhere}
+.env-drawer-foot{display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--color-border);background:var(--color-surface)}
+.env-drawer-foot .spacer{flex:1}
+.env-drawer form .form-field{margin:0 0 14px}
+.env-drawer form textarea{width:100%;resize:vertical}
+.env-drawer form .hint{font-size:var(--font-size-2xs);color:var(--color-text-muted)}
+.env-drawer .binding-table{width:100%}
+.env-toolbar{display:flex;align-items:center;justify-content:flex-end}
+.env-toolbar:empty{display:none}
 .env-table td:first-child .env-key{background:none;padding:0;border:0;font-family:var(--font-mono);font-size:13px;color:var(--color-text-strong)}
 .env-table .env-meta{font-size:12px;color:var(--color-text-subtle);margin-left:6px}
 .env-table .env-value,.env-table .env-value-trunc{display:inline-block;max-width:100%;background:none;padding:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
-.env-table .status-pill,.env-table [class*="pill"],.env-table .env-chip{font-size:12px;line-height:22px;height:22px;padding:0 8px;vertical-align:middle}
-.env-table .env-chips{display:flex;flex-wrap:wrap;gap:4px;max-width:100%;padding:2px 0}
-.env-table .env-chip-more{flex:none;background:var(--color-neutral-soft);color:var(--color-text-secondary)}
-.env-table .env-chip{margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.env-table .env-actions{display:inline-flex;gap:2px}
-.env-table .env-icon-btn{width:28px;height:28px;padding:0}
-.env-table td .env-icon-btn,.env-table td .row-action{width:28px;height:28px;min-height:28px;min-width:28px;padding:0;line-height:28px}
-.env-table td .env-actions{height:24px;align-items:center}
+.env-table .status-pill,.env-table [class*="pill"]{font-size:12px;line-height:22px;height:22px;padding:0 8px;vertical-align:middle}
 .env-table th:nth-child(1){width:30%}.env-table th:nth-child(2){width:13%}.env-table th:nth-child(3){width:24%}.env-table th:nth-child(4){width:auto}.env-table th:nth-child(5){width:68px}
-/* "Application" column: its filter popover must escape the clipped header cell. */
-.env-table td:nth-child(4){white-space:normal}
-.table-toolbar:has(.env-app-filter){display:flex;align-items:center;gap:var(--space-8,8px)}
-.env-app-filter{margin:0}
-.env-app-filter .hub-row-menu-list{left:auto;right:0}
-.env-app-filter .hub-row-menu-list button.primary-button{margin:6px 12px 4px;width:auto;justify-content:center;background:var(--c-violet-59);color:var(--color-text-inverse);font-weight:600}
-.env-app-filter .hub-row-menu-list button.primary-button:hover{background:var(--c-violet-52)}
 .env-table td:nth-child(2) .status-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
-.env-table td:last-child{padding:6px 10px;text-align:left}
 td.ops-actions{display:table-cell}
-.env-table td .env-actions{min-width:0;justify-content:flex-start}
-.env-table .env-chip:first-child{min-width:0;flex:0 1 auto}
 
 /* Pipeline: pending step readable (no opacity); the state comes from the dot. */
 .ops-steps li{opacity:1}
@@ -336,7 +344,7 @@ body.ops-drawer-open{overflow:hidden}
 .ops-ver-log .ops-log{margin:var(--space-6) 0 0;max-height:320px;overflow:auto;padding:var(--space-8) var(--space-12);border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface-muted,var(--c-blue-95-2));font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--color-text)}
 .ops-ver-log .ops-log{white-space:pre;overflow-wrap:normal}
 .ops-page-note{margin:0 0 var(--space-12);font-size:var(--font-size-xs)}
-@media(max-width:767px){.content-panel:has(> .env-table){overflow-x:auto}.table-toolbar:has(.env-app-filter){flex-wrap:wrap;min-width:0}}
+@media(max-width:767px){.content-panel:has(> .env-table){overflow-x:auto}}
 .env-table .env-name{display:flex;align-items:center;gap:6px;min-width:0}.env-table .env-name .env-key{overflow:hidden;text-overflow:ellipsis}.env-table .env-lock{flex:none;display:inline-flex;color:var(--color-text-subtle)}.env-table .env-lock svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.env-table .env-inject{display:block;background:none;padding:0;border:0;font:12px/16px var(--font-mono);color:var(--color-text-subtle);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tasks-table .task-num{font:600 12px var(--font-mono);color:var(--color-text-subtle);margin-right:4px}
 .task-log-title{font-size:13px;margin:16px 0 6px}.task-log{max-height:50vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:12px}

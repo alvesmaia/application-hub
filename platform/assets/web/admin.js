@@ -69,6 +69,8 @@
     return data;
   }
   const enc = encodeURIComponent;
+  // Shared with admin-env.js (Variables page side panel).
+  window.HubAdmin = Object.freeze({ api, toast, reloadWithToast });
 
   const metaEl = $('[data-admin-meta]');
   const meta = metaEl ? JSON.parse(metaEl.dataset.adminMeta) : { apps: [], permissions: [] };
@@ -87,23 +89,12 @@
 
   // ---- generic modal -------------------------------------------------------
   const KINDS = {
-    env: { label: 'variável', create: 'Nova variável', path: '/env', created: 'Variável criada com sucesso.', updated: 'Variável atualizada.', deleted: 'Variável excluída.' },
     role: { label: 'função', create: 'Nova função', path: '/roles', created: 'Função criada com sucesso.', updated: 'Função atualizada.', deleted: 'Função excluída.' },
     health: { label: 'serviço', create: 'Novo serviço', path: '/health', created: 'Serviço adicionado com sucesso.', updated: 'Serviço atualizado.', deleted: 'Serviço removido.' },
   };
 
   function fieldsFor(kind, item) {
     const v = item || {};
-    if (kind === 'env') {
-      const secret = v.kind && v.kind !== 'publica';
-      return [
-        { key: 'name', label: 'Nome da variável', value: v.name || '', disabled: !!item, placeholder: 'MINHA_VARIAVEL', pattern: '[A-Z][A-Z0-9_]*' },
-        { key: 'kind', label: 'Tipo', type: 'select', options: [['publica', 'Pública'], ['secreta', 'Secreta (valor mascarado)'], ['connection_string', 'Connection string (secreta)']], value: v.kind || 'publica' },
-        { key: 'value', label: 'Valor', value: secret ? '' : (v.value || ''), placeholder: item && secret ? 'Deixe em branco para manter o valor atual' : 'Valor da variável', required: !(item && secret) },
-        { key: 'inject_as', label: 'Nome dentro do container (opcional)', value: v.inject_as || '', placeholder: 'ex.: HUB_DB_URL', required: false, disabled: !!v.managed, pattern: '[A-Z][A-Z0-9_]*' },
-        { key: 'bindings', label: 'Vínculos (aplicação × ambiente)', type: 'bindings', value: v.bindings || [] },
-      ];
-    }
     if (kind === 'role') {
       return [
         { key: 'name', label: 'Nome da função', value: v.name || '', disabled: !!item },
@@ -130,14 +121,6 @@
     }
     if (f.type === 'checkbox') {
       return `<div class="form-field"><label class="role-permission"><input type="checkbox" data-field="${f.key}" ${f.value ? 'checked' : ''}/><span>${esc(f.label)}</span></label></div>`;
-    }
-    if (f.type === 'bindings') {
-      const has = (app, env) => f.value.some((b) => b.app === app && b.env === env);
-      const envs = [['staging', 'Staging'], ['producao', 'Produção']];
-      // Application × environment grid: rows = apps, columns = Staging/Production.
-      return `<fieldset class="form-field binding-grid"><legend>${esc(f.label)}</legend><table class="binding-table"><thead><tr><th scope="col">Aplicação</th>${envs.map(([, l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${meta.apps
-        .map((a) => `<tr><th scope="row">${esc(a.name || a.short)}</th>${envs.map(([e, l]) => `<td><input type="checkbox" data-field-binding data-app="${esc(a.id)}" data-env="${e}" aria-label="${esc(a.name || a.short)} · ${l}" ${has(a.id, e) ? 'checked' : ''}/></td>`).join('')}</tr>`)
-        .join('')}</tbody></table></fieldset>`;
     }
     if (f.type === 'apps') {
       const selected = f.value === 'all' ? meta.apps.map((a) => a.id) : f.value;
@@ -172,9 +155,7 @@
       e.preventDefault();
       const values = {};
       for (const f of fields) {
-        if (f.type === 'bindings') {
-          values.bindings = $$('[data-field-binding]:checked', host).map((c) => ({ app: c.dataset.app, env: c.dataset.env }));
-        } else if (f.type === 'apps') {
+        if (f.type === 'apps') {
           const checked = $$('[data-field-app]:checked', host).map((c) => c.value);
           values.scope = checked.length === meta.apps.length ? 'all' : checked;
         } else if (f.type === 'checkbox') {
@@ -184,7 +165,6 @@
         }
       }
       if (kind === 'role') values.members = Number(values.members || 0);
-      if (kind === 'env' && !values.inject_as) values.inject_as = null;
       if (kind === 'health' && !values.app) values.app = null;
       const submit = $('button[type="submit"]', host);
       submit.disabled = true;

@@ -12,6 +12,7 @@ from hub.admin.config import (
     INTERNAL_TOKEN_ENV,
     KIND_LABEL,
     KINDS,
+    NAME_MAX,
     RESERVED_ENV,
     AdminError,
     bound_to,
@@ -62,6 +63,18 @@ def _check_value(value: str, kind: Any) -> None:
         raise AdminError("O valor não pode ter quebras de linha nem caracteres nulos.")
 
 
+DESCRIPTION_MAX = 500
+
+
+def _check_description(raw: Any) -> str:
+    text = str(raw or "").strip()
+    if len(text) > DESCRIPTION_MAX:
+        raise AdminError(f"Descrição longa demais ({len(text)} caracteres; até {DESCRIPTION_MAX}).")
+    if "\0" in text:
+        raise AdminError("A descrição não pode ter caracteres nulos.")
+    return text
+
+
 def _check_reserved(name: str, injected: str, managed: bool) -> None:
     if injected in RESERVED_ENV:
         raise AdminError(f"{injected} é definida pela plataforma.")
@@ -98,13 +111,17 @@ class ConfigOps(RoleOps):
 
     def _check_env(self, name: str, i: dict[str, Any], managed: bool) -> dict[str, Any]:
         if not valid_env_name(name):
-            raise AdminError("Nome inválido: use letras maiúsculas, números e _ (ex.: MINHA_VARIAVEL).")
+            raise AdminError(
+                f"Nome inválido: até {NAME_MAX} caracteres, letras maiúsculas, números e _ (ex.: MINHA_VARIAVEL)."
+            )
         value, kind = str(i.get("value", "")), i.get("kind", "publica")
         _check_value(value, kind)
         inject = str(i.get("inject_as") or "").strip()
         inject_as = inject if inject and inject != name else None
         if inject_as and not valid_env_name(inject_as):
-            raise AdminError("Nome no container inválido (letras maiúsculas, números e _).")
+            raise AdminError(
+                f"Nome no container inválido (até {NAME_MAX} caracteres, letras maiúsculas, números e _)."
+            )
         _check_reserved(name, inject_as or name, managed)
         var: dict[str, Any] = {
             "name": name,
@@ -115,6 +132,8 @@ class ConfigOps(RoleOps):
         if inject_as:
             var["inject_as"] = inject_as
         var["managed"] = managed
+        if description := _check_description(i.get("description")):
+            var["description"] = description
         return var
 
     def _mutate_env(

@@ -319,10 +319,9 @@ def test_env_seed_masking_and_page(hub: TestClient) -> None:
     html = hub.get("/admin/env").text
     assert "sk_live" not in html and "••••••••3f9a" in html
     assert "data-env-reveal" not in html and "env-icon-placeholder" not in html  # secret is never revealed
-    only = hub.get("/admin/env?app=servicedesk").text
-    assert "NOTIFICATIONS_WEBHOOK_URL" in only and "FEATURE_FLAG_NEW_DASHBOARD" not in only
-    assert 'data-env-app-chip="servicedesk"' in only and 'value="servicedesk" checked' in only
-    assert "app=desconhecido" not in hub.get("/admin/env?app=desconhecido").text
+    # filters run in the browser (column filter): the cell carries the apps it is bound to
+    row = html.split(">NOTIFICATIONS_WEBHOOK_URL</code>", 1)[1].split("</tr>", 1)[0]
+    assert "servicedesk" in row.split('data-hub-values="', 1)[1].split('"', 1)[0].split("|")
 
 
 def test_env_crud_validation_audit_and_pending_restart(hub: TestClient) -> None:
@@ -383,7 +382,6 @@ def test_env_crud_validation_audit_and_pending_restart(hub: TestClient) -> None:
     )  # no longer exists
     pend = asyncio.run(hub.app.state.admin.cfg.pending_restart())  # type: ignore[attr-defined]
     assert all(any("MINHA_VAR" in v["vars"] for v in pend[a].values()) for a in ("inventory", "collector"))
-    assert "Aplicações com reinício pendente" in hub.get("/admin/env").text
     assert hub.put("/api/admin/env/NAO_EXISTE", json={"value": "x", "kind": "publica"}).status_code == 404
     assert dele(hub, "/api/admin/env/MINHA_VAR").status_code == 204
     assert dele(hub, "/api/admin/env/MINHA_VAR").status_code == 404
@@ -473,7 +471,10 @@ def test_managed_variables_are_read_only_and_internal_tokens_live_in_the_vault(
     assert store.tokens["servicedesk"] != old and "Token interno rotacionado" in audit_titles(hub)
     with pytest.raises(Exception, match="sem token interno"):
         asyncio.run(cfg.rotate_internal_token("plataforma", "nao-existe"))
-    assert "Mantida pelo hub" in hub.get("/admin/env").text  # the lock's hint
+    token_row = (
+        hub.get("/admin/env").text.split(">HUB_INTERNAL_TOKEN_SERVICEDESK</code>", 1)[1].split("</tr>", 1)[0]
+    )
+    assert 'data-hub-value="internal"' in token_row  # listed read-only as "Internal"
     # "Rotate token" on the app card (POST /api/ops/rotate): replaces the token and leaves the restart pending
     before = store.tokens["collector"]
     r = hub.post("/api/ops/rotate/collector/token", json={})

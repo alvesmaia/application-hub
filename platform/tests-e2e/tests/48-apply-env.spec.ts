@@ -24,9 +24,7 @@ test('aplicar por ambiente: alvo com container tem botão; sem container, aviso 
     const stg = page.locator(`[data-apply-target="${app}|staging"]`);
     await expect(prod).toContainText(`${CP}app-${app}`);
     await expect(prod.locator(`button[data-ops-apply="${app}"][data-env="producao"]`)).toBeVisible();
-    await expect(stg).toContainText(`${CP}app-${app}__staging`);
-    await expect(stg).toContainText('sem container ativo');
-    await expect(stg.locator('button')).toHaveCount(0);
+    await expect(stg).toHaveCount(0); // no staging container: nothing to restart, not even listed
 
     const before = (await (await api.get('/api/ops/runtime')).json()).engine.live.length;
     const r = await api.post(`/api/ops/runtime/${app}/apply?env=staging`, { data: {} });

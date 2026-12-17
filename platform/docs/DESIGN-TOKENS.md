@@ -164,16 +164,25 @@ CSS only for the hub (`hub.css`; not an app contract - no new `data-hub-*`):
   `data-label`. `.hub-hide-cards` disappears and `.hub-cards-only` appears in the cards (e.g.
   "Editar" (Edit) inside the menu). Use explicit `role="table|rowgroup|row|columnheader|cell"`
   (the `display` changes and the browser would lose the semantics). Applied in Acesso › Usuários (Access › Users).
-- **Column filters** (`<table data-hub-colfilter data-hub-colfilter-empty="…">`, only in the hub
-  screens - `hub-ux.js`; not exposed to apps): each `<th data-hub-col="chave"
-  data-hub-col-label="Rótulo" [data-hub-col-type="list|date"]>` gets a funnel (filled when
-  active) that opens a popover with sort A→Z/Z→A, a searchable list of values (> 8 values) and
-  "Selecionar todos" (Select all) - or a From/To range for dates - and Limpar (Clear)/Aplicar (Apply). Cell value:
-  `data-hub-value` (dates in ms) or the text. State in the URL (`f.<chave>=a,b`,
-  `f.<chave>=AAAA-MM-DD..AAAA-MM-DD`, `sort=<chave>:asc|desc`) - the link is shareable.
-  "Filtros ativos" (Active filters) line: … ✕ · "Limpar tudo" (Clear all) above the table. < 768px the popover becomes a bottom sheet
-  and the "Filtros" (Filters) button lists the columns (suits the card layout, which has no
-  header). Applied in Operação › Tarefas (Operations › Tasks).
+- **Column filters** (`<table data-hub-colfilter data-hub-colfilter-empty="…">`, `hub-ux-colfilter.js`;
+  apps get it through HubKit.mount): each `<th data-hub-col="chave" data-hub-col-label="Rótulo"
+  [data-hub-col-type="list|date"] [data-hub-col-options='[["v","Rótulo"],…]']>` becomes a button (label,
+  ↑/↓ when sorted, a badge with the number of kept values, funnel: muted outline; accent and filled
+  when filtered). It opens one floating menu (on `<body>`, never clipped by the panel; flips/clamps
+  inside the screen): sort A→Z/Z→A (applies and closes), search (> 8 values), "Selecionar todos"
+  (Select all; tri-state, acts on the values visible under the search), the values, "Limpar filtro"
+  (Clear filter; this column only, disabled without a filter) - or a From/To range for dates. No
+  Apply: every change applies at once (Excel: everything ticked = no filter). Esc (focus back to the
+  header), a click outside, another column or a page scroll close it. Cell value: `data-hub-value`
+  (dates in ms), `data-hub-values="a|b"` + optional `data-hub-labels="A|B"` (multi-valued: the row
+  passes when any value is kept) or the text; options are the distinct values sorted by label, or the
+  header's `data-hub-col-options` (fixed order, values no row has). State in the URL
+  (`f.<chave>=a,b`, `f.<chave>=AAAA-MM-DD..AAAA-MM-DD`, `sort=<chave>:asc|desc`) - the link is
+  shareable. "Limpar filtros" (Clear filters; reset icon) right above the table, aligned right (in the
+  table's `.table-toolbar` when it is the table's previous sibling): clears every filter and the sort,
+  back to the original order; disabled while nothing is filtered or sorted. < 768px the menu becomes a
+  bottom sheet and the "Filtros" (Filters) button lists the columns (suits the card layout, which has
+  no header). Applied in Operação › Tarefas (Operations › Tasks).
 - **Button with menu** (`details.hub-row-menu.hub-new-menu` with `summary.primary-button`):
   a main action with variations ("Nova conexão ▾" (New connection)); items `role="menuitem"`, arrows ↑/↓.
 - **"⋯" menu** (`details.hub-row-menu`): `hub-ux.js` opens upward

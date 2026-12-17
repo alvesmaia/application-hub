@@ -13,15 +13,16 @@ const VAR_SECRET = `E2E_SECRET_${RUN}`;
 const toast = (page: Page) => page.locator('#toast');
 
 async function newVar(page: Page, name: string, kind: string, value: string, bind: [string, string][]) {
-  await page.click('[data-admin-add="env"]');
-  const modal = page.locator('.overlay .modal');
-  await modal.locator('[data-field="name"]').fill(name);
-  await modal.locator('[data-field="kind"]').selectOption(kind);
-  await modal.locator('[data-field="value"]').fill(value);
-  for (const [app, env] of bind) await modal.locator(`[data-field-binding][data-app="${app}"][data-env="${env}"]`).check();
-  await modal.locator('button[type="submit"]').click();
+  await page.click('[data-env-new]');
+  const panel = page.locator('[data-env-drawer]');
+  await panel.locator('#ev-name').fill(name);
+  await panel.locator('#ev-desc').fill(`Criada pelo E2E (${name}).`);
+  await panel.locator('#ev-kind').selectOption(kind);
+  await panel.locator('#ev-value').fill(value);
+  for (const [app, env] of bind) await panel.locator(`[data-env-bind][data-app="${app}"][data-env="${env}"]`).check();
+  await panel.locator('[data-env-save]').click();
   await expect(toast(page)).toContainText('Variável criada');
-  await expect(page.locator(`[data-row-menu="env:${name}"]`)).toBeVisible();
+  await expect(page.locator('tr[data-env-row]').filter({ hasText: name })).toHaveCount(1);
 }
 
 test('variáveis: criar, segredo nunca revelável, rotacionar e aplicar', async ({ page }) => {
@@ -33,20 +34,15 @@ test('variáveis: criar, segredo nunca revelável, rotacionar e aplicar', async 
   await newVar(page, VAR_PUB, 'publica', 'on', [['suppliers', 'staging']]);
   await newVar(page, VAR_SECRET, 'secreta', `s3gr3d0-${RUN}`, [['suppliers', 'staging']]);
   // Secret masked in the listing and never revealable (neither on screen nor through the API): only replace/rotate.
-  const row = page.locator('tr[data-item]').filter({ hasText: VAR_SECRET });
-  await expect(row.locator('[data-env-value]')).not.toContainText(`s3gr3d0-${RUN}`);
+  const row = page.locator('tr[data-env-row]').filter({ hasText: VAR_SECRET });
+  await expect(row.locator('.env-value')).not.toContainText(`s3gr3d0-${RUN}`);
   await expect(page.locator('[data-env-reveal]')).toHaveCount(0);
   const rv = await page.request.post(`/api/admin/env/${VAR_SECRET}/reveal`, { data: {}, headers: { origin: HUB } });
   expect([403, 404, 405]).toContain(rv.status());
-  // "Application" column filter (server-side, ?app=): only variables bound to the picked apps; unbound ones only without a filter.
-  const filter = page.locator('.table-toolbar .env-app-filter details');
-  await filter.locator('summary').click();
-  await filter.locator('input[name="app"][value="suppliers"]').check();
-  await filter.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/[?&]app=suppliers/);
-  await expect(page.locator('tr[data-item]').filter({ hasText: VAR_PUB })).toBeVisible();
-  await expect(page.locator('tr[data-item] [data-env-unbound]')).toHaveCount(0);
-  await expect(page.locator('tr[data-item]').filter({ hasText: VAR_PUB }).locator('[data-env-app-chip="suppliers"]')).toBeVisible();
+  // The description goes to its column; the application cell counts the apps.
+  const pub = page.locator('tr[data-env-row]').filter({ hasText: VAR_PUB });
+  await expect(pub.locator('.env-desc-cell')).toContainText(`Criada pelo E2E (${VAR_PUB}).`);
+  await expect(pub.locator('[data-env-count]')).toHaveText('1 aplicação');
   // Rotate the suppliers' internal token (Containers › app details) → restart pending → Apply (blue/green).
   await page.goto('/admin/runtime');
   await page.click('tr[data-ops-row="suppliers|producao"]');

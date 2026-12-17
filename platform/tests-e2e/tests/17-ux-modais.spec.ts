@@ -11,28 +11,28 @@ async function clickBackdrop(page: Page, overlay: Locator) {
   await page.mouse.click(box.x + 8, box.y + box.height - 8);
 }
 
-test('modal do hub (Aplicações › Variáveis): clicar fora não fecha nem perde o texto @core', async ({ page }) => {
+test('painel lateral das Variáveis: clicar fora não fecha nem perde o texto @core', async ({ page }) => {
   await page.goto('/admin/env');
-  await page.click('[data-admin-add="env"]');
-  const overlay = page.locator('.overlay').last();
-  const modal = overlay.locator('.modal');
-  await expect(modal).toBeVisible();
+  await page.click('[data-env-new]');
+  const panel = page.locator('[data-env-drawer]');
+  const backdrop = page.locator('[data-env-backdrop]');
+  await expect(panel).toBeVisible();
   // Clean: clicking outside does not close; Esc closes.
-  await clickBackdrop(page, overlay);
-  await expect(modal).toBeVisible();
+  await clickBackdrop(page, backdrop);
+  await expect(panel).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(modal).toHaveCount(0);
+  await expect(panel).toBeHidden();
   // Changed: clicking outside and Esc do not close; the text is still there.
-  await page.click('[data-admin-add="env"]');
-  await modal.locator('[data-field="name"]').fill('E2E_NAO_PERDER');
-  await clickBackdrop(page, overlay);
-  await expect(modal).toBeVisible();
+  await page.click('[data-env-new]');
+  await panel.locator('#ev-name').fill('E2E_NAO_PERDER');
+  await clickBackdrop(page, backdrop);
+  await expect(panel).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(modal).toBeVisible();
-  await expect(modal.locator('[data-field="name"]')).toHaveValue('E2E_NAO_PERDER');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('#ev-name')).toHaveValue('E2E_NAO_PERDER');
   // Cancel closes.
-  await modal.locator('.modal-cancel').click();
-  await expect(modal).toHaveCount(0);
+  await panel.locator('[data-env-cancel]').click();
+  await expect(panel).toBeHidden();
 });
 
 test('modal de app (data-hub-modal, hub-kit): clicar fora não fecha nem perde o texto @core', async ({ page }) => {

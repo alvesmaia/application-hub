@@ -13,9 +13,9 @@
  *                        data-hub-confirm-label (button text) and data-hub-confirm-danger (red button)
  *   modal                data-hub-modal="#template-id"; inside: data-hub-close;
  *                        <form data-hub-dismiss data-hub-toast="…"> closes without sending
- *   table                <table data-hub-table data-hub-page-size="10">, <th data-hub-sort>,
+ *   table                <table data-hub-table data-hub-page-size="10" [data-hub-page-sizes="10,25,50"]>, <th data-hub-sort>,
  *                        <input data-hub-filter="#tabela|#lista" data-hub-filter-empty="#vazio">
- *                        <table data-hub-colfilter> + <th data-hub-col="key"> (funnel per column,
+ *                        <table data-hub-colfilter> + <th data-hub-col="key"> (header button per column,
  *                        hub-ux-colfilter.js; mounted by HubKit.mount)
  *   dropdown menu        <button data-hub-dropdown="#menu"> + <div id="menu" hidden>  (hub-kit-menu-drag.js)
  *   drag and drop        data-hub-drag="/apps/{app}/…" + data-hub-drag-id on items, data-hub-dropzone +
@@ -144,7 +144,7 @@
 
   function t(k, fallback) {
     try {
-      const d = JSON.parse(document.getElementById('hub-i18n')?.textContent || '{}');
+      const d = JSON.parse(document.getElementById('hub-i18n')?.textContent || document.body?.dataset.hubI18n || '{}');
       return d[k] || fallback;
     } catch (_) { return fallback; }
   }

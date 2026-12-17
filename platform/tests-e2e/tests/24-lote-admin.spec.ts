@@ -112,25 +112,35 @@ test('tarefas: filtros por coluna com estado na URL @core', async ({ page }) => 
   await expect(pop).toBeVisible();
   await expect(pop.getByText('Selecionar todos')).toBeVisible();
   await expect(pop.locator(`input[value="${firstApp}"]`)).toBeChecked();
+  await expect(pop.getByRole('button', { name: 'Aplicar' })).toHaveCount(0);
+  const reset = page.locator('#tasks-table').locator('xpath=preceding-sibling::div[contains(@class,"table-toolbar")]').locator('[data-hub-cf-reset]');
+  await expect(reset).toBeDisabled();
   await page.screenshot({ path: path.join(DIST, 'tasks-filters.png') });
+  // Unticking applies at once (no Apply): the count badge shows the values kept.
+  await pop.locator(`input[value="${firstApp}"]`).uncheck();
+  await expect(page).toHaveURL(/f\.app=/);
+  await expect(table.locator('[data-hub-cf-col="app"]')).toHaveClass(/\bon\b/);
+  await expect(reset).toBeEnabled();
   await page.keyboard.press('Escape');
-  // Date range: from tomorrow on there are no tasks.
+  await expect(pop).toHaveCount(0);
+  await expect(table.locator('[data-hub-cf-col="app"]')).toBeFocused();
+  // Date range, applied on change: from tomorrow on there are no tasks.
   await table.locator('[data-hub-cf-col="data"]').click();
   const d = new Date(Date.now() + 86_400_000);
   const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   await page.locator('[data-hub-cf-pop="data"] input[type="date"]').first().fill(iso);
-  await page.locator('[data-hub-cf-pop="data"]').getByRole('button', { name: 'Aplicar' }).click();
   await expect(page).toHaveURL(/f\.data=/);
-  await expect(page.locator('[data-hub-cf-bar]')).toContainText('Filtros ativos');
-  await expect(table.locator('[data-hub-cf-col="data"]')).toHaveClass(/on/);
+  await expect(table.locator('[data-hub-cf-col="data"]')).toHaveClass(/\bon\b/);
   await expect(table.locator('tbody tr:visible')).toHaveCount(0);
   await expect(page.locator('.hub-cf-empty')).toBeVisible();
-  // URL state is restored on reload; "Clear all" brings everything back.
+  await page.keyboard.press('Escape');
+  // URL state is restored on reload; "Limpar filtros" brings everything back (filters and sort).
   await page.reload();
   await expect(table.locator('tbody tr:visible')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Limpar tudo' }).click();
-  await expect(page).not.toHaveURL(/f\.data=/);
+  await page.getByRole('button', { name: 'Limpar filtros' }).click();
+  await expect(page).not.toHaveURL(/f\.(data|app)=/);
   await expect(table.locator('tbody tr:visible')).toHaveCount(total);
+  await expect(page.getByRole('button', { name: 'Limpar filtros' })).toBeDisabled();
   // Shared link with an app filter.
   await page.goto(`/admin/tasks?f.app=${firstApp}&sort=data:desc`);
   for (const r of await rows.all()) if (await r.isVisible()) await expect(r.locator('td').nth(1)).toHaveAttribute('data-hub-value', firstApp);
@@ -141,7 +151,7 @@ test.describe('celular', () => {
   test.use(MOBILE);
   test('tarefas: "Filtros" abre folha de baixo para cima @core', async ({ page }) => {
     await page.goto('/admin/tasks');
-    await page.getByRole('button', { name: 'Filtros' }).click();
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
     const sheet = page.locator('.hub-cf-sheet');
     await expect(sheet).toBeVisible();
     const box = (await sheet.boundingBox())!;

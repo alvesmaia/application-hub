@@ -1,7 +1,10 @@
-"""Administration › Variables page: the "Application" column and its server-side multi-select filter."""
+"""Administration › Variables page: spreadsheet-style column filters, the application counter, the description
+column and the side panel (no actions column, no separate search box)."""
 
 from __future__ import annotations
 
+import json
+from html import unescape
 from pathlib import Path
 
 import pytest
@@ -38,76 +41,82 @@ def test_per_application_section_is_gone(hub: TestClient) -> None:
     assert "data-ops-provision" not in html and "data-multi=" not in html
 
 
-def test_application_column_lists_bound_apps(hub: TestClient) -> None:
+def _row(html: str, name: str) -> str:
+    return html.split(f">{name}</code>", 1)[1].split("</tr>", 1)[0]
+
+
+def _head(html: str) -> str:
+    return html.split("<thead>", 1)[1].split("</thead>", 1)[0]
+
+
+def test_columns_in_order_with_filters_on_name_type_and_application(hub: TestClient) -> None:
+    head = _head(hub.get("/admin/env").text)
+    labels = [h.split(">", 1)[1].split("<", 1)[0] for h in head.split("<th")[1:]]
+    assert labels == ["Variável", "Tipo", "Aplicação", "Valor", "Descrição"]
+    assert 'data-hub-col="name"' in head and 'data-hub-col="kind"' in head and 'data-hub-col="app"' in head
+    assert head.count("data-hub-col=") == 3  # value and description are not filters
+
+
+def test_type_filter_lists_every_type_in_a_fixed_order(hub: TestClient) -> None:
+    head = _head(hub.get("/admin/env").text)
+    raw = head.split("data-hub-col-options='", 1)[1].split("'", 1)[0]
+    assert [v for v, _ in json.loads(unescape(raw))] == [
+        "publica",
+        "secreta",
+        "connection_string",
+        "internal",
+    ]
+
+
+def test_table_is_paged_by_25_and_filtered_in_the_columns(hub: TestClient) -> None:
     html = hub.get("/admin/env").text
-    assert "<th" in html and 'class="env-app-col"' in html and 'name="app"' in html
-    row = html.split(">SO_INVENTORY</code>", 1)[1].split("</tr>", 1)[0]
-    assert 'data-env-app-chip="inventory"' in row and 'data-env-app-chip="collector"' not in row
-    unbound = html.split(">SEM_VINCULO</code>", 1)[1].split("</tr>", 1)[0]
-    assert "data-env-unbound" in unbound and "Nenhuma aplicação" in unbound
+    table = html.split('id="env-table"', 1)[1].split(">", 1)[0]
+    assert "data-hub-colfilter" in table and 'data-hub-page-size="25"' in table
+    assert 'data-hub-page-sizes="10,25,50,100"' in table
 
 
-def test_the_filter_sits_in_the_toolbar_and_the_header_is_plain_text(hub: TestClient) -> None:
-    # in the column header it took the header's capitals and looked like a label, not a control
+def test_no_search_box_no_app_form_and_no_actions_column(hub: TestClient) -> None:
     html = hub.get("/admin/env").text
-    toolbar = html.split('class="table-toolbar"', 1)[1].split("</div>", 1)[0]
-    assert 'class="env-app-filter"' in toolbar and 'name="app"' in html
-    head = html.split("<thead>", 1)[1].split("</thead>", 1)[0]
-    assert "env-app-filter" not in head and ">Aplicação</th>" in head
+    assert "data-table-search" not in html and "env-app-filter" not in html
+    assert "data-row-menu" not in html.split("<tbody>", 1)[1]
 
 
-def test_app_chips_wrap_instead_of_being_cut() -> None:
-    css = (Path(__file__).resolve().parents[2] / "platform/assets/web/ops.css").read_text(encoding="utf-8")
-    rules = [r for r in css.split("}") if ".env-table .env-chips{" in r]
-    assert rules and "flex-wrap:wrap" in rules[-1] and "overflow:hidden" not in rules[-1]
+def test_application_cell_counts_the_apps_and_carries_them_for_the_filter(hub: TestClient) -> None:
+    html = hub.get("/admin/env").text
+    row = _row(html, "SO_INVENTORY")
+    assert 'data-hub-values="inventory"' in row and "1 aplicação" in row
+    assert "Nenhuma aplicação" in _row(html, "SEM_VINCULO")
 
 
-def test_variable_cell_shows_a_lock_and_the_name_in_the_app_without_arrow_or_words(hub: TestClient) -> None:
+def test_rows_open_the_side_panel(hub: TestClient) -> None:
+    html = hub.get("/admin/env").text
+    assert "data-env-drawer" in html and "data-env-backdrop" in html
+    row_open = html.split(">SO_INVENTORY</code>", 1)[0].rsplit("<tr", 1)[1]
+    assert "data-env-row" in row_open and 'tabindex="0"' in row_open
+
+
+def test_description_column_shows_the_text_or_a_dash(hub: TestClient) -> None:
+    body = {"name": "COM_DESC", "value": "1", "description": "Para que serve."}
+    assert hub.post("/api/admin/env", json=body).status_code == 201
+    html = hub.get("/admin/env").text
+    assert "Para que serve." in _row(html, "COM_DESC")
+    assert 'class="env-desc-cell empty"' in _row(html, "SO_COLLECTOR")
+
+
+def test_variable_cell_shows_the_name_in_the_app(hub: TestClient) -> None:
     body = {"name": "COM_DESTINO", "value": "1", "kind": "publica", "inject_as": "HUB_DESTINO",
             "bindings": [{"app": "inventory", "env": "producao"}]}  # fmt: skip
     assert hub.post("/api/admin/env", json=body).status_code == 201
-    html = hub.get("/admin/env").text
-    cell = html.split(">COM_DESTINO</code>", 1)[1].split("</td>", 1)[0]
+    cell = _row(hub.get("/admin/env").text, "COM_DESTINO").split("</td>", 1)[0]
     assert '<code class="env-inject">HUB_DESTINO</code>' in cell and "→" not in cell
-    assert "gerida" not in html.split("<tbody>", 1)[1]  # managed variables: a lock with a hint, no word
-    assert 'title="Mantida pelo hub"' in html or "env-lock" not in html
-
-
-def test_filter_by_one_app(hub: TestClient) -> None:
-    html = hub.get("/admin/env?app=inventory").text
-    assert shown(html, "SO_INVENTORY") and shown(html, "SEGREDO_INVENTORY")
-    assert not shown(html, "SO_COLLECTOR") and not shown(html, "SEM_VINCULO")
-    assert 'value="inventory" checked' in html and 'value="collector" checked' not in html
-
-
-def test_filter_by_several_apps(hub: TestClient) -> None:
-    html = hub.get("/admin/env?app=inventory&app=collector").text
-    assert shown(html, "SO_INVENTORY") and shown(html, "SO_COLLECTOR") and not shown(html, "SEM_VINCULO")
-
-
-def test_no_filter_shows_everything_including_unbound(hub: TestClient) -> None:
-    html = hub.get("/admin/env").text
-    assert all(shown(html, n) for n in ("SO_INVENTORY", "SO_COLLECTOR", "SEM_VINCULO", "SEGREDO_INVENTORY"))
-
-
-def test_unknown_app_is_ignored(hub: TestClient) -> None:
-    only_bad = hub.get("/admin/env?app=desconhecido").text
-    assert shown(only_bad, "SEM_VINCULO") and shown(only_bad, "SO_COLLECTOR")  # same as no filter
-    assert "desconhecido" not in only_bad
-    mixed = hub.get("/admin/env?app=desconhecido&app=collector").text
-    assert shown(mixed, "SO_COLLECTOR") and not shown(mixed, "SO_INVENTORY")
 
 
 def test_new_texts_are_translated(hub: TestClient) -> None:
     en = hub.get("/admin/env", headers={"accept-language": "en"}).text
-    assert "No application" in en and "Filter by application" in en and "Nenhuma aplicação" not in en
-    assert (
-        tr("Nenhuma variável para as aplicações escolhidas.", "en")
-        == "No variables for the chosen applications."
-    )
+    assert "No application" in en and "1 application" in en and "Nenhuma aplicação" not in en
+    assert tr("{} aplicações", "en") == "{} applications"
     assert tr("Nenhuma variável cadastrada.", "en") == "No variables yet."
 
 
 def test_secret_value_never_rendered(hub: TestClient) -> None:
-    for url in ("/admin/env", "/admin/env?app=inventory", "/admin/env?app=inventory&app=collector"):
-        assert SECRET not in hub.get(url).text
+    assert SECRET not in hub.get("/admin/env").text

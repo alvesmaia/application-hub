@@ -15,39 +15,63 @@
     const marked = container.querySelectorAll('[data-hub-filter-item]');
     return marked.length ? [...marked] : [...container.children];
   }
+  const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+  // The same look as the server pager (_pager.html): "1–25 de 30" · Anterior / Página 1 de 2 / Próxima · Itens por página.
+  function pagerNav(table) {
+    let at = table;
+    if (at.nextElementSibling && at.nextElementSibling.matches('.hub-cf-empty')) at = at.nextElementSibling;
+    if (at.nextElementSibling && at.nextElementSibling.matches('nav.hub-pager')) return at.nextElementSibling;
+    const nav = document.createElement('nav');
+    nav.className = 'hub-pager hub-pager--table';
+    nav.setAttribute('aria-label', t('js.kit_pages', 'Paginação'));
+    at.after(nav);
+    return nav;
+  }
+  function pagerButton(table, label, p, disabled) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'secondary-button';
+    b.textContent = label;
+    b.disabled = disabled;
+    b.addEventListener('click', () => paginate(table, p));
+    return b;
+  }
+  function pagerPer(table, sizes, size) {
+    const lab = document.createElement('label');
+    lab.className = 'hub-pager-per';
+    const sel = document.createElement('select');
+    for (const n of sizes) sel.add(new Option(String(n), String(n), false, n === size));
+    sel.addEventListener('change', () => { table.setAttribute('data-hub-page-size', sel.value); paginate(table, 1); });
+    lab.append(t('js.kit_per', 'Itens por página'), sel);
+    return lab;
+  }
+  function drawPager(table, total, cur, size) {
+    const sizes = (table.getAttribute('data-hub-page-sizes') || '').split(',').map(Number).filter((n) => n > 0);
+    const pages = Pure.pages(total, size);
+    const nav = pagerNav(table);
+    nav.hidden = total <= Math.min(size, ...sizes);
+    const info = document.createElement('span');
+    info.className = 'hub-pager-info';
+    info.textContent = fill(t('js.kit_range', '{a}–{b} de {n}'), { a: total ? (cur - 1) * size + 1 : 0, b: Math.min(cur * size, total), n: total });
+    const pos = document.createElement('span');
+    pos.className = 'hub-pager-pos';
+    pos.setAttribute('aria-current', 'page');
+    pos.textContent = fill(t('js.kit_page', 'Página {n} de {t}'), { n: cur, t: pages });
+    const mid = document.createElement('span');
+    mid.className = 'hub-pager-nav';
+    mid.append(pagerButton(table, t('js.kit_prev', 'Anterior'), cur - 1, cur <= 1), pos, pagerButton(table, t('js.kit_next', 'Próxima'), cur + 1, cur >= pages));
+    nav.replaceChildren(info, mid, ...(sizes.length ? [pagerPer(table, sizes, size)] : []));
+  }
   function paginate(table, page) {
     const size = Number(table.getAttribute('data-hub-page-size')) || 0;
     if (!size) return;
     const out = (r) => r.hasAttribute('data-hub-filtered') || r.hasAttribute('data-hub-colfiltered');
     const rows = rowsOf(table).filter((r) => !out(r));
-    const pages = Pure.pages(rows.length, size);
-    const cur = Math.min(Math.max(1, page || Number(table.dataset.hubPage) || 1), pages);
+    const cur = Math.min(Math.max(1, page || Number(table.dataset.hubPage) || 1), Pure.pages(rows.length, size));
     table.dataset.hubPage = String(cur);
     rowsOf(table).forEach((r) => { r.hidden = out(r); });
     rows.forEach((r, i) => { r.hidden = i < (cur - 1) * size || i >= cur * size; });
-    let next = table.nextElementSibling;
-    if (next && next.matches('.hub-cf-empty')) next = next.nextElementSibling;
-    let nav = next && next.matches('nav.hub-pager') ? next : null;
-    if (!nav) {
-      nav = document.createElement('nav');
-      nav.className = 'hub-pager';
-      nav.setAttribute('aria-label', t('js.kit_pages', 'Paginação'));
-      (table.nextElementSibling && table.nextElementSibling.matches('.hub-cf-empty') ? table.nextElementSibling : table).after(nav);
-    }
-    const mk = (label, p, disabled, current) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'secondary-button';
-      b.textContent = label;
-      b.disabled = disabled;
-      if (current) b.setAttribute('aria-current', 'page');
-      b.addEventListener('click', () => paginate(table, p));
-      return b;
-    };
-    const info = document.createElement('span');
-    info.className = 'hub-muted';
-    info.textContent = `${cur} / ${pages}`;
-    nav.replaceChildren(mk('‹', cur - 1, cur <= 1), info, mk('›', cur + 1, cur >= pages));
+    drawPager(table, rows.length, cur, size);
   }
   function sortBy(th) {
     const table = th.closest('table');

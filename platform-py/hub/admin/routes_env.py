@@ -9,7 +9,8 @@ from fastapi.responses import HTMLResponse, Response
 
 from hub.admin import pending as pend
 from hub.admin.adminctx import AdminCtx, actor_of, body, ctx, dumps, json_only
-from hub.admin.config import KIND_LABEL, AdminError, bound_to, is_secret, masked
+from hub.admin.config import KIND_LABEL, AdminError, is_secret, masked
+from hub.admin.env_internal import builtin_description, internal_rows
 from hub.gateway.envmode import filter_mode, in_mode
 
 api = APIRouter()
@@ -61,45 +62,60 @@ async def rotate_secret(request: Request, app_id: str, what: str, c: AdminCtx = 
     return {"variable": var["name"], "restart_pending": app_id in await c.store.cfg.pending_restart()}
 
 
-def _env_row(v: dict[str, Any], short: dict[str, str]) -> dict[str, Any]:
+def _description(v: dict[str, Any], lang: str) -> str:
+    internal = v.get("managed") or v.get("platform")
+    return str(v.get("description") or (builtin_description(v["name"], lang) if internal else ""))
+
+
+def _env_row(v: dict[str, Any], names: dict[str, str], lang: str) -> dict[str, Any]:
     m = masked(v)
-    bound = [(a, short.get(a, a)) for a in sorted({b["app"] for b in v["bindings"]})]
+    internal = bool(v.get("managed") or v.get("platform"))
+    bound = [(a, names.get(a, a)) for a in sorted({b["app"] for b in v["bindings"]})]
+    item = {
+        "name": v["name"],
+        "value": "" if is_secret(v) else v["value"],
+        "kind": v["kind"],
+        "bindings": v["bindings"],
+        "inject_as": v.get("inject_as"),
+        "managed": bool(v.get("managed")),
+        "internal": internal,
+        "platform": bool(v.get("platform")),
+        "per_app": bool(v.get("per_app")),
+        "description": _description(v, lang),
+    }
     return {
         "name": v["name"],
         "shown": m["value"],
         "secret": is_secret(v),
-        "kind": KIND_LABEL[v["kind"]],
+        "kind": "Internal" if internal else KIND_LABEL[v["kind"]],
+        "type_key": "internal" if internal else v["kind"],
         "injected": v.get("inject_as"),
         "managed": bool(v.get("managed")),
+        "internal": internal,
+        "per_app": bool(v.get("per_app")),
+        "description": item["description"],
         "apps": bound,
-        "apps_title": ", ".join(s for _, s in bound),
+        "apps_values": "|".join(a for a, _ in bound),
+        "apps_labels": "|".join(n for _, n in bound),
         "menu": f"env:{v['name']}",
-        "item": dumps(
-            {
-                "name": v["name"],
-                "value": "" if is_secret(v) else v["value"],
-                "kind": v["kind"],
-                "bindings": v["bindings"],
-                "inject_as": v.get("inject_as"),
-                "managed": bool(v.get("managed")),
-            }
-        ),
+        "item": dumps(item),
     }
+
+
+# Type filter options, in this order; "internal" = injected by the platform or kept by the hub.
+TYPE_OPTIONS = dumps([[k, KIND_LABEL[k]] for k in KIND_LABEL] + [["internal", "Internal"]])
 
 
 @pages.get("/admin/env", response_class=HTMLResponse)
 async def env_page(request: Request, c: AdminCtx = Depends(ctx)) -> Response:
+    """Every variable (stored + internal) of the user's environment mode; filters, sort and paging run in the
+    browser (`data-hub-colfilter`, `data-hub-page-size`)."""
     apps = c.refs()
-    picked = set(request.query_params.getlist("app")) & {r["id"] for r in apps}  # unknown ids are ignored
     data = await c.store.cfg.read()
-    short = {a["id"]: a["short"] for a in apps}
-    # no filter = everything (unbound included); with a filter, only variables bound to a picked app
+    names = {a["id"]: a["name"] for a in apps}
     mode = filter_mode(request.cookies, getattr(request.state, "permissions", []))
-    rows = [
-        _env_row(v, short)
-        for v in data["env"]
-        if (not picked or any(bound_to(v, a) for a in picked)) and in_mode(v.get("bindings", []), mode)
-    ]
+    listed = [*data["env"], *internal_rows([a["id"] for a in apps])]
+    rows = [_env_row(v, names, request.state.lang) for v in listed if in_mode(v.get("bindings", []), mode)]
     pending = pend.normalize(data.get("pending_restart", {}))
     return c.render(
         request,
@@ -108,8 +124,8 @@ async def env_page(request: Request, c: AdminCtx = Depends(ctx)) -> Response:
         "Variáveis de ambiente",
         "Variáveis e connection strings vinculadas a cada aplicação e ambiente; injetadas no container a cada implantação ou reinício.",
         apps=apps,
-        picked=picked,
         rows=rows,
+        type_options=TYPE_OPTIONS,
         pending_apps=await pend.panel(request.app.state, pending, apps),
         meta=c.meta_json(),
     )

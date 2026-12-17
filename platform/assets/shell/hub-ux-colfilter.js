@@ -3,12 +3,15 @@
  *
  * ---- Column filters, spreadsheet style (`data-hub-colfilter`; guide in docs/DESIGN-TOKENS.md) ----
  * <table data-hub-colfilter data-hub-colfilter-empty="Text">; each <th data-hub-col="key"
- * data-hub-col-label="Label" [data-hub-col-type="list|date"]> gets a funnel that opens a
- * popover (on a phone, a sheet from the bottom up): sort, list of values with search and
- * "Select all" (or a date range), Clear/Apply. The value of each cell comes from
- * `data-hub-value` (dates in ms) or from the text. State in the URL (`f.<key>=a,b`, `f.<key>=from..to`,
- * `sort=<key>:asc|desc`) - shareable. "Active filters" line above the table; in the
- * card layout (no header), the "Filters" button opens the same options. */
+ * data-hub-col-label="Label" [data-hub-col-type="list|date"] [data-hub-col-options='[["v","Label"],…]']>
+ * becomes a button (label, sort arrow, count of kept values, funnel) that opens one floating
+ * menu (on a phone, a sheet from the bottom up): sort A→Z / Z→A, the column's values with search
+ * and "Select all" (or a date range) and "Clear filter". Every change applies at once (Excel:
+ * everything ticked = no filter). A cell's value comes from `data-hub-value` (dates in ms), from
+ * `data-hub-values="a|b"` (+ `data-hub-labels="A|B"`; the row passes when any value is kept) or
+ * from the text. State in the URL (`f.<key>=a,b`, `f.<key>=from..to`, `sort=<key>:asc|desc`) -
+ * shareable. "Clear filters" (filters + sort, back to the original order) sits right above the
+ * table, aligned right - inside the table's `.table-toolbar` when it has one. */
 (function () {
   'use strict';
   if (typeof document === 'undefined') return;
@@ -19,14 +22,73 @@
   const t = (k, d) => T[k] || d;
   const L = {
     filter: t('js.cf_filter', 'Filtrar'), asc: t('js.cf_asc', 'Ordenar A → Z'), desc: t('js.cf_desc', 'Ordenar Z → A'),
-    search: t('js.cf_search', 'Buscar valores'), all: t('js.cf_all', 'Selecionar todos'), clear: t('js.cf_clear', 'Limpar'),
-    apply: t('js.cf_apply', 'Aplicar'), from: t('js.cf_from', 'De'), to: t('js.cf_to', 'Até'), active: t('js.cf_active', 'Filtros ativos:'),
-    clearAll: t('js.cf_clear_all', 'Limpar tudo'), filters: t('js.cf_filters', 'Filtros'), remove: t('js.cf_remove', 'Remover filtro'),
+    search: t('js.cf_search', 'Buscar valores'), all: t('js.cf_all', 'Selecionar todos'), clear: t('js.cf_clear', 'Limpar filtro'),
+    from: t('js.cf_from', 'De'), to: t('js.cf_to', 'Até'), reset: t('js.cf_reset', 'Limpar filtros'), filters: t('js.cf_filters', 'Filtros'),
     empty: t('js.cf_empty', 'Nenhum resultado com estes filtros.'), close: t('js.cf_close', 'Fechar'),
   };
   const FUNNEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8Z"/></svg>';
+  const RESET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const button = (cls, text) => { const b = el('button', cls, text); b.type = 'button'; return b; };
   const dayMs = (s, end) => { if (!s) return null; const d = new Date(s + 'T00:00:00'); return d.getTime() + (end ? 86399999 : 0); };
+  const cellText = (td) => (td ? td.textContent.trim().replace(/\s+/g, ' ') : '');
+  // [[value, label], …] of one cell: data-hub-values (+ labels) > data-hub-value > text
+  function cellOpts(td) {
+    if (!td) return [];
+    if (td.dataset.hubValues != null) {
+      const labels = (td.dataset.hubLabels || '').split('|');
+      return td.dataset.hubValues.split('|').map((v, j) => [v, labels[j] || v]).filter(([v]) => v !== '');
+    }
+    const v = td.dataset.hubValue != null ? td.dataset.hubValue : td.textContent.trim();
+    return v === '' ? [] : [[v, cellText(td)]];
+  }
+  function readState(cols) {
+    const state = { f: {}, sort: null };
+    const url = new URL(location.href);
+    for (const c of cols) {
+      const v = url.searchParams.get('f.' + c.key);
+      if (v != null) state.f[c.key] = c.type === 'date' ? v : v.split(',').filter(Boolean);
+    }
+    const sp = (url.searchParams.get('sort') || '').split(':');
+    if (cols.some((c) => c.key === sp[0])) state.sort = { key: sp[0], dir: sp[1] === 'desc' ? 'desc' : 'asc' };
+    return state;
+  }
+  function writeState(state) {
+    const u = new URL(location.href);
+    [...u.searchParams.keys()].filter((k) => k.startsWith('f.') || k === 'sort').forEach((k) => u.searchParams.delete(k));
+    for (const [k, v] of Object.entries(state.f)) u.searchParams.set('f.' + k, Array.isArray(v) ? v.join(',') : v);
+    if (state.sort) u.searchParams.set('sort', state.sort.key + ':' + state.sort.dir);
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+  }
+  function passes(c, f, td) {
+    if (c.type !== 'date') return cellOpts(td).some(([v]) => f.includes(v));
+    const [a, b] = String(f).split('..');
+    const n = Number(td ? td.dataset.hubValue : NaN); const lo = dayMs(a, false); const hi = dayMs(b, true);
+    return (lo == null || n >= lo) && (hi == null || n <= hi);
+  }
+  function headButton(c) {
+    const b = button('hub-cf-btn');
+    b.setAttribute('aria-label', c.label + ': ' + L.filter.toLowerCase());
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('data-hub-cf-col', c.key);
+    const lab = el('span', 'hub-cf-label');
+    while (c.th.firstChild) lab.append(c.th.firstChild);
+    const count = el('span', 'hub-cf-count'); count.hidden = true;
+    b.append(lab, el('span', 'hub-cf-sort-mark'), count);
+    b.insertAdjacentHTML('beforeend', FUNNEL);
+    c.th.append(b);
+    return b;
+  }
+  // The popover lives on <body> (never clipped by the table): below the button, or above when it fits better.
+  function place(pop, btn) {
+    const r = btn.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth; const vh = window.innerHeight;
+    const w = pop.offsetWidth; const h = pop.offsetHeight;
+    const up = r.bottom + 4 + h > vh && r.top - 4 - h > 0;
+    pop.style.top = Math.round((up ? r.top - 4 - h : r.bottom + 4) + window.scrollY) + 'px';
+    pop.style.left = Math.round(Math.max(8, Math.min(r.left, vw - w - 8)) + window.scrollX) + 'px';
+  }
 
   function setup(table) {
     if (table.dataset.hubCfReady) return; // an app fragment can be mounted again
@@ -35,224 +97,186 @@
     const cols = heads.map((th, i) => ({ th, i, key: th.dataset.hubCol, label: th.dataset.hubColLabel || th.textContent.trim(), type: th.dataset.hubColType || 'list' })).filter((c) => c.key);
     if (!cols.length || !table.tBodies[0]) return;
     const tbody = table.tBodies[0];
-    const rows = [...tbody.rows];
-    const value = (r, c) => { const td = r.cells[c.i]; return td ? (td.dataset.hubValue != null ? td.dataset.hubValue : td.textContent.trim()) : ''; };
-    const text = (r, c) => { const td = r.cells[c.i]; return td ? td.textContent.trim().replace(/\s+/g, ' ') : ''; };
-    const state = { f: {}, sort: null };
-    const url = new URL(location.href);
-    for (const c of cols) {
-      const v = url.searchParams.get('f.' + c.key);
-      if (v) state.f[c.key] = c.type === 'date' ? v : v.split(',').filter(Boolean);
+    const rows = [...tbody.rows]; // original order: "Clear filters" goes back to it
+    const state = readState(cols);
+    const { mobileBtn, reset, emptyRow } = chrome(table);
+
+    function options(c) {
+      try { if (c.th.dataset.hubColOptions) return JSON.parse(c.th.dataset.hubColOptions); } catch (_) { /* rows below */ }
+      const m = new Map();
+      for (const r of rows) for (const [v, l] of cellOpts(r.cells[c.i])) if (!m.has(v)) m.set(v, l);
+      return [...m].sort((p, q) => p[1].localeCompare(q[1]));
     }
-    const sp = (url.searchParams.get('sort') || '').split(':');
-    if (cols.some((c) => c.key === sp[0])) state.sort = { key: sp[0], dir: sp[1] === 'desc' ? 'desc' : 'asc' };
-
-    const bar = el('div', 'hub-cf-bar');
-    bar.hidden = true;
-    bar.setAttribute('data-hub-cf-bar', '');
-    const mobileBtn = el('button', 'secondary-button hub-cf-mobile');
-    mobileBtn.type = 'button';
-    mobileBtn.innerHTML = FUNNEL;
-    mobileBtn.append(' ' + L.filters);
-    mobileBtn.setAttribute('aria-haspopup', 'dialog');
-    const top = el('div', 'hub-cf-top');
-    top.append(mobileBtn, bar);
-    table.parentNode.insertBefore(top, table);
-    const emptyRow = el('div', 'hub-cf-empty', table.dataset.hubColfilterEmpty || L.empty);
-    emptyRow.hidden = true;
-    table.parentNode.insertBefore(emptyRow, table.nextSibling);
-
-    const labelOf = (c, v) => { const r = rows.find((x) => value(x, c) === v); return r ? text(r, c) : v; };
-    const pass = (r) => cols.every((c) => {
-      const f = state.f[c.key];
-      if (!f) return true;
-      const v = value(r, c);
-      if (c.type === 'date') {
-        const [a, b] = String(f).split('..');
-        const n = Number(v); const lo = dayMs(a, false); const hi = dayMs(b, true);
-        return (lo == null || n >= lo) && (hi == null || n <= hi);
-      }
-      return f.includes(v);
-    });
+    function sortKey(r, c) {
+      const td = r.cells[c.i]; const v = td && td.dataset.hubValue != null ? td.dataset.hubValue : '';
+      const n = Number(v);
+      if (v !== '' && !isNaN(n)) return n;
+      return (td && td.dataset.hubValues != null ? cellOpts(td).map((o) => o[1]).join(', ') : cellText(td)).toLowerCase();
+    }
+    function order() {
+      if (!state.sort) return rows;
+      const c = cols.find((x) => x.key === state.sort.key); const s = state.sort.dir === 'desc' ? -1 : 1;
+      return [...rows].sort((a, b) => { const x = sortKey(a, c), y = sortKey(b, c); return s * (x < y ? -1 : x > y ? 1 : 0); });
+    }
+    function paintHead(c) {
+      const f = state.f[c.key]; const sorted = state.sort && state.sort.key === c.key;
+      c.btn.classList.toggle('on', !!f);
+      c.th.setAttribute('aria-sort', sorted ? (state.sort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+      c.btn.querySelector('.hub-cf-sort-mark').textContent = sorted ? (state.sort.dir === 'asc' ? '↑' : '↓') : '';
+      const count = c.btn.querySelector('.hub-cf-count');
+      count.hidden = !Array.isArray(f);
+      count.textContent = Array.isArray(f) ? String(f.length) : '';
+    }
     function apply() {
       let shown = 0;
-      for (const r of rows) { const ok = pass(r); r.hidden = !ok; r.toggleAttribute('data-hub-colfiltered', !ok); if (ok) shown++; }
-      if (state.sort) {
-        const c = cols.find((x) => x.key === state.sort.key);
-        const k = (r) => { const v = value(r, c); const n = Number(v); return v !== '' && !isNaN(n) ? n : text(r, c).toLowerCase(); };
-        const sorted = [...rows].sort((a, b) => { const x = k(a), y = k(b); const d = x < y ? -1 : x > y ? 1 : 0; return state.sort.dir === 'desc' ? -d : d; });
-        sorted.forEach((r) => tbody.appendChild(r));
+      for (const r of rows) {
+        const ok = cols.every((c) => !state.f[c.key] || passes(c, state.f[c.key], r.cells[c.i]));
+        r.hidden = !ok; r.toggleAttribute('data-hub-colfiltered', !ok); if (ok) shown++;
       }
+      order().forEach((r) => tbody.appendChild(r));
       emptyRow.hidden = shown > 0 || rows.length === 0;
       if (window.HubKit && table.hasAttribute('data-hub-page-size')) window.HubKit.paginate(table, 1); // data-hub-table
-      for (const c of cols) {
-        const on = !!state.f[c.key];
-        c.btn.classList.toggle('on', on);
-        c.btn.setAttribute('aria-pressed', String(on));
-        c.th.setAttribute('aria-sort', state.sort && state.sort.key === c.key ? (state.sort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
-      }
-      bar.textContent = '';
-      const act = cols.filter((c) => state.f[c.key]);
-      bar.hidden = !act.length;
-      top.classList.toggle('has-active', act.length > 0);
-      if (act.length) {
-        bar.append(el('span', 'hub-cf-bar-label', L.active));
-        for (const c of act) {
-          const f = state.f[c.key];
-          const desc = c.type === 'date' ? String(f).replace('..', ' – ') : f.map((v) => labelOf(c, v)).join(', ');
-          const chip = el('span', 'hub-cf-chip');
-          const lab = el('span', null, c.label + ': ' + desc);
-          lab.title = c.label + ': ' + desc;
-          chip.append(lab);
-          const x = el('button', 'hub-cf-chip-x', '✕');
-          x.type = 'button';
-          x.setAttribute('aria-label', L.remove + ': ' + c.label);
-          x.addEventListener('click', () => { delete state.f[c.key]; commit(); });
-          chip.append(x);
-          bar.append(chip);
-        }
-        const all = el('button', 'hub-cf-clear-all', L.clearAll);
-        all.type = 'button';
-        all.addEventListener('click', () => { state.f = {}; commit(); });
-        bar.append(all);
-      }
+      cols.forEach(paintHead);
+      reset.disabled = !Object.keys(state.f).length && !state.sort;
+      mobileBtn.classList.toggle('on', Object.keys(state.f).length > 0);
     }
-    function commit() {
-      const u = new URL(location.href);
-      [...u.searchParams.keys()].filter((k) => k.startsWith('f.') || k === 'sort').forEach((k) => u.searchParams.delete(k));
-      for (const [k, v] of Object.entries(state.f)) u.searchParams.set('f.' + k, Array.isArray(v) ? v.join(',') : v);
-      if (state.sort) u.searchParams.set('sort', state.sort.key + ':' + state.sort.dir);
-      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
-      apply();
-    }
+    function commit() { writeState(state); apply(); }
+    function setFilter(c, v) { if (v == null) delete state.f[c.key]; else state.f[c.key] = v; commit(); }
 
     let open = null;
     function close(focus) {
       if (!open) return;
       const { pop, back, btn } = open;
       pop.remove(); if (back) back.remove();
+      btn.setAttribute('aria-expanded', 'false');
       open = null;
-      if (focus && btn) btn.focus();
+      if (focus) btn.focus();
     }
     function sheetHead(pop, title) {
       const head = el('div', 'hub-cf-head');
       head.append(el('strong', null, title));
-      const x = el('button', 'hub-cf-close', '✕');
-      x.type = 'button'; x.setAttribute('aria-label', L.close);
+      const x = button('hub-cf-close', '✕'); x.setAttribute('aria-label', L.close);
       x.addEventListener('click', () => close(true));
       head.append(x);
       pop.append(head);
+    }
+    function sortButtons(pop, c) {
+      for (const [dir, lab] of [['asc', L.asc], ['desc', L.desc]]) {
+        const on = state.sort && state.sort.key === c.key && state.sort.dir === dir;
+        const b = button('hub-cf-sort' + (on ? ' active' : ''), lab);
+        b.addEventListener('click', () => { state.sort = { key: c.key, dir }; commit(); close(true); });
+        pop.append(b);
+      }
+    }
+    function dateRange(pop, c, sync) {
+      const [a, b] = String(state.f[c.key] || '').split('..');
+      const wrap = el('div', 'hub-cf-dates');
+      const mk = (lab, v) => { const l = el('label', 'hub-cf-date'); const i = el('input'); i.type = 'date'; i.value = v || ''; l.append(el('span', null, lab), i); wrap.append(l); return i; };
+      const ia = mk(L.from, a); const ib = mk(L.to, b);
+      wrap.addEventListener('change', () => { setFilter(c, ia.value || ib.value ? ia.value + '..' + ib.value : null); sync(); });
+      pop.append(wrap);
+      return () => { ia.value = ''; ib.value = ''; };
+    }
+    function valueList(pop, c, sync) {
+      const opts = options(c); const cur = state.f[c.key];
+      const list = el('div', 'hub-cf-list');
+      const allL = el('label', 'hub-cf-opt hub-cf-all'); const allC = el('input'); allC.type = 'checkbox';
+      allL.append(allC, el('span', null, L.all));
+      if (opts.length > 8) pop.append(searchBox(list));
+      const boxes = opts.map(([v, l]) => {
+        const lb = el('label', 'hub-cf-opt'); const cb = el('input'); cb.type = 'checkbox'; cb.value = v;
+        cb.checked = !cur || cur.includes(v);
+        lb.append(cb, el('span', null, l)); list.append(lb);
+        return cb;
+      });
+      const tri = () => { const n = boxes.filter((b) => b.checked).length; allC.checked = n === boxes.length; allC.indeterminate = n > 0 && n < boxes.length; };
+      const changed = () => { const kept = boxes.filter((b) => b.checked).map((b) => b.value); setFilter(c, kept.length === boxes.length ? null : kept); tri(); sync(); };
+      list.addEventListener('change', changed);
+      allC.addEventListener('change', () => { boxes.forEach((b) => { if (!b.closest('label').hidden) b.checked = allC.checked; }); changed(); });
+      tri();
+      pop.append(allL, list);
+      return () => { boxes.forEach((b) => { b.checked = true; }); tri(); };
+    }
+    function searchBox(list) {
+      const s = el('input', 'hub-cf-search'); s.type = 'search'; s.placeholder = L.search; s.setAttribute('aria-label', L.search);
+      s.addEventListener('input', () => { const q = s.value.toLowerCase(); list.querySelectorAll('label').forEach((lb) => { lb.hidden = !lb.textContent.toLowerCase().includes(q); }); });
+      return s;
+    }
+    function clearButton(pop, c, reload) {
+      const clr = button('hub-cf-clear', L.clear);
+      clr.addEventListener('click', () => { setFilter(c, null); reload(); sync(); });
+      const sync = () => { clr.disabled = !state.f[c.key]; };
+      return { clr, sync };
+    }
+    function openPop(pop, btn, sheet) {
+      let back = null;
+      if (sheet) { back = el('div', 'hub-cf-backdrop'); back.addEventListener('click', () => close(true)); document.body.append(back); }
+      document.body.append(pop);
+      if (!sheet) place(pop, btn);
+      btn.setAttribute('aria-expanded', 'true');
+      open = { pop, back, btn };
+      const first = pop.querySelector('input,button.hub-cf-sort,button.hub-cf-colpick');
+      if (first) first.focus({ preventScroll: true });
     }
     function panel(c, btn) {
       close(false);
       const sheet = window.matchMedia('(max-width: 767px)').matches;
       const pop = el('div', 'hub-cf-pop' + (sheet ? ' hub-cf-sheet' : ''));
       pop.setAttribute('role', 'dialog');
-      pop.setAttribute('aria-label', L.filter + ': ' + c.label);
+      pop.setAttribute('aria-label', c.label);
       pop.setAttribute('data-hub-cf-pop', c.key);
-      sheetHead(pop, c.label);
-      const sorts = el('div', 'hub-cf-sorts');
-      for (const [dir, lab] of [['asc', L.asc], ['desc', L.desc]]) {
-        const b = el('button', 'hub-cf-sort' + (state.sort && state.sort.key === c.key && state.sort.dir === dir ? ' active' : ''), lab);
-        b.type = 'button';
-        b.addEventListener('click', () => { state.sort = { key: c.key, dir }; commit(); close(true); });
-        sorts.append(b);
-      }
-      pop.append(sorts);
-      let read;
-      if (c.type === 'date') {
-        const [a, b] = String(state.f[c.key] || '').split('..');
-        const wrap = el('div', 'hub-cf-dates');
-        const mk = (lab, v) => { const l = el('label', 'hub-cf-date'); l.append(el('span', null, lab)); const i = el('input'); i.type = 'date'; i.value = v || ''; l.append(i); wrap.append(l); return i; };
-        const ia = mk(L.from, a); const ib = mk(L.to, b);
-        pop.append(wrap);
-        read = () => (ia.value || ib.value ? (ia.value || '') + '..' + (ib.value || '') : null);
-      } else {
-        const vals = [...new Set(rows.map((r) => value(r, c)))].filter((v) => v !== '').sort((p, q) => labelOf(c, p).localeCompare(labelOf(c, q)));
-        const cur = state.f[c.key];
-        const list = el('div', 'hub-cf-list');
-        if (vals.length > 8) {
-          const s = el('input', 'hub-cf-search'); s.type = 'search'; s.placeholder = L.search; s.setAttribute('aria-label', L.search);
-          s.addEventListener('input', () => { const q = s.value.toLowerCase(); list.querySelectorAll('label').forEach((lb) => { lb.hidden = !lb.textContent.toLowerCase().includes(q); }); });
-          pop.append(s);
-        }
-        const allL = el('label', 'hub-cf-opt hub-cf-all');
-        const allC = el('input'); allC.type = 'checkbox';
-        allL.append(allC, el('span', null, L.all));
-        pop.append(allL);
-        const boxes = vals.map((v) => {
-          const lb = el('label', 'hub-cf-opt'); const cb = el('input'); cb.type = 'checkbox'; cb.value = v;
-          cb.checked = !cur || cur.includes(v);
-          lb.append(cb, el('span', null, labelOf(c, v)));
-          list.append(lb);
-          return cb;
-        });
-        const sync = () => { const n = boxes.filter((b) => b.checked).length; allC.checked = n === boxes.length; allC.indeterminate = n > 0 && n < boxes.length; };
-        boxes.forEach((b) => b.addEventListener('change', sync));
-        allC.addEventListener('change', () => { boxes.forEach((b) => { if (!b.closest('label').hidden) b.checked = allC.checked; }); sync(); });
-        sync();
-        pop.append(list);
-        read = () => { const sel = boxes.filter((b) => b.checked).map((b) => b.value); return sel.length === boxes.length ? null : sel; };
-      }
-      const acts = el('div', 'hub-cf-actions');
-      const clr = el('button', 'secondary-button', L.clear); clr.type = 'button';
-      clr.addEventListener('click', () => { delete state.f[c.key]; commit(); close(true); });
-      const ok = el('button', 'primary-button', L.apply); ok.type = 'button';
-      ok.addEventListener('click', () => { const v = read(); if (v == null) delete state.f[c.key]; else state.f[c.key] = v; commit(); close(true); });
-      acts.append(clr, ok);
-      pop.append(acts);
-      let back = null;
-      if (sheet) {
-        back = el('div', 'hub-cf-backdrop');
-        back.addEventListener('click', () => close(true));
-        document.body.append(back, pop);
-      } else {
-        document.body.append(pop);
-        const r = btn.getBoundingClientRect();
-        const w = pop.offsetWidth;
-        pop.style.top = Math.round(r.bottom + 4 + window.scrollY) + 'px';
-        pop.style.left = Math.round(Math.max(8 + window.scrollX, Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - w - 8))) + 'px';
-      }
-      open = { pop, back, btn };
-      const first = pop.querySelector('input,button.hub-cf-sort');
-      if (first) first.focus();
+      if (sheet) sheetHead(pop, c.label);
+      sortButtons(pop, c);
+      let reload = () => {};
+      const { clr, sync } = clearButton(pop, c, () => reload());
+      reload = (c.type === 'date' ? dateRange : valueList)(pop, c, sync);
+      sync();
+      pop.append(clr);
+      openPop(pop, btn, sheet);
     }
-    mobileBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
+    mobileBtn.addEventListener('click', () => {
       close(false);
-      const back = el('div', 'hub-cf-backdrop');
       const pop = el('div', 'hub-cf-pop hub-cf-sheet');
       pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', L.filters);
       sheetHead(pop, L.filters);
       for (const c of cols) {
-        const b = el('button', 'hub-cf-colpick' + (state.f[c.key] ? ' on' : ''), c.label); b.type = 'button';
-        b.addEventListener('click', (ev) => { ev.stopPropagation(); panel(c, mobileBtn); });
+        const b = button('hub-cf-colpick' + (state.f[c.key] ? ' on' : ''), c.label);
+        b.addEventListener('click', () => panel(c, mobileBtn));
         pop.append(b);
       }
-      back.addEventListener('click', () => close(true));
-      document.body.append(back, pop);
-      open = { pop, back, btn: mobileBtn };
-      const f = pop.querySelector('.hub-cf-colpick');
-      if (f) f.focus();
+      openPop(pop, mobileBtn, true);
     });
+    reset.addEventListener('click', () => { close(false); state.f = {}; state.sort = null; commit(); });
     for (const c of cols) {
-      const b = el('button', 'hub-cf-btn');
-      b.type = 'button';
-      b.innerHTML = FUNNEL;
-      b.setAttribute('aria-label', L.filter + ': ' + c.label);
-      b.title = L.filter + ': ' + c.label;
-      b.setAttribute('aria-haspopup', 'dialog');
-      b.setAttribute('data-hub-cf-col', c.key);
-      b.addEventListener('click', (e) => { e.stopPropagation(); if (open && open.btn === b) close(true); else panel(c, b); });
-      const wrap = el('span', 'hub-cf-th');
-      while (c.th.firstChild) wrap.append(c.th.firstChild);
-      wrap.append(b);
-      c.th.append(wrap);
-      c.btn = b;
+      c.btn = headButton(c);
+      c.btn.addEventListener('click', () => { if (open && open.btn === c.btn) close(true); else panel(c, c.btn); });
     }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) close(true); });
-    document.addEventListener('click', (e) => { if (open && !open.back && !open.pop.contains(e.target)) close(false); });
+    document.addEventListener('click', (e) => { if (open && !open.back && !open.pop.contains(e.target) && !open.btn.contains(e.target)) close(false); });
+    window.addEventListener('scroll', (e) => { if (open && !open.back && !open.pop.contains(e.target)) close(false); }, true);
     apply();
+  }
+  // Around the table: "Filters" (phone) and "Clear filters" in a bar right above it (its .table-toolbar
+  // when it has one), and the empty line right after it.
+  function chrome(table) {
+    const mobileBtn = button('secondary-button hub-cf-mobile');
+    mobileBtn.innerHTML = FUNNEL;
+    mobileBtn.append(' ' + L.filters);
+    mobileBtn.setAttribute('aria-haspopup', 'dialog');
+    mobileBtn.setAttribute('aria-expanded', 'false');
+    const reset = button('secondary-button hub-cf-reset');
+    reset.innerHTML = RESET;
+    reset.append(L.reset);
+    reset.setAttribute('data-hub-cf-reset', '');
+    const prev = table.previousElementSibling;
+    const bar = prev && prev.classList.contains('table-toolbar') ? prev : el('div', 'hub-cf-top');
+    if (bar !== prev) table.parentNode.insertBefore(bar, table);
+    bar.classList.add('hub-cf-bar');
+    bar.append(mobileBtn, reset);
+    const emptyRow = el('div', 'hub-cf-empty', table.dataset.hubColfilterEmpty || L.empty);
+    emptyRow.hidden = true;
+    table.parentNode.insertBefore(emptyRow, table.nextSibling);
+    return { mobileBtn, reset, emptyRow };
   }
   document.querySelectorAll('table[data-hub-colfilter]').forEach(setup);
   window.HubColFilter = Object.freeze({ setup }); // app fragments arrive later: HubKit.mount calls it

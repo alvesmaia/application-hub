@@ -83,7 +83,9 @@ def test_variables_page_lists_each_target_and_its_container(hub: TestClient, fak
     page = hub.get("/admin/env").text
     assert 'data-ops-apply="inventory" data-env="producao"' in page and PROD in page
     assert 'data-ops-apply="inventory" data-env="staging"' not in page  # nothing to restart there
-    assert "sem container" in page
+    assert (
+        'data-apply-target="inventory|staging"' not in page and "sem container" not in page
+    )  # not even listed
 
 
 def test_legacy_pending_without_environment_counts_for_both(hub: TestClient, fake: FD) -> None:

@@ -17,11 +17,14 @@ LEVELS = ("Total", "Alto", "Padrão")
 ADMIN_ROLE = "Administrador"
 APP_ENVS = (("staging", "Staging"), ("producao", "Produção"))
 KINDS = ("publica", "secreta", "connection_string")
-KIND_LABEL = {"publica": "Pública", "secreta": "Secreta", "connection_string": "Connection string"}
+# Type names are the same in every language (owner decision 2026-12-17): never translated.
+KIND_LABEL = {"publica": "Public", "secreta": "Secret", "connection_string": "Connection string"}
 RESERVED_ENV = ("HUB_APP_ID", "PORT", "HUB_SCRATCH_DIR", "TMPDIR")
 INTERNAL_TOKEN_ENV = "HUB_INTERNAL_TOKEN"  # noqa: S105
 PLATFORM_ENV = (INTERNAL_TOKEN_ENV, "HUB_STORAGE_TOKEN", "HUB_STORAGE_URL", "HUB_CONNECTIONS")
-_NAME = re.compile(r"^[A-Z][A-Z0-9_]{0,127}$")
+# Same limit as the public API (`schemas_admin.VariableCreate`): one rule for the screen, /api/v1 and MCP.
+NAME_MAX = 80
+_NAME = re.compile(rf"^[A-Z][A-Z0-9_]{{0,{NAME_MAX - 1}}}$")
 _DEFAULT_ROLES = (
     (ADMIN_ROLE, "Acesso completo à plataforma e a todas as aplicações", 1, "Total", (1, 1, 1, 1, 1, 1)),
     (
@@ -120,6 +123,8 @@ def masked(var: dict[str, Any]) -> dict[str, Any]:
     if var.get("inject_as"):
         out["inject_as"] = var["inject_as"]
     out["managed"] = bool(var.get("managed"))
+    if var.get("description"):
+        out["description"] = var["description"]
     return out
 
 

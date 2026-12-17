@@ -261,6 +261,7 @@ class Variable(Out):
     value: str
     managed: bool
     bindings: list[Binding]
+    description: str = ""
 
 
 class Connection(Out):

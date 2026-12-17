@@ -11,6 +11,9 @@ import pytest
 from admin_helper import APPS, add_role, add_user, deployed_in, make_hub
 from fastapi.testclient import TestClient
 
+from hub.admin import pending as pend
+from hub.ops.runtime import container_name
+
 
 @pytest.fixture
 def hub(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
@@ -55,7 +58,13 @@ def _var(c: TestClient, name: str, envs: list[str]) -> None:
     assert r.status_code < 300, r.text
 
 
-def test_variables_page_follows_the_mode_api_and_pending_do_not(hub: TestClient) -> None:
+def test_variables_page_follows_the_mode_api_and_pending_do_not(
+    hub: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def live(_state: object) -> set[str]:  # the pending panel lists only running containers
+        return {container_name("inventory", "producao")}
+
+    monkeypatch.setattr(pend, "live_names", live)
     _var(hub, "ONLY_PROD", ["producao"])
     _var(hub, "ONLY_STG", ["staging"])
     _var(hub, "BOTH", ["producao", "staging"])

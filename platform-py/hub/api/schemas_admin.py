@@ -75,6 +75,7 @@ class VariableCreate(In):
     kind: Literal["publica", "secreta", "connection_string"] = "publica"
     bindings: list[BindingIn] = Field(default_factory=list)
     inject_as: str | None = Field(default=None, pattern=r"^[A-Z][A-Z0-9_]{0,79}$")
+    description: str = Field(default="", max_length=500)
 
 
 class VariableUpdate(In):
@@ -82,6 +83,7 @@ class VariableUpdate(In):
     kind: Literal["publica", "secreta", "connection_string"]
     bindings: list[BindingIn]
     inject_as: str | None = Field(default=None, pattern=r"^[A-Z][A-Z0-9_]{0,79}$")
+    description: str = Field(default="", max_length=500)
 
 
 class SecretRotated(Out):

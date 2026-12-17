@@ -7,6 +7,24 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Changed
+- Variables page (`/admin/env`): a row opens a side panel already in edit mode; no actions column, no separate
+  search box. Columns Variable, Type, Application (a counter with the apps and environments on hover), Value and
+  Description; 25 per page. Deleting asks for confirmation.
+- Variables have an optional description (up to 500 characters) in the screen, `/api/v1` and MCP.
+- Type names are the same in every language: Public, Secret, Connection string, Internal.
+- Platform variables (`HUB_APP_ID`, `PORT`) and the ones the hub keeps (`DATABASE_URL_<APP>`,
+  `HUB_INTERNAL_TOKEN_<APP>`, …) are listed read-only as "Internal", with a built-in description.
+- Column filters work like a spreadsheet: the header is the button (count, sort mark), the menu sorts, searches,
+  has a tri-state "Select all" and applies each click at once; "Clear filters" sits right above the table.
+  `HubKit.paginate` shows the server pager (range, pages, items per page with `data-hub-page-sizes`).
+- Variable names: one limit of 80 characters for the screen, `/api/v1` and MCP (the screen took 128).
+- Restart-pending panel lists only apps with a running container; with none, it is hidden.
+- Sidebar section groups have no icon.
+
+### Fixed
+- Kit texts (`js.kit_*`) now follow the page language.
+
 ## [0.39.3] - 2026-12-17
 
 ### Changed

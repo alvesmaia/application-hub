@@ -347,10 +347,9 @@ def test_bindings_sync_managed_variables_and_pending_restart(hub: TestClient) ->
         and tok["value"].startswith("••••••••")
     )
     assert env["HUB_STORAGE_URL"]["value"] == "http://hub-web:8081"
-    assert "Aplicações com reinício pendente" in hub.get("/admin/env").text
     conn_page = hub.get("/admin/connections").text  # app with a connection and a pending restart
-    assert "Aplicações com reinício pendente" in conn_page and "app-hub-app-inventory" in conn_page
-    assert "sem container ativo" in conn_page  # no container in this test: nothing to restart, no button
+    # no container in this test: nothing to restart, so no panel (the values enter at the next deploy)
+    assert "Aplicações com reinício pendente" not in conn_page and "sem container ativo" not in conn_page
     # managed broker variables are reserved to the platform
     assert (
         hub.put(

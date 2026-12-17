@@ -397,3 +397,14 @@
 - ✅ 217 · Docs: regra do 503 no contrato; Entra com token v1 e escopo "Test Users" no guia de aprovações; cartão com etapas
 - ✅ 218 · Validação pesada: E2E completo, DR (`py-dr.mjs`) e resiliência (`py-resilience.mjs`)
 - ✅ 219 · Cartão do Outlook opcional por app: manifesto `approvals.outlook_card` (padrão `false`) + `HUB_AM_*` no hub; validação no deploy e no `hub check`; instruções no AGENTS.md
+
+## Variáveis: painel lateral e filtros por coluna (2026-12-17)
+- ✅ 220 · Variáveis: campo descrição (até 500), tipos Public/Secret/Connection string/Internal em todos os idiomas, internas só leitura (injetadas + mantidas pelo hub) com descrição pronta
+- ✅ 221 · /admin/env: painel lateral (edição ao clicar, só leitura nas internas), sem coluna de ações nem busca separada, contador de aplicações com lista flutuante, coluna Descrição, ordem Variável/Tipo/Aplicação/Valor/Descrição, 25 por página
+- ✅ 222 · Excluir variável pede confirmação
+- ✅ 223 · Reinício pendente: só apps com container ativo; sem nenhum, o quadro some
+- ✅ 224 · Menu lateral: grupos sem ícone
+- ✅ 225 · Filtro por coluna (estilo planilha): cabeçalho clicável com contagem, efeito imediato, ordenar, buscar, selecionar todos; "Limpar filtros" acima da tabela, à direita; paginador no formato do servidor
+- ✅ 226 · Demais telas: Tarefas e Variáveis usam o filtro na coluna; Uso, Auditoria e Observabilidade mantêm select (consulta paginada no servidor)
+- ✅ 228 · Nome de variável: limite único de 80 caracteres (tela, API e MCP)
+- ✅ 227 · Validação: hub-check, E2E, ui-sweep, release

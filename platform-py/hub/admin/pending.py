@@ -50,13 +50,17 @@ def apply_rows(
     live: set[str],
     container: Callable[[str, str], str] = container_name,
 ) -> list[dict[str, Any]]:
-    """The "Apply (restart)" panel: per app, each pending environment with the container it would recreate and
-    whether that container exists (no button where there is nothing to restart)."""
+    """The "Apply (restart)" panel: per app, each pending environment whose container is running, with the
+    container it recreates. Without a running container there is nothing to restart (the new values enter at the
+    next deploy), so that environment - and an app left with none - is not listed."""
     rows = []
     for a in (a for a in apps if a["id"] in p):
-        targets = [{"env": e, "label": env_label(e), "container": (c := container(a["id"], e)), "live": c in live}
-                   for e in ENVS if e in p[a["id"]]]  # fmt: skip
-        rows.append({"id": a["id"], "name": a["name"], "count": var_count(p, a["id"]), "targets": targets})
+        targets = [{"env": e, "label": env_label(e), "container": c, "live": True}
+                   for e in ENVS if e in p[a["id"]] and (c := container(a["id"], e)) in live]  # fmt: skip
+        if targets:
+            rows.append(
+                {"id": a["id"], "name": a["name"], "count": var_count(p, a["id"]), "targets": targets}
+            )
     return rows
 
 
