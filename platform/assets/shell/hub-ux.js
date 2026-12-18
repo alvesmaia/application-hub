@@ -127,7 +127,8 @@
 
   // ---- Hub file field (label in the user's language, instead of the native one) ------
   function enhanceFile(inp) {
-    if (inp.dataset.hubFile || inp.hidden || inp.closest('[hidden]') || !inp.parentNode) return;
+    // a closed page tab (data-ptab-panel) still gets it: the tab opens later without reloading
+    if (inp.dataset.hubFile || inp.hidden || inp.closest('[hidden]:not([data-ptab-panel])') || !inp.parentNode) return;
     inp.dataset.hubFile = '1';
     const wrap = document.createElement('span');
     wrap.className = 'hub-file';

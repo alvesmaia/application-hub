@@ -41,7 +41,7 @@ def test_settings_api_validates_and_persists(hub: TestClient) -> None:
     assert r.status_code == 200 and r.json()["platform_name"] == "Meu Hub"
     assert r.json()["brand_color"] == "#abcdef" and r.json()["status_public_apps"] == ["inventory"]
     assert hub.get("/api/admin/settings").json()["language"] == "en"
-    assert "--color-accent: #abcdef" in hub.get("/assets/theme.css").text  # white label
+    assert "--color-accent:#abcdef" in hub.get("/assets/theme.css").text  # white label
     assert 'value="Meu Hub"' in hub.get("/admin").text
     for bad in (
         {"language": "xx"},

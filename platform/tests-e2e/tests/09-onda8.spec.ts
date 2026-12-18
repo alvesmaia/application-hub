@@ -14,7 +14,7 @@ test('observabilidade na Saúde: gráficos por app e requisições mais lentas; 
   await openApp(page, '/apps/inventory/assets');
   await openApp(page, '/apps/inventory/dashboard');
   await page.goto('/admin/observability?app=inventory&env=producao&min=15');
-  await expect(page).toHaveURL(/\/admin\/health\?app=inventory&env=producao&min=15#obs$/);
+  await expect(page).toHaveURL(/\/admin\/health\?app=inventory&env=producao&min=15#observability$/);
   await expect(page.locator('[data-obs-chart]')).toHaveCount(5);
   await expect(page.locator('[data-obs-chart="Requisições por segundo"] polyline')).toHaveCount(1);
   await expect(page.locator('.obs-traces')).toBeVisible();

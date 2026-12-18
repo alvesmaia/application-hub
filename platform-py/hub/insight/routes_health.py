@@ -165,4 +165,4 @@ async def set_flag_enabled(
 @pages.get("/admin/observability")
 async def old_observability(request: Request) -> Response:
     q = f"?{request.url.query}" if request.url.query else ""
-    return RedirectResponse(f"/admin/health{q}#obs", 308)
+    return RedirectResponse(f"/admin/health{q}#observability", 308)

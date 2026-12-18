@@ -108,7 +108,10 @@
   $$('[data-ptabs]').forEach((g) => {
     const tabs = $$('[role=tab]', g);
     const key = new URLSearchParams(location.search).get('tab') || location.hash.slice(1);
-    pick(tabs.find((x) => x.dataset.ptab === key) || tabs[0], false, false);
+    // old links (`?tab=geral`, `#obs`…) still open their tab: `data-ptab-alias` keeps the previous key
+    const direct = tabs.find((x) => x.dataset.ptab === key);
+    const old = !direct && key ? tabs.find((x) => x.dataset.ptabAlias === key) : null;
+    pick(direct || old || tabs[0], false, !!old); // an old key is rewritten to the English one in the address
     tabs.forEach((x, i) => {
       x.addEventListener('click', () => pick(x, false, true));
       x.addEventListener('keydown', (e) => {

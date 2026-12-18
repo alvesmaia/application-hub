@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="{{ lang }}" data-theme="{{ theme }}">
+<html lang="{{ lang }}" data-theme="{{ theme }}" data-hub-toggle-icon="{{ look().toggle_icon }}">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="color-scheme" content="{{ color_scheme }}"/>
 <title>{% block title %}{{ brand }}{% endblock %}</title>
-<link rel="icon" type="image/svg+xml" href="/assets/logo.svg"/>
+{% include "_favicon.html" %}
 <link rel="manifest" href="{{ manifest_href }}" crossorigin="use-credentials"/>
 <meta name="theme-color" content="{{ theme_color }}"/>
 {% if dev_reload() %}<meta name="hub-dev-reload" content="/_dev/reload"/>{% endif %}
@@ -26,7 +26,7 @@
 {% macro svg(inner) %}<svg viewBox="0 0 24 24" aria-hidden="true">{{ inner|safe }}</svg>{% endmacro %}
 <header class="platform-header">
 {% if hub_apps is defined %}<details class="hub-apps" data-hub-apps=""><summary class="icon-button" aria-label="{{ t('shell.apps_menu') }}" title="{{ t('shell.apps_menu') }}">{{ svg('<circle cx="5" cy="5" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="19" cy="5" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="19" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="19" cy="19" r="1"/>') }}</summary><div class="header-popover hub-apps-popover"><a class="hub-apps-item" href="/"><span class="hub-apps-tile">{{ svg('<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>') }}</span><strong>{{ t('shell.home') }}</strong></a><p class="popover-section-label">{{ t('shell.your_apps') }}</p><div class="hub-apps-list">{% for a in hub_apps %}<a class="hub-apps-item" href="{{ a.href }}"{% if a.current %} aria-current="page"{% endif %}><span class="hub-apps-tile">{{ a.initials }}</span><span class="hub-apps-name">{{ a.name }}</span>{% if a.current %}<small>{{ t('shell.current') }}</small>{% endif %}</a>{% endfor %}</div><a class="hub-apps-item hub-apps-all" href="/applications"><span class="hub-apps-tile">{{ svg('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>') }}</span>{{ t('shell.all_apps') }}</a></div></details>{% endif %}
-<a class="brand" href="/" aria-label="{{ t('shell.home_label') }}"><span class="brand-mark"><img src="/assets/logo.svg" alt=""/></span><span class="brand-text"><span class="brand-name">{{ brand }}</span><span class="brand-subtitle">{{ t('shell.workspace') }}</span></span></a>{% if app is defined and app %}<span class="hub-app-crumb">{{ app.name }}</span>{% endif %}{% if staging %}<span class="hub-env-badge" data-hub-env-badge="" title="{{ tr('Ambiente: staging') }}">STAGING</span>{% endif %}
+<a class="brand" href="/" aria-label="{{ t('shell.home_label') }}">{% with default_sub=t('shell.workspace') %}{% include "_brand.html" %}{% endwith %}</a>{% if app is defined and app %}<span class="hub-app-crumb">{{ app.name }}</span>{% endif %}{% if staging %}<span class="hub-env-badge" data-hub-env-badge="" title="{{ tr('Ambiente: staging') }}">STAGING</span>{% endif %}
 <div class="header-actions">
 {% if app_search %}<form class="hub-app-search" role="search" method="get" action="{{ app_search.action }}"><label class="visually-hidden" for="hub-app-q">{{ tr('Buscar em') }} {{ app_search.name }}</label>{{ svg('<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>') }}<input id="hub-app-q" type="search" name="{{ app_search.param }}" placeholder="{{ tr('Buscar em') }} {{ app_search.name }}" autocomplete="off"/></form>{% endif %}
 <details class="hub-notif-menu" data-hub-notifications="{{ unread }}" data-tour="inbox">
@@ -40,7 +40,7 @@
 </div>
 {% if hub_apps is not defined %}<button type="button" class="icon-button hub-drawer-toggle" data-hub-drawer-toggle="" aria-controls="hub-rail" aria-expanded="false" aria-label="{{ t('shell.menu_open') }}" data-label-open="{{ t('shell.menu_open') }}" data-label-close="{{ t('shell.menu_close') }}">{{ svg('<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>') }}</button>{% endif %}
 </header>
-{% if hub_apps is not defined %}<aside class="platform-rail" id="hub-rail" aria-label="{{ t('shell.nav') }}"><button type="button" class="rail-toggle" data-hub-rail-toggle="" data-rail-ctx="{{ rail_ctx }}" aria-controls="hub-rail" aria-expanded="true" aria-label="{{ rail_label }}" aria-keyshortcuts="Control+B">{{ svg('<path d="m9 6 6 6-6 6"/>') }}</button>
+{% if hub_apps is not defined %}<aside class="platform-rail" id="hub-rail" aria-label="{{ t('shell.nav') }}"><button type="button" class="rail-toggle" data-hub-rail-toggle="" data-rail-ctx="{{ rail_ctx }}" aria-controls="hub-rail" aria-expanded="true" aria-label="{{ rail_label }}" aria-keyshortcuts="Control+B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ look().toggle_d }}"/></svg></button>
 <div class="hub-drawer-user hub-drawer-only"><span class="avatar" aria-hidden="true">{{ user.initials }}</span><span class="hub-drawer-who"><strong>{{ user.name }}</strong></span></div>
 <nav class="rail-nav" aria-label="{{ t('shell.nav') }}">
 {% for it in nav.top %}<a class="rail-item{{ ' active' if it.href == path }}" href="{{ it.href }}" aria-label="{{ it.label }}" aria-current="{{ 'page' if it.href == path else 'false' }}"{% if loop.index <= 2 %} data-tour="{{ 'home' if loop.first else 'apps' }}"{% endif %}><span class="rail-icon">{{ svg(it.icon) }}</span><span class="rail-name">{{ it.label }}</span><span class="rail-tooltip" aria-hidden="true">{{ it.label }}</span></a>

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, TypedDict, cast
 from urllib.parse import quote
@@ -22,6 +23,7 @@ from hub.gateway.identity import STAGING_PERMISSION
 from hub.gateway.proxy import Gateway
 from hub.insight.runtime import Insight
 from hub.ux.inbox_routes import bell_of
+from hub.ux.look import TOGGLE_ICONS, Look, look_of
 from hub.ux.shell import can_open, i18n_for, nav_for, tabs_for, theme_of, visible_nav
 from hub.ux.texts import t, tn, tr
 
@@ -47,6 +49,14 @@ WEB_SCRIPTS = (
     "ux.js",
 )
 SCRIPTS = (*UX_SCRIPTS, *WEB_SCRIPTS, "devdocs.js")
+
+
+@lru_cache(maxsize=4)  # keyed by mtime/size: one read per save
+def _settings_at(path: Path, _mtime: int, _size: int) -> dict[str, Any] | None:
+    try:
+        return cast(dict[str, Any], json.loads(path.read_text(encoding="utf-8")).get("settings", {}))
+    except (OSError, ValueError, AttributeError):
+        return None
 
 
 def initials(name: str) -> str:
@@ -95,13 +105,12 @@ class WebCtx:
         self.app.state.sso, self.app.state.sso_local = self.sso, self.local_mode
 
     def _admin_settings(self) -> dict[str, Any] | None:
+        """`settings` of admin.json, read again only when the file changes (every page reads the look)."""
         try:
-            return cast(
-                dict[str, Any],
-                json.loads((self.data_dir / "admin.json").read_text(encoding="utf-8")).get("settings", {}),
-            )
-        except (OSError, ValueError):
+            st = (self.data_dir / "admin.json").stat()
+        except OSError:
             return None
+        return _settings_at(self.data_dir / "admin.json", st.st_mtime_ns, st.st_size)
 
     def public_status(self) -> set[str] | None:
         """Apps of the public status page (`None` = public page turned off in Settings)."""
@@ -110,12 +119,21 @@ class WebCtx:
             return None
         return set(cfg.get("status_public_apps", [])) if cfg.get("status_public") else None
 
-    def brand_color(self) -> str:
-        cfg = self._admin_settings()
-        if cfg is None:
-            return ""
-        c = str(cfg.get("brand_color", "")).strip().lower()
-        return c if re.fullmatch(r"#[0-9a-f]{6}", c) else ""
+    def look(self) -> Look:
+        """Settings › Appearance, checked (theme.css, brand files and the page headers)."""
+        return look_of(self._admin_settings() or {})
+
+    def look_view(self) -> dict[str, Any]:
+        """What the templates' header needs (`look()` in Jinja): logo/favicon URLs, name, subtitle, toggle icon."""
+        lk = self.look()
+        return {
+            "logo": f"/assets/brand/logo?v={lk.logo}" if lk.logo else "/assets/logo.svg",
+            "favicon": f"/assets/brand/favicon?v={lk.favicon}" if lk.favicon else "",
+            "name": lk.name,
+            "subtitle": lk.subtitle,
+            "toggle_icon": lk.toggle_icon,
+            "toggle_d": TOGGLE_ICONS[lk.toggle_icon],
+        }
 
     def page_ctx(self, request: Request, body_class: str = "rail-expanded") -> dict[str, Any]:
         principal = getattr(request.state, "user", {"name": "Visitante"})

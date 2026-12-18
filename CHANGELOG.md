@@ -7,6 +7,21 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- Settings › Appearance (first tab): platform name, subtitle, logo (wide logos allowed), favicon, header color, brand
+  color (the whole palette follows it), sidebar color and selected item, collapse button icon and color, font (preset
+  or custom family) and font file, with a live preview and a "Code" box (`key: value` per line) to paste a whole look.
+  The theme reaches the developer portal and the apps' shell; apps that declare their own `--app-*` tokens keep them.
+- Brand files are served at `/assets/brand/{logo|favicon|font}` (type checked by content, sandboxed SVG).
+
+### Changed
+- Settings: "General" is now "Language and region". In-page tab keys are English (`?tab=appearance`, `language`,
+  `applications`, `security`, `usage`, `observability`, `pre-restore`, `history`); the old keys still work.
+- Hub CSS no longer hard-codes the default blue: accent fills come from tokens.
+
+### Fixed
+- Styled file inputs inside tabs that are closed when the page opens.
+
 ## [0.40.6] - 2026-12-18
 
 ### Changed

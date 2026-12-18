@@ -104,7 +104,7 @@ def test_password_page_title_is_english(hub: TestClient) -> None:
 
 # in-page tabs (role="tab"), English in every language too
 PAGE_TABS = {
-    "/admin": ["General", "Applications", "Security and keys", "Usage"],
+    "/admin": ["Appearance", "Language and region", "Applications", "Security and keys", "Usage"],
     "/admin/health": ["Services", "SLOs", "Observability"],
     "/admin/backups": ["Policies", "History", "Pre-restore copies"],
     "/admin/deploys": ["History", "Import package", "Pipeline and CI"],

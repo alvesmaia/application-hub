@@ -1,0 +1,1 @@
+{% set fav = look().favicon %}<link rel="icon"{% if fav %} href="{{ fav }}"{% else %} type="image/svg+xml" href="/assets/logo.svg"{% endif %}/>

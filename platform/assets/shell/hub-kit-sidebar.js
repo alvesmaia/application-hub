@@ -19,6 +19,15 @@
   const GROUPS_KEY = 'hub-app-nav-groups';
   const collapsed = () => document.documentElement.classList.contains('app-nav-collapsed');
   const desktop = () => matchMedia('(min-width:1024px)').matches;
+  // Collapse button icon chosen in Settings › Appearance (<html data-hub-toggle-icon>); same paths as
+  // TOGGLE_ICONS in hub/ux/look.py. hub.css turns it the same way whatever the shape.
+  const TOGGLE_ICONS = {
+    chevron: 'm9 6 6 6-6 6',
+    arrow: 'M5 12h14M13 6l6 6-6 6',
+    menu: 'M4 7h16M4 12h16M4 17h16',
+    panel: 'M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM10 5v14',
+  };
+  const toggleD = () => TOGGLE_ICONS[document.documentElement.getAttribute('data-hub-toggle-icon')] || TOGGLE_ICONS.chevron;
 
   function setNav(isCollapsed, persist) {
     const root = document.documentElement;
@@ -41,7 +50,7 @@
     b.setAttribute('data-hub-menu', 'collapse');
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
-    const path = document.createElementNS(NS, 'path'); path.setAttribute('d', 'm9 6 6 6-6 6');
+    const path = document.createElementNS(NS, 'path'); path.setAttribute('d', toggleD());
     svg.append(path);
     const span = document.createElement('span'); span.textContent = label;
     b.append(svg, span);
@@ -120,7 +129,7 @@
   // The round button shows one chevron (hub.css turns it); apps built with an older SDK sent a double one.
   function oneChevron(svg) {
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', 'm9 6 6 6-6 6');
+    path.setAttribute('d', toggleD());
     svg.replaceChildren(path);
   }
 

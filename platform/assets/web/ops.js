@@ -302,8 +302,8 @@
   if (asideList) {
     const panel = asideList.closest('[data-ptab-panel]');
     const loadOnce = () => { if (panel && !panel.hidden && !asideList.dataset.loaded) { asideList.dataset.loaded = '1'; checkAside($('[data-ops-aside-check]')); } };
-    document.addEventListener('click', (e) => { if (e.target.closest('[data-ptab="aside"]')) setTimeout(loadOnce, 0); });
-    setTimeout(loadOnce, 0); // opened with ?tab=aside
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-ptab="pre-restore"]')) setTimeout(loadOnce, 0); });
+    setTimeout(loadOnce, 0); // opened with ?tab=pre-restore
   }
 
   // Deployments drawer: the version selector shows the panel (facts and actions) of the chosen version.

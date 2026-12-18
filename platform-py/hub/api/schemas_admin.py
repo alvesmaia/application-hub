@@ -91,6 +91,17 @@ class SecretRotated(Out):
     restart_pending: bool
 
 
+_COLOR = r"^(#[0-9a-fA-F]{6})?$"
+
+
+class BrandAssets(Out):
+    """Content hashes of the uploaded brand files ("" = the default)."""
+
+    logo: str = ""
+    favicon: str = ""
+    font: str = ""
+
+
 class Settings(Out):
     platform_name: str
     brand_color: str
@@ -99,6 +110,14 @@ class Settings(Out):
     catalog_hidden_apps: list[str]
     language: str
     timezone: str
+    brand_subtitle: str | None = None
+    chrome_color: str = ""
+    sidebar_color: str = ""
+    sidebar_accent: str = ""
+    toggle_color: str = ""
+    toggle_icon: str = "chevron"
+    font: str = ""
+    brand_assets: BrandAssets | None = None
 
 
 class SettingsUpdate(In):
@@ -109,6 +128,19 @@ class SettingsUpdate(In):
     catalog_hidden_apps: list[str] = Field(default_factory=list)
     language: Literal["", "pt-BR", "en"]  # "" = automatic (the browser's language)
     timezone: Literal["America/Sao_Paulo"]
+    # Appearance: a field left out keeps its saved value; brand_subtitle null = the default text, "" = hidden.
+    brand_subtitle: str | None = Field(default=None, max_length=30)
+    chrome_color: str = Field(default="", pattern=_COLOR)
+    sidebar_color: str = Field(default="", pattern=_COLOR)
+    sidebar_accent: str = Field(default="", pattern=_COLOR)
+    toggle_color: str = Field(default="", pattern=_COLOR)
+    toggle_icon: Literal["chevron", "arrow", "menu", "panel"] = "chevron"
+    font: str = Field(
+        default="", max_length=200, description='Font families, e.g. `Inter` or `"Segoe UI", Arial`'
+    )
+    brand_assets: BrandAssets | None = Field(
+        default=None, description="Read-only (`/admin/brand/{kind}`); ignored"
+    )
 
 
 class AccessRevoked(Out):
@@ -412,7 +444,7 @@ class AccessRequestResult(Out):
 
 MODELS: tuple[type, ...] = (
     UploadLink, Done, RoleCreate, RoleUpdate, PermissionGrant, RoleApps, GrantRevoke, BindingIn, VariableCreate,
-    VariableUpdate, SecretRotated, Settings, SettingsUpdate, AccessRevoked, HealthService, HealthServiceUpdate,
+    VariableUpdate, SecretRotated, BrandAssets, Settings, SettingsUpdate, AccessRevoked, HealthService, HealthServiceUpdate,
     HealthServiceCreate, HealthCheck, Slo, SloSet, Incident, IncidentCreate, IncidentUpdate, FlagRuleIn,
     FlagRolloutIn, FlagEnvIn, FlagUpdate, FlagCreate, FlagEnabled, Flag, Analytics, AnalyticsRetention,
     RetentionSet, LogStats, ConnectionCreate, ConnectionUpdate, BindingsSet,

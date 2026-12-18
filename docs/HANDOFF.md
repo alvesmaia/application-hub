@@ -28,4 +28,4 @@
 ## Cautions
 - The hub only manages `app-hub-*` containers; never touch containers of other projects or kill processes by image name.
 - Public tunnel `apphub-devtunnel`: never stop/remove it without the owner's request.
-- Secrets never in HTML/API/log/audit trail/git. One heavy run at a time.
+- Secrets never in HTML/API/log/audit trail/git. At most one isolated stack at a time (Docker capped at ~16 GB); tests and checks may run in parallel.

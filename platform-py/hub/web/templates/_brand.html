@@ -1,0 +1,1 @@
+{% set lk = look() %}{% set sub = default_sub if lk.subtitle is none else lk.subtitle %}<span class="brand-mark"><img src="{{ lk.logo }}" alt=""/></span><span class="brand-text"><span title="{{ lk.name or brand }}" class="brand-name">{{ lk.name or brand }}</span>{% if sub %}<span class="brand-subtitle">{{ sub }}</span>{% endif %}</span>

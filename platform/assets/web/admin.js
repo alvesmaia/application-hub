@@ -330,9 +330,11 @@
         catalog_hidden_apps: $$('input[name="catalog_visible_app"]:not(:checked)', settingsForm).map((i) => i.value),
         language: settingsForm.language.value,
         timezone: settingsForm.timezone.value,
+        ...(window.HubLook ? window.HubLook.fields() : {}), // Appearance tab (admin-look.js)
       };
       try {
         await api('PUT', '/settings', body);
+        if (window.HubLook) await window.HubLook.save(api); // brand files after the settings
         reloadWithToast('Preferências salvas com sucesso.');
       } catch (err) { toast(err.message, 'error'); }
     });

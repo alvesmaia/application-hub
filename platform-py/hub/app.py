@@ -120,6 +120,7 @@ def _shell(
     w = WebCtx(app, settings, templates, gateway, auth_store, insight, app.state.data_dir)
     app.state.web = w
     cast(dict[str, Any], templates.env.globals)["asset_url"] = lambda path: asset_url(w, path)
+    cast(dict[str, Any], templates.env.globals)["look"] = w.look_view  # Settings › Appearance in the headers
     for mw in (middleware.translate_errors, middleware.security_headers, gate.authentication):
         app.middleware("http")(mw)
     return w

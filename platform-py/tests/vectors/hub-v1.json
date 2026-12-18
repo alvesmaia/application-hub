@@ -3117,32 +3117,11 @@
         "type": "object"
       },
       "Settings": {
-        "additionalProperties": true,
-        "examples": [
-          {
-            "brand_color": "#0f766e",
-            "catalog_hidden_apps": [],
-            "language": "pt-BR",
-            "platform_name": "Application Hub",
-            "status_public": false,
-            "status_public_apps": [],
-            "timezone": "America/Sao_Paulo"
-          }
-        ],
         "properties": {
-          "brand_color": {
-            "type": "string"
-          },
-          "catalog_hidden_apps": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "language": {
-            "type": "string"
-          },
           "platform_name": {
+            "type": "string"
+          },
+          "brand_color": {
             "type": "string"
           },
           "status_public": {
@@ -3154,8 +3133,51 @@
             },
             "type": "array"
           },
+          "catalog_hidden_apps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "language": {
+            "type": "string"
+          },
           "timezone": {
             "type": "string"
+          },
+          "brand_subtitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chrome_color": {
+            "type": "string"
+          },
+          "sidebar_color": {
+            "type": "string"
+          },
+          "sidebar_accent": {
+            "type": "string"
+          },
+          "toggle_color": {
+            "type": "string"
+          },
+          "toggle_icon": {
+            "type": "string"
+          },
+          "font": {
+            "type": "string"
+          },
+          "brand_assets": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BrandAssets"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3167,22 +3189,39 @@
           "language",
           "timezone"
         ],
-        "type": "object"
-      },
-      "SettingsUpdate": {
-        "additionalProperties": false,
+        "type": "object",
+        "additionalProperties": true,
         "examples": [
           {
             "brand_color": "#0f766e",
             "language": "pt-BR",
             "platform_name": "Application Hub",
+            "status_public": false,
+            "status_public_apps": [],
+            "catalog_hidden_apps": [],
             "timezone": "America/Sao_Paulo"
           }
-        ],
+        ]
+      },
+      "SettingsUpdate": {
+        "additionalProperties": false,
         "properties": {
+          "platform_name": {
+            "maxLength": 60,
+            "type": "string"
+          },
           "brand_color": {
             "pattern": "^(#[0-9a-fA-F]{6})?$",
             "type": "string"
+          },
+          "status_public": {
+            "type": "boolean"
+          },
+          "status_public_apps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "catalog_hidden_apps": {
             "items": {
@@ -3198,29 +3237,72 @@
             ],
             "type": "string"
           },
-          "platform_name": {
-            "maxLength": 60,
-            "type": "string"
-          },
-          "status_public": {
-            "type": "boolean"
-          },
-          "status_public_apps": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
           "timezone": {
             "const": "America/Sao_Paulo",
             "type": "string"
+          },
+          "brand_subtitle": {
+            "maxLength": 30,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chrome_color": {
+            "pattern": "^(#[0-9a-fA-F]{6})?$",
+            "type": "string"
+          },
+          "sidebar_color": {
+            "pattern": "^(#[0-9a-fA-F]{6})?$",
+            "type": "string"
+          },
+          "sidebar_accent": {
+            "pattern": "^(#[0-9a-fA-F]{6})?$",
+            "type": "string"
+          },
+          "toggle_color": {
+            "pattern": "^(#[0-9a-fA-F]{6})?$",
+            "type": "string"
+          },
+          "toggle_icon": {
+            "enum": [
+              "chevron",
+              "arrow",
+              "menu",
+              "panel"
+            ],
+            "type": "string"
+          },
+          "font": {
+            "description": "Font families, e.g. `Inter` or `\"Segoe UI\", Arial`",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "brand_assets": {
+            "description": "Read-only (`/admin/brand/{kind}`); ignored",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BrandAssets"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "language",
           "timezone"
         ],
-        "type": "object"
+        "type": "object",
+        "examples": [
+          {
+            "brand_color": "#0f766e",
+            "language": "pt-BR",
+            "platform_name": "Application Hub",
+            "timezone": "America/Sao_Paulo"
+          }
+        ]
       },
       "Slo": {
         "additionalProperties": true,
@@ -4186,6 +4268,22 @@
             "keep_data": false
           }
         ]
+      },
+      "BrandAssets": {
+        "description": "Content hashes of the uploaded brand files (\"\" = the default).",
+        "properties": {
+          "logo": {
+            "type": "string"
+          },
+          "favicon": {
+            "type": "string"
+          },
+          "font": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "additionalProperties": true
       }
     },
     "securitySchemes": {

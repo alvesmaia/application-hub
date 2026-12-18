@@ -610,7 +610,7 @@ def test_backups_page_in_tabs_without_hint_texts(hub: TestClient) -> None:
     page = hub.get("/admin/backups").text
     tabs = page.split('data-ptabs=""', 1)[1].split("</div>", 1)[0]
     assert ">Policies<" in tabs and ">History<" in tabs and ">Pre-restore copies<" in tabs
-    assert 'id="p-policies"' in page and 'id="p-history"' in page and 'id="p-aside"' in page
+    assert 'id="p-policies"' in page and 'id="p-history"' in page and 'id="p-pre-restore"' in page
     assert "policies-table" in page.split('id="p-policies"', 1)[1].split('id="p-history"', 1)[0]
     for hint in (
         "Faça um teste de restauração",

@@ -9,13 +9,17 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from hub.admin import appearance
 from hub.admin.adminctx import AdminCtx, actor_of, ctx
 from hub.admin.config import AdminError, is_secret
 from hub.auth import now_ms
+from hub.ux.look import FONT_PRESETS
+from hub.webctx import SCRIPTS
 
 _LOCAL = {"on": "Ativo para todos", "admins": "Só administradores", "off": "Desligado"}
 
 api = APIRouter()
+api.include_router(appearance.api)
 pages = APIRouter()
 
 
@@ -28,6 +32,7 @@ def sso_status(request: Request) -> dict[str, Any]:
     return {"on": True, "tenant": sso.tenant, "groups": len(sso.role_map), "local": local}
 
 
+_TOGGLE_LABELS = (("chevron", "Chevron"), ("arrow", "Seta"), ("menu", "Menu"), ("panel", "Painel"))
 LANGUAGES = (("pt-BR", "Português (Brasil)"), ("en", "English"))
 _DAY = 86_400_000
 _COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -46,7 +51,10 @@ class SettingsIn(BaseModel):
 
 # ---- Settings ----------------------------------------------------------------------
 async def _settings(c: AdminCtx) -> dict[str, Any]:
-    s = (await c.store.cfg.read()).get("settings", {})
+    return settings_view((await c.store.cfg.read()).get("settings", {}))
+
+
+def settings_view(s: dict[str, Any]) -> dict[str, Any]:
     return {
         "platform_name": s.get("platform_name", ""),
         "brand_color": s.get("brand_color", ""),
@@ -55,7 +63,7 @@ async def _settings(c: AdminCtx) -> dict[str, Any]:
         "catalog_hidden_apps": list(s.get("catalog_hidden_apps", [])),
         "language": s.get("language", ""),  # empty = automatic (the browser's language)
         "timezone": s.get("timezone", "America/Sao_Paulo"),
-    }
+    } | appearance.appearance_view(s)
 
 
 @api.get("/settings")
@@ -79,9 +87,11 @@ def _check_settings(v: SettingsIn, name: str, color: str, known: set[str]) -> No
 @api.put("/settings")
 async def put_settings(request: Request, c: AdminCtx = Depends(ctx)) -> dict[str, Any]:
     try:
-        v = SettingsIn.model_validate(await request.json())
+        body = await request.json()
+        v = SettingsIn.model_validate(body)
     except (ValidationError, ValueError):
         raise AdminError("Dados inválidos: verifique os campos enviados.") from None
+    look = appearance.appearance_in(body)
     name, color = v.platform_name.strip(), v.brand_color.strip().lower()
     _check_settings(v, name, color, {a["id"] for a in c.refs()})
     out = {
@@ -95,9 +105,9 @@ async def put_settings(request: Request, c: AdminCtx = Depends(ctx)) -> dict[str
     }
 
     def fn(d: dict[str, Any]) -> tuple[Any, str, str, str, str]:
-        d["settings"] = out
+        d["settings"] = {**d.get("settings", {}), **out, **look}  # keeps the brand files' hashes
         return (
-            out,
+            settings_view(d["settings"]),
             "Configurações da plataforma atualizadas",
             "Preferências globais",
             "settings",
@@ -180,6 +190,11 @@ async def settings_page(request: Request, c: AdminCtx = Depends(ctx)) -> Respons
         vault=vault,
         sso=sso_status(request),
         usage=usage,
+        ap=s,
+        toggle_icons=_TOGGLE_LABELS,
+        font_presets=FONT_PRESETS,
+        default_name=request.app.title,
+        scripts=(*SCRIPTS, "admin-look.js"),
     )
 
 

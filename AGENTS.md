@@ -55,7 +55,7 @@ Short and imperative on purpose; based on Akita's "Clean Code for AI Agents".
 - No resident owner instance or public tunnel runs on this host (removed 2026-12-07). If the owner brings one back (`app-hub-web`, tunnel `apphub-devtunnel`), never stop/remove it without the owner's request.
 - App URLs: `/apps/{id}/…`; the app builds links with the public base (`x-hub-base`, `{{ base }}`), never a bare `/{id}/…`. Apps have no JavaScript of their own (behaviors via `data-hub-*` in `hub-kit.js`); readiness `GET /{app}/_hub/ready` is mandatory.
 - New user-facing text → key in the catalog in both languages (pt-BR, en).
-- One heavy run at a time (low-memory machine).
+- At most one isolated stack (iso instance, E2E, load/DR/chaos) at a time: Docker is capped at ~16 GB of the host's 48 GB. Tests, `hub-check` and other checks may run in parallel with it.
 
 ## Cleanup when finished (mandatory)
 

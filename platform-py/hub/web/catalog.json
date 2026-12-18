@@ -8590,5 +8590,149 @@
 [
 "Nenhuma implantação registrada.",
 "No deploys yet."
+],
+[
+"Identidade",
+"Identity"
+],
+[
+"Cores",
+"Colors"
+],
+[
+"Sidebar",
+"Sidebar"
+],
+[
+"Tipografia",
+"Typography"
+],
+[
+"Subtítulo",
+"Subtitle"
+],
+[
+"Logo",
+"Logo"
+],
+[
+"Favicon",
+"Favicon"
+],
+[
+"Cor da barra",
+"Header color"
+],
+[
+"Cor da sidebar",
+"Sidebar color"
+],
+[
+"Item selecionado",
+"Selected item"
+],
+[
+"Botão recolher",
+"Collapse button"
+],
+[
+"Cor do botão",
+"Button color"
+],
+[
+"Fonte",
+"Font"
+],
+[
+"Arquivo de fonte",
+"Font file"
+],
+[
+"Prévia",
+"Preview"
+],
+[
+"Código",
+"Code"
+],
+[
+"Chevron",
+"Chevron"
+],
+[
+"Seta",
+"Arrow"
+],
+[
+"Menu",
+"Menu"
+],
+[
+"Painel",
+"Panel"
+],
+[
+"Início",
+"Home"
+],
+[
+"Olá, Administrador",
+"Hello, Administrator"
+],
+[
+"Texto de exemplo na fonte escolhida.",
+"Sample text in the chosen font."
+],
+[
+"Use um SVG ou PNG de até 200 KB.",
+"Use an SVG or PNG up to 200 KB."
+],
+[
+"Use um SVG, PNG ou ICO de até 100 KB.",
+"Use an SVG, PNG or ICO up to 100 KB."
+],
+[
+"Use um arquivo WOFF2, WOFF, TTF ou OTF de até 1 MB.",
+"Use a WOFF2, WOFF, TTF or OTF file up to 1 MB."
+],
+[
+"Linha não reconhecida: {}",
+"Unrecognized line: {}"
+],
+[
+"Cor inválida: {} (use #rrggbb).",
+"Invalid color: {} (use #rrggbb)."
+],
+[
+"Ícone inválido: {} (use chevron, arrow, menu ou panel).",
+"Invalid icon: {} (use chevron, arrow, menu or panel)."
+],
+[
+"Fonte inválida: {} (use nomes como Inter ou \"Segoe UI\", separados por vírgula).",
+"Invalid font: {} (use names such as Inter or \"Segoe UI\", separated by commas)."
+],
+[
+"Fonte inválida: {} (até 6 nomes como Inter ou \"Segoe UI\", separados por vírgula).",
+"Invalid font: {} (up to 6 names such as Inter or \"Segoe UI\", separated by commas)."
+],
+[
+"Subtítulo inválido (até 30 caracteres).",
+"Invalid subtitle (up to 30 characters)."
+],
+[
+"Arquivo de marca desconhecido: {} (use logo, favicon ou font).",
+"Unknown brand file: {} (use logo, favicon or font)."
+],
+[
+"Arquivo inválido: envie {\"data\": \"<base64>\"}.",
+"Invalid file: send {\"data\": \"<base64>\"}."
+],
+[
+"Arquivo de marca atualizado",
+"Brand file updated"
+],
+[
+"Arquivo de marca removido",
+"Brand file removed"
 ]
 ]

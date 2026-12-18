@@ -740,13 +740,13 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
 }
 #workspace .app-sidebar .sidebar-app strong{color:var(--color-chrome-text);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;font-size:13px;line-height:1.25;white-space:normal;overflow:hidden;overflow-wrap:break-word}
 /* Dark: saturated indigo primary button with white text (the light lavender weighed next to
-   the graphite cards). White on #3B55E6 = 5.8:1. Links and highlights follow the accent.
+   the graphite cards). White on the default fill (#3B55E6) = 5.8:1; the brand color replaces it (theme.css). Links and highlights follow the accent.
    Only on the hub screens: inside the apps the app's identity applies (CONTRATO-APP §29). */
-:root[data-theme="dark"] body:not(.in-app) :is(.primary-button,.auth-submit){background:#3B55E6;border-color:#3B55E6;color:#fff!important}
-:root[data-theme="dark"] body:not(.in-app) :is(.primary-button,.auth-submit):hover{background:#3048D0;border-color:#3048D0;color:#fff!important}
+:root[data-theme="dark"] body:not(.in-app) :is(.primary-button,.auth-submit){background:var(--color-accent-fill);border-color:var(--color-accent-fill);color:#fff!important}
+:root[data-theme="dark"] body:not(.in-app) :is(.primary-button,.auth-submit):hover{background:var(--color-accent-fill-hover);border-color:var(--color-accent-fill-hover);color:#fff!important}
 @media (prefers-color-scheme:dark){
-  :root[data-theme="auto"] body:not(.in-app) :is(.primary-button,.auth-submit){background:#3B55E6;border-color:#3B55E6;color:#fff!important}
-  :root[data-theme="auto"] body:not(.in-app) :is(.primary-button,.auth-submit):hover{background:#3048D0;border-color:#3048D0;color:#fff!important}
+  :root[data-theme="auto"] body:not(.in-app) :is(.primary-button,.auth-submit){background:var(--color-accent-fill);border-color:var(--color-accent-fill);color:#fff!important}
+  :root[data-theme="auto"] body:not(.in-app) :is(.primary-button,.auth-submit):hover{background:var(--color-accent-fill-hover);border-color:var(--color-accent-fill-hover);color:#fff!important}
 }
 /* Catalog: grid that adjusts (4 apps do not leave an orphan card on one line). */
 .app-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important}

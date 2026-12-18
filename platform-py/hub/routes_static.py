@@ -10,12 +10,15 @@ import mimetypes
 import os
 import time
 from functools import cache
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 from hub import __version__, devmode
+from hub.ux.look import brand_path, sniff
 from hub.ux.texts import default_lang, js_catalog, resolve, t
+from hub.ux.theme_css import theme_css as make_theme_css
 from hub.webctx import ENV_BADGE_CSS, THEME, WebCtx, find_asset, web
 
 router = APIRouter()
@@ -51,14 +54,35 @@ async def readyz(w: WebCtx = Depends(web)) -> Response:
 
 @router.get("/assets/theme.css")
 async def theme_css(w: WebCtx = Depends(web)) -> Response:
-    """Installation theme layer (white label): semantic tokens only; the color is validated as #rrggbb."""
-    out = "/* Tema da instalação (Plataforma › Configurações). */\n" + ENV_BADGE_CSS
-    if c := w.brand_color():
-        dark = f"--color-accent: color-mix(in srgb, {c} 45%, #ffffff);"
-        out += f":root {{ --color-accent: {c}; --c-blue-31: {c}; }}\n"
-        out += f':root[data-theme="dark"] {{ {dark} }}\n'
-        out += f'@media (prefers-color-scheme: dark) {{ :root[data-theme="auto"] {{ {dark} }} }}\n'
+    """Installation theme layer (white label, Settings › Appearance); values checked by `look_of`."""
+    out = (
+        "/* Tema da instalação (Plataforma › Configurações). */\n" + ENV_BADGE_CSS + make_theme_css(w.look())
+    )
     return Response(out, media_type="text/css", headers={"cache-control": "no-cache"})
+
+
+# An uploaded SVG opened directly must not run script: sandboxed, no sniffing.
+_BRAND_HEADERS = {"x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox"}  # fmt: skip
+
+
+def _read(path: Path) -> bytes | None:
+    try:
+        return path.read_bytes()
+    except OSError:
+        return None
+
+
+@router.get("/assets/brand/{kind}")
+async def brand_file(request: Request, kind: str, w: WebCtx = Depends(web)) -> Response:
+    """Logo, favicon or font uploaded in Settings › Appearance (public: the login page shows them)."""
+    lk = w.look()
+    digest = {"logo": lk.logo, "favicon": lk.favicon, "font": lk.font_file}.get(kind)
+    data = await asyncio.to_thread(_read, brand_path(w.data_dir, kind)) if digest else None
+    if data is None:
+        raise HTTPException(404)
+    cache = YEAR if request.query_params.get("v") == digest else "no-cache"
+    headers = _BRAND_HEADERS | {"cache-control": cache, "etag": f'"{digest}"'}
+    return Response(data, media_type=sniff(data) or "application/octet-stream", headers=headers)
 
 
 @cache

@@ -338,6 +338,8 @@
   --color-divider: var(--am-hover);
   --color-accent: var(--am-primary);
   --color-accent-hover: var(--am-primary-hover);
+  --color-accent-fill: #3B55E6; /* filled buttons on dark surfaces (theme.css: brand color) */
+  --color-accent-fill-hover: #3048D0;
   --color-on-accent: var(--am-on-primary);
   --color-accent-shape: var(--am-accent);
   --color-accent-shape-2: var(--am-accent-soft);

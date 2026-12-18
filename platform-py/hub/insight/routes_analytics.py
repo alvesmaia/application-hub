@@ -23,7 +23,7 @@ router = APIRouter()  # under /api/admin (JSON only)
 async def old_analytics(request: Request) -> Response:
     # Whoever only has view_audit (Product Owner) sees the usage card, read-only, in Audit.
     can_cfg = "editar_configuracoes" in getattr(request.state, "permissions", [])
-    return RedirectResponse("/admin#uso" if can_cfg else "/admin/audit#uso", 308)
+    return RedirectResponse("/admin?tab=usage" if can_cfg else "/admin/audit#uso", 308)
 
 
 @router.get("/analytics")

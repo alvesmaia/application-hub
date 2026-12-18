@@ -232,7 +232,7 @@ test('uso: card em Configurações (MAU, uso por app), CSV e links antigos; leit
   await expect(card).not.toContainText('Buscas sem resultado');
   await expect(card).toContainText('Uso por aplicação');
   await page.goto('/admin/analytics'); // link antigo
-  await expect(page).toHaveURL(/\/admin#uso$/);
+  await expect(page).toHaveURL(/\/admin\?tab=usage$/); // old key, rewritten to the English one
   const csv = await page.request.get('/api/admin/analytics.csv');
   expect(csv.status()).toBe(200);
   expect(csv.headers()['content-disposition']).toContain('attachment');
