@@ -7,6 +7,10 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Changed
+- Developer portal (`/developers` and its pages): English in every language, like the hub screens - sidebar,
+  breadcrumbs, "On this page", "Copy prompt", page titles, the agent prompt and `/dev/llms.txt`. URLs stay the same.
+
 ## [0.40.6] - 2026-12-18
 
 ### Changed

@@ -1,5 +1,5 @@
 """In English, no screen leaks Portuguese: page chrome, hidden texts revealed by JS (e.g. "Prompt copied") and
-attributes. The /developers docs body is Portuguese by design (`<!--notr-->`); user data (app and user names) too."""
+attributes. The /developers portal is English in every language; user data (app and user names) is left as is."""
 
 from __future__ import annotations
 
@@ -77,3 +77,29 @@ def test_forbidden_page_and_pager_count_follow_the_language(hub: TestClient) -> 
     page = add_user(hub, "leitor", ["Colaborador"]).get("/admin/users", headers={"accept-language": "en"})
     assert page.status_code == 403 and "You do not have permission to access this page." in page.text
     assert not leaks(page.text)
+
+
+PORTAL_PT = ("Desenvolvedores", "Começar", ">Guias<", "Parâmetros", ">Contrato<", "Visão geral", "Filtrar",
+             "Instruções para agentes", "Nesta página", "Atualizado em", "Copiar", "Voltar ao início", ">Entrar<",
+             "Nada encontrado", '"Tema"', "Trilha", "Validar o app", "Tempo real", "Esta documentação")  # fmt: skip
+PORTAL_EN = ("Developers", "Get started", ">Guides<", "Parameters", ">Contract<", 'placeholder="Filter"',
+             "Nothing found.", 'aria-label="Theme"', '<html lang="en"')  # fmt: skip
+
+
+@pytest.mark.parametrize("path", ["/developers", "/developers/cli/hub-check", "/developers/guias/tempo-real",
+                                  "/developers/contrato", "/developers/agente"])  # fmt: skip
+def test_developer_portal_is_english_in_portuguese(hub: TestClient, path: str) -> None:
+    """Task 251: like the admin screens, the portal (chrome and titles) is English in every language."""
+    for client, back in ((hub, "Back to home"), (TestClient(hub.app), ">Sign in<")):
+        html = client.get(path, headers={"accept-language": "pt-BR"}).text
+        assert [s for s in (*PORTAL_EN, back) if s not in html] == [], path
+        assert [s for s in PORTAL_PT if s in html] == [], path
+
+
+def test_developer_portal_prompt_and_titles_in_english(hub: TestClient) -> None:
+    html = hub.get("/developers", headers={"accept-language": "pt-BR"}).text
+    assert "Follow the instructions at" in html and "Copy prompt" in html and "Get started · " in html
+    raw = hub.get("/dev/docs/cli.md").text + hub.get("/dev/docs/topic/cli/hub-check").text
+    assert "Validate the app" in raw and "Validar o app" not in raw and "Texto completo" not in raw
+    llms = hub.get("/dev/llms.txt").text
+    assert "developer documentation" in llms and "documentação" not in llms and "Começar" not in llms

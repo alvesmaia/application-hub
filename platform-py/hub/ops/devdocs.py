@@ -36,57 +36,61 @@ class Doc:
 
 
 GUIDES = (
-    Doc("guias/primeiro-app", "guias", "Primeiro app", "dev/guias/primeiro-app.md", "guia-primeiro-app"),
+    Doc("guias/primeiro-app", "guias", "First app", "dev/guias/primeiro-app.md", "guia-primeiro-app"),
     Doc(
-        "guias/publicar", "guias", "Publicar em staging e produção", "dev/guias/publicar.md", "guia-publicar"
+        "guias/publicar",
+        "guias",
+        "Publish to staging and production",
+        "dev/guias/publicar.md",
+        "guia-publicar",
     ),
-    Doc("guias/banco", "guias", "Banco: SQLite e Postgres", "dev/guias/banco.md", "guia-banco"),
+    Doc("guias/banco", "guias", "Database: SQLite and Postgres", "dev/guias/banco.md", "guia-banco"),
     Doc(
         "guias/armazenamento",
         "guias",
-        "Armazenamento de arquivos",
+        "File storage",
         "dev/guias/armazenamento.md",
         "guia-armazenamento",
     ),
-    Doc("guias/telas", "guias", "Padrões de tela (data-hub-*)", "dev/guias/telas.md", "guia-telas"),
+    Doc("guias/telas", "guias", "Screen patterns (data-hub-*)", "dev/guias/telas.md", "guia-telas"),
     Doc(
         "guias/tempo-real",
         "guias",
-        "Tempo real (SSE e WebSocket)",
+        "Real time (SSE and WebSocket)",
         "dev/guias/tempo-real.md",
         "guia-tempo-real",
     ),
-    Doc("guias/mcp-api", "guias", "API e MCP do app", "dev/guias/mcp-api.md", "guia-mcp-api"),
-    Doc("guias/aprovacoes", "guias", "Aprovações", "dev/guias/aprovacoes.md", "guia-aprovacoes"),
+    Doc("guias/mcp-api", "guias", "App API and MCP", "dev/guias/mcp-api.md", "guia-mcp-api"),
+    Doc("guias/aprovacoes", "guias", "Approvals", "dev/guias/aprovacoes.md", "guia-aprovacoes"),
     Doc("guias/dashboards", "guias", "Dashboards", "dev/guias/dashboards.md", "guia-dashboards"),
     Doc(
         "guias/adaptar-app",
         "guias",
-        "Adaptar um app existente",
+        "Adapt an existing app",
         "dev/guias/adaptar-app.md",
         "guia-adaptar-app",
     ),
     Doc(
         "guias/receitas-adaptacao",
         "guias",
-        "Receitas de adaptação (JS → data-hub-*)",
+        "Adaptation recipes (JS → data-hub-*)",
         "dev/guias/receitas-adaptacao.md",
         "guia-receitas-adaptacao",
     ),
 )
 DOCS = (
-    Doc("", "comecar", "Começar", "dev/comecar.md", "comecar"),
-    Doc("agente", "comecar", "Instruções para agentes", "dev/AGENTS.md", "AGENTS"),
+    Doc("", "comecar", "Get started", "dev/comecar.md", "comecar"),
+    Doc("agente", "comecar", "Agent instructions", "dev/AGENTS.md", "AGENTS"),
     Doc("cli", "cli", "CLI", "dev/cli.md", "cli", split=True),
     Doc("sdk", "sdk", "SDK", "dev/sdk.md", "sdk", split=True),
     Doc("mcp", "mcp", "MCP", "dev/mcp.md", "mcp", split=True),
     *GUIDES,
-    Doc("parametros", "parametros", "Parâmetros", "dev/parametros.md", "parametros", split=True),
-    Doc("contrato", "contrato", "Contrato do app", "CONTRATO-APP.md", "contrato", split=True),
+    Doc("parametros", "parametros", "Parameters", "dev/parametros.md", "parametros", split=True),
+    Doc("contrato", "contrato", "App contract", "CONTRATO-APP.md", "contrato", split=True),
 )
-SECTIONS = (("comecar", "Começar", ""), ("cli", "CLI", "cli"), ("sdk", "SDK", "sdk"), ("mcp", "MCP", "mcp"),
-            ("guias", "Guias", "guias"), ("parametros", "Parâmetros", "parametros"),
-            ("contrato", "Contrato", "contrato"))  # fmt: skip
+SECTIONS = (("comecar", "Get started", ""), ("cli", "CLI", "cli"), ("sdk", "SDK", "sdk"), ("mcp", "MCP", "mcp"),
+            ("guias", "Guides", "guias"), ("parametros", "Parameters", "parametros"),
+            ("contrato", "Contract", "contrato"))  # fmt: skip
 
 
 def docs_root() -> Path:
@@ -123,19 +127,19 @@ def _part_slug(title: str) -> str:
 
 # readable names of the pages derived from the CLI and the SDK (the technical name appears just below the title)
 PART_TITLES = {
-    "hub project create": "Criar um app", "hub project stacks": "Listar stacks", "hub check": "Validar o app",
-    "hub pack": "Empacotar", "hub dev": "Rodar localmente", "hub login": "Entrar no hub",
-    "hub deploy": "Publicar", "hub mcp": "Servidor MCP local",
-    "hub_sdk": "Pacote principal", "hub_sdk.api": "API do app (OpenAPI)", "hub_sdk.app": "Ligar o SDK ao app",
-    "hub_sdk.approvals": "Aprovações", "hub_sdk.dashboards": "Dashboards", "hub_sdk.db": "Banco de dados",
-    "hub_sdk.flags": "Feature flags", "hub_sdk.heavy": "Operações pesadas", "hub_sdk.idempotency": "Idempotência",
-    "hub_sdk.identity": "Identidade do usuário", "hub_sdk.jobs": "Tarefas duráveis",
-    "hub_sdk.locale": "Idioma e formatação", "hub_sdk.mcp": "MCP do app", "hub_sdk.outbox": "Auditoria (outbox)",
-    "hub_sdk.ready": "Prontidão", "hub_sdk.render": "Renderizar telas", "hub_sdk.saga": "Sagas",
-    "hub_sdk.schema": "Tabelas do SDK", "hub_sdk.scripts": "JavaScript próprio",
-    "hub_sdk.shutdown": "Desligamento gracioso", "hub_sdk.sql": "Consultas SQL a conexões",
-    "hub_sdk.stack": "Stack do app", "hub_sdk.storage": "Armazenamento de arquivos",
-    "hub_sdk.telemetry": "Telemetria", "hub_sdk.uploads": "Envio de arquivos em duas fases", "hub_sdk.dashboards_format": "Dashboards: formatação", "hub_sdk.jobs_model": "Tarefas: modelo", "hub_sdk.jobs_store": "Tarefas: fila no banco", "hub_sdk.jobs_worker": "Tarefas: execução", "hub_sdk.storage_core": "Armazenamento: caminhos e erros", "hub_sdk.storage_s3": "Armazenamento: S3",
+    "hub project create": "Create an app", "hub project stacks": "List stacks", "hub check": "Validate the app",
+    "hub pack": "Package", "hub dev": "Run locally", "hub login": "Sign in to the hub",
+    "hub deploy": "Deploy", "hub mcp": "Local MCP server",
+    "hub_sdk": "Main package", "hub_sdk.api": "App API (OpenAPI)", "hub_sdk.app": "Wiring the SDK into the app",
+    "hub_sdk.approvals": "Approvals", "hub_sdk.dashboards": "Dashboards", "hub_sdk.db": "Database",
+    "hub_sdk.flags": "Feature flags", "hub_sdk.heavy": "Heavy operations", "hub_sdk.idempotency": "Idempotency",
+    "hub_sdk.identity": "User identity", "hub_sdk.jobs": "Durable tasks",
+    "hub_sdk.locale": "Language and formatting", "hub_sdk.mcp": "App MCP", "hub_sdk.outbox": "Auditing (outbox)",
+    "hub_sdk.ready": "Readiness", "hub_sdk.render": "Render screens", "hub_sdk.saga": "Sagas",
+    "hub_sdk.schema": "SDK tables", "hub_sdk.scripts": "Own JavaScript",
+    "hub_sdk.shutdown": "Graceful shutdown", "hub_sdk.sql": "SQL queries on connections",
+    "hub_sdk.stack": "App stack", "hub_sdk.storage": "File storage",
+    "hub_sdk.telemetry": "Telemetry", "hub_sdk.uploads": "Two-phase file uploads", "hub_sdk.dashboards_format": "Dashboards: formatting", "hub_sdk.jobs_model": "Tasks: model", "hub_sdk.jobs_store": "Tasks: database queue", "hub_sdk.jobs_worker": "Tasks: execution", "hub_sdk.storage_core": "Storage: paths and errors", "hub_sdk.storage_s3": "Storage: S3",
 }  # fmt: skip
 
 
@@ -197,7 +201,7 @@ def source(doc: Doc, base: str) -> str | None:
         items = (
             f"- [{d.title}](/developers/{d.slug}){_tech_note(d)}{_gist(bodies.get(d.part, ''))}" for d in kids
         )
-        full = f"Texto completo numa página só (bom para agentes): [{doc.raw}.md](/dev/docs/{doc.raw}.md)"
+        full = f"Full text on a single page (good for agents): [{doc.raw}.md](/dev/docs/{doc.raw}.md)"
         text = f"{intro}\n\n" + "\n".join(items) + f"\n\n{full}\n"
     return text.replace(HUB_MARK, base)
 
@@ -384,20 +388,16 @@ def render_md(
 AGENTS = (("claude", "Claude Code"), ("codex", "OpenAI Codex"), ("copilot", "GitHub Copilot"),
           ("cursor", "Cursor"), ("opencode", "OpenCode"))  # fmt: skip
 
-_PROMPTS = {
-    "pt-BR": "Siga as instruções em {base}/dev/docs/AGENTS.md para criar e publicar um app neste Application Hub "
-    "(ou adequar um app existente, mantendo páginas, URLs, layout, design e comportamento). Se o endereço não "
-    "abrir, instale o CLI (uv tool install hub-cli --index {base}/dev/cli/simple/) e rode hub docs --hub {base}: "
-    "o guia fica em .hub/docs/AGENTS.md.",
-    "en": "Follow the instructions at {base}/dev/docs/AGENTS.md to create and publish an app on this Application Hub "
+PROMPT = (
+    "Follow the instructions at {base}/dev/docs/AGENTS.md to create and publish an app on this Application Hub "
     "(or adapt an existing app, keeping its pages, URLs, layout, design and behavior). If the address does not "
     "open, install the CLI (uv tool install hub-cli --index {base}/dev/cli/simple/) and run hub docs --hub {base}: "
-    "the guide is saved in .hub/docs/AGENTS.md.",
-}
+    "the guide is saved in .hub/docs/AGENTS.md."
+)
 
 
-def prompt(lang: str, base: str) -> str:
-    return _PROMPTS.get(lang, _PROMPTS["pt-BR"]).format(base=base)
+def prompt(base: str) -> str:
+    return PROMPT.format(base=base)
 
 
 # ---- generation of the references (CLI and SDK) -----------------------------------------------------------
