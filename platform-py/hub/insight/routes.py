@@ -14,7 +14,7 @@ from fastapi.responses import Response
 from fastapi.templating import Jinja2Templates
 
 from hub.admin.routes import json_only
-from hub.insight import routes_analytics, routes_health, routes_logs
+from hub.insight import routes_analytics, routes_health, routes_logs, routes_versions
 from hub.insight.insightctx import InsightCtx
 from hub.insight.metrics import enabled
 from hub.insight.runtime import Insight
@@ -22,7 +22,7 @@ from hub.insight.view import chart as chart
 from hub.insight.view import ms_text as ms_text
 from hub.insight.view import split_ids as split_ids
 
-_SECTIONS = (routes_logs, routes_health, routes_analytics)
+_SECTIONS = (routes_logs, routes_health, routes_analytics, routes_versions)
 
 
 async def api_spans(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:

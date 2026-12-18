@@ -28,8 +28,11 @@ if ! grep -q "^## \[$V\]" CHANGELOG.md; then
   sed -i "s/^## \[Unreleased\]$/## [Unreleased]\n\n## [$V] - $(date +%F)/" CHANGELOG.md
 fi
 # the CLI's lock records the hub version too (left stale, the next hub-check rewrote it outside the release)
-(cd platform-py && uv lock -q && uv lock -q --project cli && uv run python -m hub.ops.devdocs --dates)
-git add platform-py/hub/__init__.py platform-py/pyproject.toml platform-py/deploy-template/hub-version platform-py/uv.lock platform-py/cli/uv.lock CHANGELOG.md platform/docs/dev/dates.json
+# versions.json (Governance › Versions): items and their commits; the new version takes the commits since the last tag
+(cd platform-py && uv lock -q && uv lock -q --project cli && uv run python -m hub.ops.devdocs --dates \
+  && uv run python scripts/versions_data.py)
+git add platform-py/hub/__init__.py platform-py/pyproject.toml platform-py/deploy-template/hub-version platform-py/uv.lock platform-py/cli/uv.lock CHANGELOG.md platform/docs/dev/dates.json \
+  platform-py/hub/web/versions.json
 git commit -m "chore(release): v$V"
 git tag -a "v$V" -F "$notes"
 if [ "$PUSH" = 1 ]; then

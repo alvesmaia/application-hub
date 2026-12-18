@@ -17,7 +17,7 @@ export const STATIC_ROUTES = [
   '/', '/inbox', '/approvals', '/status', '/applications',
   '/account', '/account/security', '/account/access', '/account/password',
   '/admin', '/admin/audit', '/admin/backups', '/admin/connections',
-  '/admin/deploys', '/admin/env', '/admin/health', '/admin/logs',
+  '/admin/deploys', '/admin/env', '/admin/health', '/admin/logs', '/admin/versions',
   '/admin/users?tab=roles', '/admin/users?tab=db', '/admin/runtime', '/admin/tasks', '/oauth/device', '/admin/users',
   '/developers', '/developers/agente', '/developers/cli', '/developers/sdk', '/developers/contrato', '/developers/guias/primeiro-app',
 ];

@@ -45,3 +45,47 @@ def test_health_page_shows_notice(tmp_path: Any, monkeypatch: pytest.MonkeyPatch
         "Versão 99.0.0 disponível" in page
         and 'href="https://github.com/dono/repo/releases/tag/v99.0.0"' in page
     )
+
+
+class FakeGitHub:
+    """Named fake of the GitHub API: `/releases/latest` and `/releases` (list with notes)."""
+
+    def __init__(self, releases: list[dict[str, Any]]) -> None:
+        self.releases, self.paths = releases, list[str]()
+
+    def __call__(self, r: httpx.Request) -> httpx.Response:
+        self.paths.append(r.url.path)
+        if r.url.path.endswith("/releases/latest"):
+            return httpx.Response(200, json=self.releases[0])
+        return httpx.Response(200, json=self.releases)
+
+    def client(self) -> httpx.AsyncClient:
+        return httpx.AsyncClient(transport=httpx.MockTransport(self))
+
+
+def _rel(tag: str, body: str = "### Fixed\n- A fix.\n", **kw: Any) -> dict[str, Any]:
+    url = f"https://github.com/dono/repo/releases/tag/{tag}"
+    return {"tag_name": tag, "html_url": url, "body": body, "published_at": "2026-12-20T10:00:00Z"} | kw
+
+
+def test_check_keeps_the_notes_of_newer_stable_releases() -> None:
+    gh = FakeGitHub([_rel("v99.1.0", "### Added\n- New page.\n  More.\n"), _rel("v99.0.1"), _rel("v99.2.0-rc1", prerelease=True),
+                     _rel("v98.0.0", draft=True), _rel(f"v{__version__}"), _rel("v99.0.0", html_url="javascript:x")])  # fmt: skip
+    chk = updates.UpdateCheck("dono/repo")
+    asyncio.run(chk.check(gh.client()))
+    av = chk.available()
+    assert [e.version for e in av] == ["99.1.0", "99.0.1"]
+    assert av[0].date == "2026-12-20" and av[0].url.endswith("/v99.1.0")
+    assert av[0].groups[0].label == "Feature" and av[0].groups[0].items[0].text == "New page. More."
+
+
+def test_notes_are_not_fetched_when_up_to_date_and_bad_lists_are_ignored() -> None:
+    gh = FakeGitHub([_rel(f"v{__version__}")])
+    chk = updates.UpdateCheck("dono/repo")
+    asyncio.run(chk.check(gh.client()))
+    assert chk.available() == [] and gh.paths == ["/repos/dono/repo/releases/latest"]
+    chk2 = updates.UpdateCheck("dono/repo")
+    asyncio.run(
+        chk2.check(_client(200, {"tag_name": "v99.0.0", "html_url": "https://github.com/dono/repo/x"}))
+    )
+    assert chk2.notice() is not None and chk2.available() == []  # the list answer was not a list

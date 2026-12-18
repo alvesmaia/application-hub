@@ -13,6 +13,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
   or custom family) and font file, with a live preview and a "Code" box (`key: value` per line) to paste a whole look.
   The theme reaches the developer portal and the apps' shell; apps that declare their own `--app-*` tokens keep them.
 - Brand files are served at `/assets/brand/{logo|favicon|font}` (type checked by content, sandboxed SVG).
+- Governance › Versions: what changed in each version (from this CHANGELOG), each item linked to its commit, the
+  installed version marked and, with `HUB_UPDATE_CHECK=1`, the newer releases and their notes on top.
 
 ### Changed
 - Settings: "General" is now "Language and region". In-page tab keys are English (`?tab=appearance`, `language`,

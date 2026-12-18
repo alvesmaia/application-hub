@@ -441,6 +441,6 @@
 - ✅ 246 · Settings: aba Appearance como primeira aba (campos, prévia, bloco de código), "Language and region"; chaves de aba em inglês (?tab=…) em Settings, Backups e Health · subagente: Identidade visual e Appearance
 - ⬜ 247 · Header sem borda; sem eyebrow; título da página abre o painel de informações; "i" das seções sem círculo
 - ⬜ 248 · Tabelas: sem quebra de linha, reticências com tooltip, colunas ajustadas, sem rolagem horizontal
-- ▶️ 249 · Página Versions (Governance): histórico do CHANGELOG com categorias, hashes com link, versão instalada e disponível · subagente: Página Versions
+- ✅ 249 · Página Versions (Governance): histórico do CHANGELOG com categorias, hashes com link, versão instalada e disponível
 - ⬜ 251 · Portal do desenvolvedor em inglês em qualquer idioma (navegação, rótulos e páginas)
 - ⬜ 250 · Validação: hub-check, E2E, ui-sweep, release

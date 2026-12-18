@@ -8734,5 +8734,33 @@
 [
 "Arquivo de marca removido",
 "Brand file removed"
+],
+[
+"O que mudou em cada versão da plataforma.",
+"What changed in each version of the platform."
+],
+[
+"Nova versão disponível",
+"New version available"
+],
+[
+"Instalada: {}",
+"Installed: {}"
+],
+[
+"Versões {}.x",
+"Versions {}.x"
+],
+[
+"1 versão",
+"1 version"
+],
+[
+"{} versões",
+"{} versions"
+],
+[
+"Ver o commit (abre em nova guia)",
+"View the commit (opens in a new tab)"
 ]
 ]
