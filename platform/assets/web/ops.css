@@ -283,8 +283,8 @@ body.ops-drawer-open{overflow:hidden}
 /* Tasks: fixed-layout table that fits the card (no horizontal scrolling >= 1280) */
 .tasks-table{table-layout:fixed;width:100%}
 .tasks-table th,.tasks-table td{overflow:hidden;overflow-wrap:break-word;vertical-align:middle}
-.tasks-table th:nth-child(1){width:17%}.tasks-table th:nth-child(2){width:12%}.tasks-table th:nth-child(3){width:9%}
-.tasks-table th.col-origem{width:9%}.tasks-table th:nth-child(5){width:12%}.tasks-table th:nth-child(6){width:16%}
+.tasks-table th:nth-child(1){width:17%}.tasks-table th:nth-child(2){width:12%}.tasks-table th:nth-child(3){width:11%}
+.tasks-table th.col-origem{width:9%}.tasks-table th:nth-child(5){width:12%}.tasks-table th:nth-child(6){width:14%}
 .tasks-table th.col-dur{width:8%}.tasks-table th:nth-child(8){width:auto}.tasks-table th.col-act{width:64px}
 .tasks-table .task-id{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tasks-table .task-err small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
