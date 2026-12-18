@@ -443,4 +443,4 @@
 - ✅ 248 · Tabelas: sem quebra de linha, reticências com tooltip, colunas ajustadas, sem rolagem horizontal
 - ✅ 249 · Página Versions (Governance): histórico do CHANGELOG com categorias, hashes com link, versão instalada e disponível
 - ✅ 251 · Portal do desenvolvedor em inglês em qualquer idioma (navegação, rótulos e páginas)
-- ⬜ 250 · Validação: hub-check, E2E, ui-sweep, release
+- ✅ 250 · Validação: hub-check, E2E, ui-sweep, release
