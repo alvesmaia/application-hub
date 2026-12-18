@@ -7,6 +7,10 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- Governance › Versions: what changed in each version (from this CHANGELOG), each item linked to its commit, the
+  installed version marked and, with `HUB_UPDATE_CHECK=1`, the newer releases and their notes on top.
+
 ## [0.40.6] - 2026-12-18
 
 ### Changed

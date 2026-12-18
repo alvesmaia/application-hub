@@ -1,0 +1,2276 @@
+[
+ {
+  "version": "0.40.6",
+  "date": "2026-12-18",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "User menu: the environment is a dropdown (Production / Staging) and the sections (who, environment, links, sign out) are split by one full-width line each.",
+      "commit": "7553fa61e627cdb563c90a6fb784918e3e1e04f5"
+     },
+     {
+      "text": "Temporary password (new user, read-only database account): \"Generate another\" and \"Copy\" are icon buttons beside the field, as tall as it.",
+      "commit": "7553fa61e627cdb563c90a6fb784918e3e1e04f5"
+     },
+     {
+      "text": "Applications: the card's \"i\" is gone; a click on the card (or its title, by keyboard) opens a side panel with the app's description, version and, for admins, its stack, plus \"Open application\".",
+      "commit": "7553fa61e627cdb563c90a6fb784918e3e1e04f5"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.40.5",
+  "date": "2026-12-17",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "In-page tabs are English in every language too: Settings (General, Applications, Security and keys, Usage), Health (Services, SLOs, Observability), Backups (Policies, History, Pre-restore copies), Deployments (History, Import package, Pipeline and CI) and the container panel (Overview, Linked variables, Logs, Inspect).",
+      "commit": "6f9ae273beb72f1231a50cb342714738f036b0e5"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.40.4",
+  "date": "2026-12-17",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Collapsed sidebar: the groups show their icon again, so hovering them opens their items (the expanded sidebar keeps groups without icons).",
+      "commit": "f6391a671f26cb7c2c85600c4599dc02ed4c9b11"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.40.3",
+  "date": "2026-12-17",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Every hub screen uses English names in every language: sidebar groups (Access, Applications, Operations, Governance) and items, page titles, the line above the title and the tabs (Variables/Connections, Inbox/Approvals, Profile/Security/Access). The developer portal keeps its own languages.",
+      "commit": "92e28327c8b75d34bc4aafee29e65801b47076c6"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.40.2",
+  "date": "2026-12-17",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Screen names are the same in every language: \"App settings\" (Variables), \"Deployments\", \"Users and roles\" (tabs Users, Roles, Database access), \"Tasks\", \"Health\" and \"Logs and audit\" (tabs Logs, Audit) - sidebar, page title and tabs.",
+      "commit": "9a7a56142f9a9beee5fc4194e49b1a1a14263352"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Variables page: the Variable column has a fixed width and long names end in an ellipsis (full name on hover); Description takes the remaining width again (a leftover rule shrank it to 68 px).",
+      "commit": "9a7a56142f9a9beee5fc4194e49b1a1a14263352"
+     },
+     {
+      "text": "Variables page: truncated values show the full shown value on hover (secrets stay masked).",
+      "commit": "9a7a56142f9a9beee5fc4194e49b1a1a14263352"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.40.1",
+  "date": "2026-12-17",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Deploys page without history shows an empty state instead of bare table headers.",
+      "commit": "7e7f46716702999bb2f7a3cb563f698817a3556b"
+     },
+     {
+      "text": "Conformance suite: waiting for the hub to come back accepts a container without a healthcheck (isolated instance: about 3 minutes less).",
+      "commit": "7e7f46716702999bb2f7a3cb563f698817a3556b"
+     },
+     {
+      "text": "`iso-instance.sh down` also removes the `app-hub-iso-*` images it built.",
+      "commit": "7e7f46716702999bb2f7a3cb563f698817a3556b"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.40.0",
+  "date": "2026-12-17",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Variables page (`/admin/env`): a row opens a side panel already in edit mode; no actions column, no separate search box. Columns Variable, Type, Application (a counter with the apps and environments on hover), Value and Description; 25 per page. Deleting asks for confirmation.",
+      "commit": "5b817ebca20e6aa770dd8ab1ccb9bcadd3c68970"
+     },
+     {
+      "text": "Variables have an optional description (up to 500 characters) in the screen, `/api/v1` and MCP.",
+      "commit": "5b817ebca20e6aa770dd8ab1ccb9bcadd3c68970"
+     },
+     {
+      "text": "Type names are the same in every language: Public, Secret, Connection string, Internal.",
+      "commit": "5b817ebca20e6aa770dd8ab1ccb9bcadd3c68970"
+     },
+     {
+      "text": "Platform variables (`HUB_APP_ID`, `PORT`) and the ones the hub keeps (`DATABASE_URL_<APP>`, `HUB_INTERNAL_TOKEN_<APP>`, …) are listed read-only as \"Internal\", with a built-in description.",
+      "commit": "5b817ebca20e6aa770dd8ab1ccb9bcadd3c68970"
+     },
+     {
+      "text": "Column filters work like a spreadsheet: the header is the button (count, sort mark), the menu sorts, searches, has a tri-state \"Select all\" and applies each click at once; \"Clear filters\" sits right above the table. `HubKit.paginate` shows the server pager (range, pages, items per page with `data-hub-page-sizes`).",
+      "commit": "5b817ebca20e6aa770dd8ab1ccb9bcadd3c68970"
+     },
+     {
+      "text": "Variable names: one limit of 80 characters for the screen, `/api/v1` and MCP (the screen took 128).",
+      "commit": "5b817ebca20e6aa770dd8ab1ccb9bcadd3c68970"
+     },
+     {
+      "text": "Restart-pending panel lists only apps with a running container; with none, it is hidden.",
+      "commit": "5b817ebca20e6aa770dd8ab1ccb9bcadd3c68970"
+     },
+     {
+      "text": "Sidebar section groups have no icon.",
+      "commit": "5b817ebca20e6aa770dd8ab1ccb9bcadd3c68970"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Kit texts (`js.kit_*`) now follow the page language.",
+      "commit": "5b817ebca20e6aa770dd8ab1ccb9bcadd3c68970"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.39.3",
+  "date": "2026-12-17",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Outlook card on approval e-mails is now opt-in per app: manifest `\"approvals\": {\"outlook_card\": true}` (default `false`), on top of `HUB_AM_*` in the hub. Apps that did not ask get the usual e-mail even with the hub configured. The deploy's Manifest step and `hub check` refuse a malformed `approvals`. The Service Desk sample app opts in.",
+      "commit": "3c79531b6a94fee70dfde7f76397314e6ff6c4fc"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "An app's page answering its own 503 (e.g. a dependency down) shows the app's message at once instead of \"restarting\" and retrying; the rule lives in one place (`Policy.retriable` in `hub.js`) for pages and forms.",
+      "commit": "3c79531b6a94fee70dfde7f76397314e6ff6c4fc"
+     }
+    ]
+   },
+   {
+    "label": "Docs",
+    "items": [
+     {
+      "text": "App contract: an app's own 503 is final; only the gateway's \"app unavailable\" page, 502/504 and network failures are retried.",
+      "commit": "3c79531b6a94fee70dfde7f76397314e6ff6c4fc"
+     },
+     {
+      "text": "Approvals guide: the Entra app must issue v1 tokens; \"Test Users\" scope to try Outlook cards; the card on a staged request.",
+      "commit": "3c79531b6a94fee70dfde7f76397314e6ff6c4fc"
+     },
+     {
+      "text": "Agents guide (`AGENTS.md`): deadline, modal (`open_in_app`), the Outlook card per app, and the app's own 503.",
+      "commit": "3c79531b6a94fee70dfde7f76397314e6ff6c4fc"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.39.2",
+  "date": "2026-12-16",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "An app's own 503 answer to a form (e.g. the Service Desk's two-stage request without the storage broker) shows its message at once; before, the shell sent the form again four times (~15 s) as if the app were restarting. Only the gateway's \"app unavailable\" page (and 502/504/network failures) is retried.",
+      "commit": "41867deeecbae68ee584ca5c37f97485c824b040"
+     },
+     {
+      "text": "A plain-text refusal from the hub (e.g. the gate's 403) shows its own message instead of a generic error.",
+      "commit": "41867deeecbae68ee584ca5c37f97485c824b040"
+     }
+    ]
+   },
+   {
+    "label": "Docs",
+    "items": [
+     {
+      "text": "`docs/IMPLANTACAO.md`: load measurement of 16/12 for v0.38.0 and v0.39.1 on the isolated instance.",
+      "commit": "41867deeecbae68ee584ca5c37f97485c824b040"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.39.1",
+  "date": "2026-12-16",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Outlook approval card: on a staged request it shows the stage it waits on (\"Etapa 2 de 2\") and keeps Approve/Reject only for who may decide that stage now; \"Decidido por\" only on the final result.",
+      "commit": "be7a33b0348e71a5cbbeb8afb92aeaae80117ffe"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.39.0",
+  "date": "2026-12-16",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Approval deadline: `approval_request(..., expires_at=…)`; past it the request becomes `expired`, the requester gets an e-mail and the app's decision endpoint gets `{\"decision\": \"expire\"}` (retried for a day). The request's page shows the deadline; `approvals.status()` returns `expires_at`.",
+      "commit": "e65f7571b299bd242b14b43a662d58567b4f4e1e"
+     },
+     {
+      "text": "Approval as a modal over the app: `?hub-approval=<approval_id>` on any app page opens the request's card (approve or reject there, in the hub); `approval_request(..., open_in_app=True)` makes the e-mail's button open the app's link that way. The service desk uses it.",
+      "commit": "6cfecb4cd0441823f31b7c8f3d3c134e9093d6d2"
+     },
+     {
+      "text": "Outlook Actionable Messages on the approval e-mails (optional, off by default): with `HUB_AM_ORIGINATOR`, `HUB_AM_AUDIENCE` and `HUB_AM_TENANT`, the pending e-mail carries a card that refreshes on open and approves or rejects inside Outlook (`POST /am/approvals/{ticket}`, Entra token + per-recipient ticket).",
+      "commit": "6cfecb4cd0441823f31b7c8f3d3c134e9093d6d2"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "The runtime probe no longer shares an in-flight daemon read across event loops (\"attached to a different loop\" on a second test client).",
+      "commit": "6cfecb4cd0441823f31b7c8f3d3c134e9093d6d2"
+     },
+     {
+      "text": "Service desk: the requester may approve their own ticket when `HUB_APPROVALS_ALLOW_SELF=1` (the hub's switch).",
+      "commit": "3368ae0dc0f14ca08390d5a68d3243cde58765fd"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.38.0",
+  "date": "2026-12-16",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Approval e-mail status: the hub keeps the result of each e-mail about a request - pending to the approvers and the outcome to the requester - with the HTTP status, Graph's `request-id` and the reason; the app reads it on the broker (`GET /_hub/approvals/{approval_id}`) or with `hub_sdk.approvals.status(approval_id)`.",
+      "commit": "500df6e822e982073ee684848507095f1b60b91a"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.37.0",
+  "date": "2026-12-16",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Outbox receipt: the hub's confirmation carries what became of each event - `recorded`, `published` (with the Inbox item), `discarded` (with the reason) or `ignored`; the SDK keeps it in `hub_outbox.receipt` and `Outbox.receipt(event_id)` returns it, so an app knows whether its approval request reached anyone.",
+      "commit": "c19fef38d96e5bee4fcc353d19317765f0a3e0c3"
+     },
+     {
+      "text": "E-mail receipt: `POST /_hub/mail` answers with a receipt (id also in the audit trail, Graph's status and `request-id`, recipients, time) and `hub_sdk.mail.send` returns it as `MailReceipt`.",
+      "commit": "c19fef38d96e5bee4fcc353d19317765f0a3e0c3"
+     },
+     {
+      "text": "`hub docs` is the hub's documentation for agents, always the one of the hub in use and the same Markdown as /developers: `hub docs` lists every topic (id = the page path under /developers), `hub docs <id>…` prints them, `hub docs --search \"texto\"` finds the topics that mention every word (`--json` for both), `--save [--all]` writes copies to `.hub/docs/`. Hub endpoints: `/dev/docs/index.json`, `/dev/docs/topic/<id>`, `/dev/docs/search.json` (public like `/dev/docs`). The agent guides tell agents to ask the CLI how to use something.",
+      "commit": "c19fef38d96e5bee4fcc353d19317765f0a3e0c3"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "`hub docs <names>` prints the topics instead of saving them; saving is `--save` (old: `hub docs AGENTS contrato sdk` wrote `.hub/docs/`).",
+      "commit": "c19fef38d96e5bee4fcc353d19317765f0a3e0c3"
+     },
+     {
+      "text": "Environment mode in the user menu: **Env: Produção | Staging** (only with `editar_configuracoes`) replaces \"Abrir em staging / Voltar à produção\" and the staging bar. On the hub's screens it shows only the apps of that environment (Applications, Home, apps menu), linked there and with that environment's version, and filters Connections and Variables by their bindings (unbound items always show; the pending-restart panel and the APIs are not filtered; whoever manages them without the permission sees everything). Home's status widget is production only.",
+      "commit": "c19fef38d96e5bee4fcc353d19317765f0a3e0c3"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "An app could not open from Applications: the staging cookie redirected every `/apps/<id>` to staging, apps without a staging version included, and apps deployed only in staging were listed as production apps. Now the URL fixes the environment (`/apps/<id>` = production, `/staging/apps/<id>` = staging), opening a staging link never changes the mode, and switching inside an app goes to Applications when the app does not exist in the target. A stale staging cookie of someone without the permission is ignored.",
+      "commit": "c19fef38d96e5bee4fcc353d19317765f0a3e0c3"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.36.0",
+  "date": "2026-12-15",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "App WebSockets that only push to the browser (live feeds) no longer drop every `HUB_WS_IDLE_SECS`: the idle clock now counts messages in both directions, and dead peers are found by the protocol ping (20 s).",
+      "commit": "8b07a058ae34083ebb17adbfc68bea43a6d89c20"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.35.0",
+  "date": "2026-12-15",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Inbox flood limit: items from an app's outbox are capped per app (`HUB_INBOX_APP_RATE`, 120/min) and per app and recipient (`HUB_INBOX_RCPT_RATE`, 30/min); the excess is confirmed, discarded and logged as WARN.",
+      "commit": "d73bd273ba2728ef4df42935e6392149371797fe"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "The app contract and the architecture FAQ described protections the Python hub does not have (WebSocket ping `HUB_WS_PING_SECS`, upload memory ceiling `HUB_STORAGE_BUFFER_MB`, `HUB_GRAPH_CONTENT_HOSTS`, per-app Inbox retention): now they say what the hub does.",
+      "commit": "d73bd273ba2728ef4df42935e6392149371797fe"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.34.0",
+  "date": "2026-12-15",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "User menu inside an app: **Abrir em staging** (same page in staging, when the app has a staging version) and, in staging, **Voltar à produção** - for whoever may see staging (`editar_configuracoes`). The publishing guide's \"environment selector\" now exists.",
+      "commit": "56573323903a2a02f8d37bc207abcf8288a55d04"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "**Aplicar (reiniciar)** after a variable change ignored the environment: the button always targeted production, so an app deployed only in staging recreated nothing it should (or, with a base spec, could create a production container), and the staging row of Containers also restarted production. Now the restart-pending mark is per app × environment (a variable bound only to staging marks only staging), the Variables and Connections panels list each pending environment with the container it recreates, the button only appears where that container exists (\"sem container ativo\" otherwise), the apply refuses with 409 when the container is missing (never creates one) and the mark is cleared only after that target's apply succeeds. Marks saved by older versions count for both environments.",
+      "commit": "d89a441b74726872881ff53ebcea349e0567717a"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.33.0",
+  "date": "2026-12-15",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "`HUB_APPROVALS_ALLOW_SELF=1` (off by default): the requester may decide their own approval request, single-step or staged, and gets the \"pending\" e-mail - to test a flow with one account. The audit trail marks it (\"auto-aprovação\"). Access requests are never self-granted. An app with its own requester rule (like the Service Desk sample) still refuses it.",
+      "commit": "04700243cf22442f765160026fb4b2b2cf834ee2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.32.0",
+  "date": "2026-12-15",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Developer portal: **MCP** section (`/developers/mcp`) - connect Claude Code, GitHub Copilot or VS Code to the hub, personal token and `hub mcp`, publish and operate, destructive tools, errors, the tool list and the app's tools. The app guide (`/developers/guias/mcp-api`) keeps only the app's side.",
+      "commit": "92b61f04aaa9b8415a63bcea7062c0e9bb724ad6"
+     },
+     {
+      "text": "Developer portal: **Aprovações** guide (`/developers/guias/aprovacoes`) - asking, stages, receiving the decision, attachments, e-mail and where people decide.",
+      "commit": "92b61f04aaa9b8415a63bcea7062c0e9bb724ad6"
+     },
+     {
+      "text": "Developer portal: **Parâmetros** section (`/developers/parametros`) - every environment variable of the hub, the apps (SDK), the CLI and the installation. A test fails when the code reads a variable the page does not list.",
+      "commit": "92b61f04aaa9b8415a63bcea7062c0e9bb724ad6"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.31.1",
+  "date": "2026-12-15",
+  "groups": [
+   {
+    "label": "Docs",
+    "items": [
+     {
+      "text": "Keyboard walkthrough (`platform/docs/A11Y-TECLADO.md`) covers the app page's apps menu (9 dots), the round collapse button and Ctrl+B.",
+      "commit": "1627f91b11fcd4a864126701cd1b285441b51fce"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.31.0",
+  "date": "2026-12-15",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "App page: only the app's own sidebar shows; the hub's rail and its header button are gone there. The header carries an apps menu (9 dots: Home, the apps the user can open with the current one marked, all applications), the app's name after the brand and, for whoever manages apps, \"Manage this app\" in the user menu. The app's back link goes to Home.",
+      "commit": "4f3584bbb18eff0224a35eae48e30014ac863579"
+     },
+     {
+      "text": "Collapse button: a round button on the right edge of the bar, near the top, shown while the bar is pointed at, for the hub's rail and for every app sidebar (apps of older SDKs get it too). The hub's rail has two modes, expanded and collapsed (a stored \"hidden\" reads as collapsed); Ctrl+B also folds the app's sidebar.",
+      "commit": "4f3584bbb18eff0224a35eae48e30014ac863579"
+     },
+     {
+      "text": "Hub rail, collapsed: the menus beside a section look like a speech balloon pointing at it; a single page (Home, Applications, a section with one page) opens with no menu or hint beside it.",
+      "commit": "4f3584bbb18eff0224a35eae48e30014ac863579"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Collapsing an app sidebar no longer flashes every menu beside it for a moment.",
+      "commit": "4f3584bbb18eff0224a35eae48e30014ac863579"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.30.0",
+  "date": "2026-12-15",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "SDK: `NavSection(..., icon=\"settings\")` makes the section one entry of the collapsed sidebar; its pages open in a menu beside it, under the section's name. Sections without an icon keep one icon per page.",
+      "commit": "a5a1d003c1e8467381b69af020efdda54e18fe93"
+     },
+     {
+      "text": "SDK: `max_visible=N` on a `NavSection` or on a `NavItem` with `children` shows N items; the rest scroll.",
+      "commit": "a5a1d003c1e8467381b69af020efdda54e18fe93"
+     },
+     {
+      "text": "`hub check`: an app sidebar outside the contract's markup (a title of its own, an item label outside a `<span>`) fails, with the fix in the message (contract §30, new). The app template's `AGENTS.md` says so.",
+      "commit": "a5a1d003c1e8467381b69af020efdda54e18fe93"
+     },
+     {
+      "text": "Material Symbols for the apps: the hub serves the full font (Outlined, Rounded, Sharp; `FILL` axis kept) and Google's standard classes, so an app writes `<span class=\"material-symbols-rounded\">toggle_off</span>` and brings no icon font. A name that does not exist draws a marker the size of an icon, never text; `hub check` fails on it and `hub dev` prints it in the terminal (contract §31, new). Font build: `platform-py/scripts/build_icon_fonts.py`.",
+      "commit": "a5a1d003c1e8467381b69af020efdda54e18fe93"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "App sidebar: the menus beside it (a `popup` item, and in the collapsed sidebar every item with subpages) sit at a fixed spot next to their item and always fit in the window. The sidebar keeps its own scroll, so a long one no longer runs past the window. Their title reads as a header (smaller, dimmer, a rule under it), not as an option.",
+      "commit": "a5a1d003c1e8467381b69af020efdda54e18fe93"
+     },
+     {
+      "text": "Shell: the sidebar code moved from `hub-kit-mount.js` to `hub-kit-sidebar.js`.",
+      "commit": "a5a1d003c1e8467381b69af020efdda54e18fe93"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Collapsed app sidebar with markup of the app's own: a title or a loose item label stuck out of it, cut, with a sideways scroll. The collapsed sidebar now shows icons only and never scrolls sideways.",
+      "commit": "a5a1d003c1e8467381b69af020efdda54e18fe93"
+     },
+     {
+      "text": "App with its own cut of Material Symbols: an icon missing from the cut (e.g. `toggle_off`) showed its name as text and broke the layout. The hub now drops that copy and uses its full font.",
+      "commit": "a5a1d003c1e8467381b69af020efdda54e18fe93"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.29.4",
+  "date": "2026-12-15",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Docs: the architecture FAQ said external databases were backed up when registered with a backup credential. The hub never backs them up; only the app's own database, bucket and volumes. The FAQ now says so.",
+      "commit": "55faad1c98b2ae9e646fcb642f786746ff64295f"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.29.3",
+  "date": "2026-12-14",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "SDK: app sidebar with sections and nested pages. `AppInfo(nav=(NavSection(\"Operação\", items), …))` gives sections that fold under their title (the one holding the current page opens; `collapsed=True` starts folded; the shell keeps the person's choice). `NavItem(children=…)` nests pages: under the item (opened while one is current) or, with `popup=True`, in a menu beside it. In the collapsed sidebar every item with subpages opens as that menu. Automations gives admins both kinds.",
+      "commit": "89a336e0ea1d9d8ce0cf7c0a05860df94c4242ae"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Metric cards (`metric-card`): a label and number written as `<span>`/`<strong>` sat glued on one line; they now stack like the `<div>` ones.",
+      "commit": "89a336e0ea1d9d8ce0cf7c0a05860df94c4242ae"
+     }
+    ]
+   },
+   {
+    "label": "Removal",
+    "items": [
+     {
+      "text": "SDK: the \"Precisa de ajuda?\" card at the bottom of the app sidebar (`workspace.html`). Its button only showed a toast and contacted no one. An app that needs a help card writes its own; \"Conectado como …\" stays and `AppInfo(help_card=False)` still hides it.",
+      "commit": "3c211c7d622491f6816d08d255ca90eeb433cd2f"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.29.2",
+  "date": "2026-12-14",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "The approval e-mails link to the stable address by the app's id (`/approvals/app/{app}/{approval_id}`) instead of `/approvals/i:N`: a restored Inbox that reissues numbers can no longer send an old e-mail to another request.",
+      "commit": "fa4ad8d62c818a846e4ac89dce6f42180bf0ab44"
+     }
+    ]
+   },
+   {
+    "label": "Removal",
+    "items": [
+     {
+      "text": "The platform menu's **Aprovações** item and its counter (0.29.0). Requests are reached through the e-mail, the Inbox and the app's own sidebar item (`approvals_nav`); the `/approvals` pages are unchanged.",
+      "commit": "fa4ad8d62c818a846e4ac89dce6f42180bf0ab44"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.29.1",
+  "date": "2026-12-14",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "A `<select>` inside an app's `.form-field` showed the chosen option cut in half and stood lower than the text field beside it (the shell's fixed 32px height plus the form's 10px padding). It now matches the text field. Apps need no change; drop any own `height`/`padding` workaround on those selects.",
+      "commit": "befa2ccbfbbcd20616e70ffc746e6b827d05e8db"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.29.0",
+  "date": "2026-12-11",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "**Aprovações** in the platform menu for every role, with the count of requests the person decides now.",
+      "commit": "1bf8ed19f6d9c62f8c0a375446e8bbc1ad7728f2"
+     },
+     {
+      "text": "Stable link to a request by the app's own id: `/approvals/app/{app}/{approval_id}` (303 to the request's page; 404 to non-participants) and `hub_sdk.approvals.approval_url()`.",
+      "commit": "1bf8ed19f6d9c62f8c0a375446e8bbc1ad7728f2"
+     },
+     {
+      "text": "The app can style the approval e-mail: `approval_request(..., mail_subject=, mail_html=)` with `{{link}}`, `{{title}}`, `{{body}}`, `{{requester}}`, `{{app}}`, `{{stage}}`, `{{stage_count}}`; the hub keeps the recipients, the link and the outcome e-mails.",
+      "commit": "1bf8ed19f6d9c62f8c0a375446e8bbc1ad7728f2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.28.2",
+  "date": "2026-12-11",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "A variable deleted (or unbound) in Administração › Variáveis stayed in the app's container after the next \"Aplicar\": the blue/green candidate carried it as if compose had injected it. The hub now labels the containers with the names (never the values) of the variables it injected (`hub.vars`) and carries only the rest.",
+      "commit": "b31e3b48d4b88fab9f8d40bfb8fc0829513917f8"
+     }
+    ]
+   },
+   {
+    "label": "Validation",
+    "items": [
+     {
+      "text": "Real GitHub Actions run of `deploy-hub.yml` (private repository, self-hosted Windows runner, 11/12/2026): first install, Environment variable + secret applied with no downtime (553 health checks, all 200), \"nothing changed\" rerun, and a protected infrastructure password refused (exit 2, nothing written).",
+      "commit": "b31e3b48d4b88fab9f8d40bfb8fc0829513917f8"
+     },
+     {
+      "text": "First sign-in through Microsoft Entra ID (real tenant) of an approver known only by e-mail: the account is created on that sign-in, the request's e-mail stage becomes theirs and the 2-stage approval completes in the app.",
+      "commit": "b31e3b48d4b88fab9f8d40bfb8fc0829513917f8"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.28.1",
+  "date": "2026-12-11",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Blue/green rollout dropped requests (HTTP 502, 3 to 98 of ~3,000 under load per run) while the candidate booted: it already answered to the shared names (the final name and the compose aliases), and Docker's DNS split them between the active container and the candidate that was not ready yet. The route now goes by IP on the apps' network: the active container's before the candidate exists, then the ready candidate's.",
+      "commit": "d417398a5026de3130fd71cb36a0ab55280654b2"
+     },
+     {
+      "text": "Resilience and DR scripts (`platform/loadtest/py-dr.mjs`, `py-resilience.mjs`) still used the app ids from before the English rename; E2E tests out of date with the approvals sidebar item and the copied prompt's CLI fallback.",
+      "commit": "d417398a5026de3130fd71cb36a0ab55280654b2"
+     }
+    ]
+   },
+   {
+    "label": "Validation",
+    "items": [
+     {
+      "text": "Heavy validation (11/12/2026, isolated instance): E2E 165 passed (3 skipped: no SharePoint simulator or source URL); full ui-sweep (2,212 visits, 4 roles × 4 themes) with no finding outside the allowlist; DR (database 530 MB restored in 36 s, attachments byte by byte); zero downtime 3 × ~3,250 requests with no error after the fix; chaos (app kill, hub and database restart) with no data loss.",
+      "commit": "d417398a5026de3130fd71cb36a0ab55280654b2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.28.0",
+  "date": "2026-12-11",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Deployment from a GitHub repository (docs/IMPLANTACAO.md \"Deploy from a GitHub repository\"): `platform-py/deploy-template/` is the private deployment repo a company copies. It holds `hub-version`, `environments/<environment>.env`, the `Deploy hub` workflow (self-hosted runner per server) and CODEOWNERS. Secrets go in GitHub Environment secrets.",
+      "commit": "1ef20064bbaa273eb321d4ea7928d0eb27b34cb3"
+     },
+     {
+      "text": "`scripts/deploy.sh`: installs on the first run. Afterwards it runs `hub_update.py --build` (no downtime) only when the hub version or `.prod.env` changed; otherwise it does nothing.",
+      "commit": "1ef20064bbaa273eb321d4ea7928d0eb27b34cb3"
+     },
+     {
+      "text": "`scripts/deploy_env.py` applies the repo file, GitHub variables and secrets to `.prod.env`: - takes only `HUB_*`/`APP_HUB_*`/`OTEL_*`/`COMPOSE_PROFILES`/`DOCKER_GID`; - prints key names, never values; - refuses secrets in the repo file and values unsafe for bash/compose; - after the install, refuses changes to the infrastructure passwords and tokens.",
+      "commit": "1ef20064bbaa273eb321d4ea7928d0eb27b34cb3"
+     },
+     {
+      "text": "`hub_update.py --config`: swaps the hub without downtime even when the image is the same, so a change made only to `.prod.env` reaches it. Before, `--build` with unchanged code answered \"nada a fazer\" and the new value never arrived. `deploy.sh` always passes it.",
+      "commit": "1ef20064bbaa273eb321d4ea7928d0eb27b34cb3"
+     },
+     {
+      "text": "`release.sh` also bumps `deploy-template/hub-version`.",
+      "commit": "1ef20064bbaa273eb321d4ea7928d0eb27b34cb3"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.27.0",
+  "date": "2026-12-10",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Service Desk sample app: \"Pedir aprovação em 2 etapas\" in an open ticket's menu uploads the ticket summary and publishes a two-stage request (role Administrador, then `leitor@demo.local`; `HUB_SERVICEDESK_FINAL_APPROVERS`); its sidebar \"Aprovações\" now opens the hub page (`approvals_nav`). E2E `44-approvals-stages`.",
+      "commit": "a461374c6e81fce7a09f07efb743e0a41eafec13"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Every app × environment now has a broker token and address (`HUB_STORAGE_TOKEN`, `HUB_STORAGE_URL`), with or without a bound connection, so any app can upload approval attachments; `GET /_hub/storage` lists no connections for an unbound app, and `HUB_CONNECTIONS` still exists only while something is bound. Unbinding no longer removes the token. **After upgrading**, the tokens are created at boot without marking a restart: a running app gets them on its next Apply (restart) or deployment; a new app gets its token when its first deployment registers it.",
+      "commit": "a461374c6e81fce7a09f07efb743e0a41eafec13"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.26.0",
+  "date": "2026-12-10",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Approval attachments: the app uploads each file through the broker (`POST /_hub/approvals/attachments?name=…`, raw body; SDK `hub_sdk.approvals.upload_attachment`) and lists the ids in `approval_request(..., attachments=[...])`. The hub keeps them in its own bucket (`hub-approvals`), up to 25 MB per file and 10 per request; at ingest every id must come from the same app in production and be unused, else the request is dropped (WARN). Participants download them from `/approvals/{id}` (`GET /approvals/{id}/attachments/{att}`, always as a download, audited); e-mails only mention the count. Unused uploads go after 24 h, and the files of pruned Inbox items with the leader's minute sweep. Contract §20.",
+      "commit": "4ac6ea94945b81b11f5f5a06b065bea785069373"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "An approval decision stuck in `sending` (the app never answered, or the hub restarted midway) now goes back to \"Failed to notify the app\" after 60 s, so it can be decided again, as the contract (§20) already stated.",
+      "commit": "4ac6ea94945b81b11f5f5a06b065bea785069373"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.25.0",
+  "date": "2026-12-10",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Approvals pages: `/approvals` (To decide / Requested by me / Decided, `?app=<id>` for one app) and `/approvals/{id}` (stage timeline, history, Approve/Reject with a comment; others get 404), as a tab next to the Inbox; Inbox approval items open it and show \"Stage X of N\". SDK: `hub_sdk.render.approvals_nav(app_id)` adds the page to an app's sidebar (`NavItem.href`).",
+      "commit": "b87321a1684932dfb8866b247bf0c2fd2b74ac76"
+     },
+     {
+      "text": "Approval e-mail through the `mail` connection (best effort, after the decision): the approvers of the stage a request reaches (listed e-mails, even without an account, and members of the listed roles; never the requester) and the requester at the final result. Link to `/approvals/{id}` (login required, no action links), in the person's language; account holders can turn it off in their notification preferences (new `mail` channel flag, on by default; the unused `email` placeholder was dropped). Contract §20.",
+      "commit": "b87321a1684932dfb8866b247bf0c2fd2b74ac76"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.24.0",
+  "date": "2026-12-10",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Multi-stage approvals: `approval_request(..., stages=[...])` (SDK helper `hub_sdk.approvals.stage`) with up to 10 ordered stages, each with users (e-mail) and/or roles and a rule `any`, `all` or `{\"min\": N}`. Any rejection is final; approvers are matched by e-mail or role (no permission or app access needed, so a person who has not signed in yet sees it on the first SSO access). Every decision is kept in a history; the app is called once with the final result and `history`. JSON for participants: `GET /api/me/approvals`, `GET /api/me/approvals/{id}`. Single-step requests are unchanged. Contract §20.",
+      "commit": "fcebddc20bf389a93877256f6572f69030de8628"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.23.0",
+  "date": "2026-12-10",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "E-mail through Microsoft Graph: a new connection type `mail` (at most one) with the hub's service mailbox (tenant, client ID, secret or certificate, sender, e-mails per hour per app). Bound apps send through the broker (`POST /_hub/mail`, SDK `hub_sdk.mail.send`) without seeing the credential; every send is audited with the recipient count and subject, never the body. Hub features reuse `hub.connections.mail.send`. The Graph simulator records sent messages (`GET /_sim/outbox`). Setup: Contract §22.2.",
+      "commit": "b4db742460788b13b2c72f9440ddf9af59606e7a"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.22.0",
+  "date": "2026-12-07",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "`hub docs [names…] --hub URL`: saves the hub's guides (`/dev/docs/<name>.md`) in `.hub/docs/` through the CLI's TLS - for an agent whose web fetch refuses an internal host. The \"Copiar prompt\" text points to it.",
+      "commit": "2a5037ed4f7be5774f25c97f2aed57cee34397eb"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Port guide: stop `hub dev` before copying data into its SQLite again; one agent per area on a shared port.",
+      "commit": "2a5037ed4f7be5774f25c97f2aed57cee34397eb"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.21.0",
+  "date": "2026-12-07",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "`hub compare --hub-selector`: narrows the hub side like `--original-selector` does the original's (`.workspace-content` = the app's content without its sidebar and the shell's controls).",
+      "commit": "a4cf7103b24d6765242a961eab705b1ddebb3805"
+     },
+     {
+      "text": "`AppInfo(nav_collapsed=True)` (SDK): the app's sidebar opens as a rail until the person expands it - for an adapted app whose original opens that way.",
+      "commit": "a4cf7103b24d6765242a961eab705b1ddebb3805"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "`hub dev`/`hub check` failed on every request when `uv tool install` resolved `opentelemetry-api` 1.46.0 (`get_logger() takes 1 positional argument`): that release is excluded.",
+      "commit": "a4cf7103b24d6765242a961eab705b1ddebb3805"
+     },
+     {
+      "text": "The shell's font no longer overrides an app's own buttons and fields (`!important` on `button`/`input` reached `#app-root`).",
+      "commit": "a4cf7103b24d6765242a961eab705b1ddebb3805"
+     },
+     {
+      "text": "`hub dev` on a port still held by an old `hub dev`: a clear error with the command that finds the process.",
+      "commit": "a4cf7103b24d6765242a961eab705b1ddebb3805"
+     },
+     {
+      "text": "`filelock` updated to 4.3.0 (security advisories).",
+      "commit": "a4cf7103b24d6765242a961eab705b1ddebb3805"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.20.0",
+  "date": "2026-12-01",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "`hub_update.py` keeps only the 2 newest update backups in `--backup-dir` after a successful update (`--keep N`, `0` = keep all): nothing reads them and each one takes a few GB. Other folders in that directory are left alone.",
+      "commit": "2dc41192c886882ddf49e7f0670f183a748abb24"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.19.0",
+  "date": "2026-12-01",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Deprovisioning storage no longer asks for the user's password to delete a bucket with objects (Entra users have none in the hub): typing the bucket name and ticking \"force\" confirm it.",
+      "commit": "854e15d0f668e542982ac1e714fea2c9ff998432"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "\"Remover aplicação\": once clicked, \"Remover\" (and the name field) stay locked while the removal runs; disabled buttons now look disabled.",
+      "commit": "854e15d0f668e542982ac1e714fea2c9ff998432"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.18.0",
+  "date": "2026-11-30",
+  "groups": [
+   {
+    "label": "Removal",
+    "items": [
+     {
+      "text": "\"Remover apps de exemplo\" (bulk removal of the sample apps) in Containers, and its route `POST /api/ops/apps/remove-samples`: each app is removed on its own, from its details.",
+      "commit": "7e062ee87eba6d49d563cc82127fd64c669a8dc6"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.17.0",
+  "date": "2026-11-30",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Removing an application no longer asks for the user's password (users who sign in through Entra have none in the hub): typing the app's name confirms it.",
+      "commit": "40dba49bb6514b0edd7e8d9752f7a3bda612b7d2"
+     },
+     {
+      "text": "Containers › app details: the app's actions (check/provision the database, staging database, rotate token, rotate database password, remove) live in one \"Ações\" menu instead of loose buttons.",
+      "commit": "40dba49bb6514b0edd7e8d9752f7a3bda612b7d2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.16.0",
+  "date": "2026-11-28",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "`data-hub-autosubmit` submitted its form 2 to 4 times (three listeners); now once (the kit inside an app, the shell on hub screens).",
+      "commit": "d0a82f5ff66cae48b54f6b3762a495ffc81a4ab6"
+     },
+     {
+      "text": "The gateway dropped the app's `X-Hub-Toast` response header; it passes now (no other `x-hub-*`), and `hub.js` shows it on regular navigation too, not only on `data-hub-get/post`.",
+      "commit": "d0a82f5ff66cae48b54f6b3762a495ffc81a4ab6"
+     },
+     {
+      "text": "`data-hub-colfilter` undid the paging of `data-hub-table`: filtered rows now leave the pages (`HubKit.paginate`).",
+      "commit": "d0a82f5ff66cae48b54f6b3762a495ffc81a4ab6"
+     },
+     {
+      "text": "`hub compare` knew a field by its `name`: a server-driven form (the page-size `<select name=\"size\">` of a pager the original built in JS) failed as \"a field the original does not have\"; a field is now known by its label.",
+      "commit": "d0a82f5ff66cae48b54f6b3762a495ffc81a4ab6"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "`hub deploy --env production` refuses a port (`port.json`) whose port step of `hub check` fails; staging takes it.",
+      "commit": "d0a82f5ff66cae48b54f6b3762a495ffc81a4ab6"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.15.0",
+  "date": "2026-11-28",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "`hub check` (adapting an existing app): a route of `port-inventory.md` can no longer be a `- [~]` deviation (`- [x]`, or `- [h] … - reason` when the hub provides it); a deviation saying \"not ported\" is pending work; every `- [x]` route needs a passing `hub compare` of the current code (`.hub/compare/results.json`, stamped with the project's files).",
+      "commit": "a126ae5be45e2404c9006fb2900619cee7e2c462"
+     },
+     {
+      "text": "`hub compare` saves each run per route and accepts `compare_ignore` in `port.json` (keys of the original's components the hub itself provides, each with a reason).",
+      "commit": "a126ae5be45e2404c9006fb2900619cee7e2c462"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.14.0",
+  "date": "2026-11-27",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Applications › Containers: **Remover aplicação** (Remove application) in an app's details removes any app (deployed or sample) as a background job: optional \"Pré-remoção\" backup, then catalog, containers, images, connections and storage, databases (only hub-marked ones), variables and configuration, deployments, files, tokens and preferences; one audit entry with the steps (the trail is never deleted). The modal asks for the app's name and the password; \"Manter os dados\" keeps database, storage and backups. Refused while a deployment, rollout, backup or restore runs or the app is in maintenance. Also in the API/MCP (`apps_remove`, destructive) and, for the sample apps, **Remover apps de exemplo** in the page header (they stay hidden through `<data>/apps.removed.json`).",
+      "commit": "3cf26205df922fbad452ca784526a99f37bcdd62"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "No em dashes in the hub, its apps, templates and documentation: a plain hyphen everywhere (a test guards the catalog, templates, docs and shell scripts).",
+      "commit": "2b6e3e55d85fde8e99f6600ead9530ce87ed5ed4"
+     },
+     {
+      "text": "Tasks: no Attempts column (it stays in the side panel); the duration reads `20m3s` (`57s` under a minute).",
+      "commit": "05e548cf01a49916f9ab5553cec834fc5612db9b"
+     },
+     {
+      "text": "Containers: the \"Últimos 5 minutos\" chart opens already drawn (the host is sampled in the background every 5 s, not only while someone looks at the page).",
+      "commit": "73d5aab43e14e5ca12b1206b7a2b5d934c51f311"
+     }
+    ]
+   },
+   {
+    "label": "Performance",
+    "items": [
+     {
+      "text": "Faster navigation: an app opened again in the same tab session skips the 3.5 s loader (the skeleton shows only until the content arrives); the English catalog answers 304 when unchanged; CSS/JS/JSON assets travel gzipped (hub.css 108 KB → 24 KB) and are linked with their version (`?v=`), cached for a year instead of revalidated on every page (≈19 requests); the translation of a text out of the catalog checks each template's literal parts before its regex (a 4,000-character miss: 12 ms → 0.6 ms) and caches results.",
+      "commit": "daa397986817130d9fccc49bd8fefd2133f7edf5"
+     },
+     {
+      "text": "Reading `admin.json`/`auth.json` takes no lock (writes are atomic): every authenticated request used to queue behind a cross-replica Postgres lock (4 round trips) about six times. `ops.json` is parsed once per change on the request path and keeps the last 25 deployments per app and environment (never the active, pending or in-progress ones, nor rollback targets).",
+      "commit": "9f7e4cabbd26b39d18071cef9e7653bf02d039ae"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.13.0",
+  "date": "2026-11-27",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Apps: spreadsheet-style column filters (`<table data-hub-colfilter>` + `<th data-hub-col>`, §25) in app fragments, mounted by `HubKit.mount` - an adapted app keeps the per-column filter/sort of its header.",
+      "commit": "10604c889e8d847dc1185081d8cbe2aa8c3b2518"
+     },
+     {
+      "text": "Adapting an existing app: `port.json` keeps the original CSS untouched (copies byte for byte, the hub's changes in one overrides file, `hub port css` builds the served CSS) and `port-inventory.md` lists the routes and behaviors; `hub check` (step `porte`) fails on an edited copy or a pending item. AGENTS.md: order of work, inventory, traps seen in real ports, definition of done; new guide \"Receitas de adaptação\" (JS → data-hub-*).",
+      "commit": "6cc40d477014d83822964bb77e6959e461067102"
+     },
+     {
+      "text": "`hub compare` per component: each element of the original, paired with the hub's by tag, classes and text, must keep its computed style (`--min-components`, 90%); the report lists what differs. It waits for the hub's skeleton to go away and for the page to settle.",
+      "commit": "6cc40d477014d83822964bb77e6959e461067102"
+     },
+     {
+      "text": "`data-hub-original` on an adapted app's markup keeps the hub's element defaults (heading weight) out of it.",
+      "commit": "6cc40d477014d83822964bb77e6959e461067102"
+     },
+     {
+      "text": "`hub compare` checks the structure apart from the style: a table column missing or added, a field the original does not have (or lost) or a broken image fails the page whatever the difference.",
+      "commit": "10604c889e8d847dc1185081d8cbe2aa8c3b2518"
+     },
+     {
+      "text": "Apps: `data-hub-dropdown` (split buttons, \"⋮\" menus) and drag and drop (`data-hub-drag` + `data-hub-dropzone`, posts the move; a refused answer puts the item back; a placeholder marks the landing spot), and a remembered class (`data-hub-state-class` + `data-hub-class`, e.g. collapsed kanban columns), §25.",
+      "commit": "737ee486f0c9e14075e218fad36e6f35d2cb83a1"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "The hub's font rule (`!important` on every element) overrode the `font-family` an app declares: inside `#app-root` the app's own fonts win (elements without one still inherit the hub's).",
+      "commit": "7921c191ed4b6e3fa69235374bcc7f431637cb2e"
+     },
+     {
+      "text": "`{{ base }}/assets/…` (an app's files at its public base, e.g. its logo) answered 404; a `303` to the app's public base (`/apps/<id>/…`) answered to a fragment fetch opened the whole hub page inside the app.",
+      "commit": "7921c191ed4b6e3fa69235374bcc7f431637cb2e"
+     },
+     {
+      "text": "`hub compare`: the CLI's default limit is 15% (the docs said 25%).",
+      "commit": "7921c191ed4b6e3fa69235374bcc7f431637cb2e"
+     },
+     {
+      "text": "The Deployments page in English froze the whole hub for seconds: every build-log line (`<pre>`) was matched against every template of the translation catalog. Preformatted text is no longer translated (its tag's attributes still are).",
+      "commit": "7921c191ed4b6e3fa69235374bcc7f431637cb2e"
+     },
+     {
+      "text": "Connections: a long description pushed the page wider than the screen; the tables scroll inside their panel.",
+      "commit": "7921c191ed4b6e3fa69235374bcc7f431637cb2e"
+     },
+     {
+      "text": "Staging: without a session, `/staging/apps/<id>/…` sent the login back to production; the trailing-slash redirect did the same. Both keep the staging URL.",
+      "commit": "6e3f5a53421a94671928a2d885285a312f15e4e4"
+     },
+     {
+      "text": "Staging: `data-hub-get`/`-post`/SSE of an app went to `/_frag/…` instead of `/staging/_frag/…` (hub-kit.js loads before the tag that carried the prefix) and the page's CSP refused them.",
+      "commit": "3d89326fe8d6e261046100a70adb2f7a72bb0542"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.12.0",
+  "date": "2026-11-27",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "`hub compare <original-url>`: the original app and the adapted one (in `hub dev`) page by page - screenshots side by side and a style difference (fonts, palette, radii, counts of buttons/fields/rows/links/icons); fails above `--max-diff` (25%) and says what to fix. Optional dependency: Playwright.",
+      "commit": "1cc7e1d3a9db839ec424f6c019e88617225e6684"
+     },
+     {
+      "text": "SDK: `{% block sidebar %}` in `workspace.html` takes the original sidebar's markup (the hub keeps collapse, back link and the phone drawer); `asset_file` serves the app's own fonts and images by name; the project templates expose them at `/{id}/assets/files/{name}`.",
+      "commit": "1cc7e1d3a9db839ec424f6c019e88617225e6684"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "The token bridge of the app area (`#app-root`) has zero specificity: an app variable with a common name (`--font-body`, `--ink`, `--line`, `--color-*`…) set in its `:root` wins in its area instead of being silently replaced by the hub's.",
+      "commit": "1cc7e1d3a9db839ec424f6c019e88617225e6684"
+     },
+     {
+      "text": "The app's CSS keeps `@font-face` of its own files (family renamed `app-<name>`); relative `url()`s resolve against the CSS file, as from a `<link>`.",
+      "commit": "1cc7e1d3a9db839ec424f6c019e88617225e6684"
+     },
+     {
+      "text": "AGENTS.md (adapting an existing app): copy the original CSS and markup unchanged instead of re-creating them, keep fonts and icon fonts, run `hub compare` until it passes, and port every route (or list what is missing before publishing).",
+      "commit": "1cc7e1d3a9db839ec424f6c019e88617225e6684"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.11.0",
+  "date": "2026-11-26",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Inside apps the hub overwrote the app's `--app-ink` (text-ink role, CONTRATO-APP §29) with the catalog's identity color, so form fields showed text in the app's color; the identity is now published as `--app-identity-ink` (loader only) and the sample apps' icon/eyebrow use `--app-primary`.",
+      "commit": "ff592da8e75742b1a4337cef7116a86167a9445e"
+     },
+     {
+      "text": "`select.hub-select-plain`: opt-out of the hub's arrow for an app that draws its own (no double arrow).",
+      "commit": "ff592da8e75742b1a4337cef7116a86167a9445e"
+     },
+     {
+      "text": "Apps on Tailwind/Bootstrap rendered at 81% inside the hub: the hub's 13px moved from `:root` to `<body>`, so `1rem` is 16px again; the hub's `<select>` look now has zero specificity, so the app's own classes win.",
+      "commit": "ff592da8e75742b1a4337cef7116a86167a9445e"
+     },
+     {
+      "text": "E2E `39-compat-frameworks`: native controls under plain HTML, Tailwind (with/without preflight) and Bootstrap 5, measured outside and inside the app area; fails on what the hub breaks.",
+      "commit": "ff592da8e75742b1a4337cef7116a86167a9445e"
+     },
+     {
+      "text": "CONTRATO-APP §29 says what each role paints (`control` = border of controls, `ink`, `primary`) and how native selects and buttons behave; the Entra tests use their own data dir, ignore an exported `HUB_PUBLIC_URL` and say why a login failed.",
+      "commit": "ff592da8e75742b1a4337cef7116a86167a9445e"
+     }
+    ]
+   },
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Inside an app the header serves that app: the app's own search box (manifest `search`, e.g. `\"assets?q=\"`: the hub only opens the app's page with the term; validated at the Manifest step) and the bell with only that app's notifications plus \"Ver todas na Inbox\". Sample app Gestão de Ativos declares its search.",
+      "commit": "ff592da8e75742b1a4337cef7116a86167a9445e"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "The GitHub link and the hub's version moved from the header to the foot of the side menu.",
+      "commit": "ff592da8e75742b1a4337cef7116a86167a9445e"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.10.0",
+  "date": "2026-11-26",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Governança › Configurações: tabs Geral · Aplicações · Segurança e chaves · Uso; per app two switches (status page, visible in the catalog) instead of two boxes of checkboxes; the keys as one row each.",
+      "commit": "43933c8db1b5d0b41e14099a46d26b423bd4e5a5"
+     },
+     {
+      "text": "Backups: tabs Políticas · Histórico · Cópias pré-restauração (the old \"Bancos de lado\", now loaded when the tab opens); no hint lines under the metrics nor in the empty history.",
+      "commit": "43933c8db1b5d0b41e14099a46d26b423bd4e5a5"
+     },
+     {
+      "text": "Health › Observabilidade: one compact bar of selects (application, environment, window) instead of three rows of buttons; no repeated heading.",
+      "commit": "43933c8db1b5d0b41e14099a46d26b423bd4e5a5"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.9.0",
+  "date": "2026-11-26",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Variables: no arrow and no \"gerida\" next to the name; a lock (hint \"Mantida pelo hub\") marks the variables the hub maintains, and the name the app receives shows below in grey.",
+      "commit": "2e206c28188e042486137ed720ce00e062f397ad"
+     },
+     {
+      "text": "Tasks: clicking a row opens the side panel with the task's details (id, progress, attempts, error, result) and the app's log while it ran; the \"Tarefa\" column shows a running number instead of the job id.",
+      "commit": "2e206c28188e042486137ed720ce00e062f397ad"
+     },
+     {
+      "text": "Pagination: previous/next in the middle and \"items per page\" on the right; every paged table shows 10 per page by default (audit, backups, containers, tasks, users, Inbox…).",
+      "commit": "2e206c28188e042486137ed720ce00e062f397ad"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.8.0",
+  "date": "2026-11-26",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Sample apps' databases and roles are `app_<id>`, like any app (they were the bare ids). Existing installs move by themselves on the update: the `app-hub-db-roles` job renames database, role and read group and updates the read accounts (data kept); `hub_update.py` runs it before recreating the apps; the hub rewrites the stored connections at boot. SQL clients: use `app_<id>` as the database.",
+      "commit": "89910e3b4f58a14fe09b6290fced4bd57aa1d999"
+     },
+     {
+      "text": "Application catalog cards no longer show the operational state (\"Operacional/Degradado\"); it stays in Status.",
+      "commit": "89910e3b4f58a14fe09b6290fced4bd57aa1d999"
+     },
+     {
+      "text": "Database access screen without explanatory texts: no \"external access on/off\" lines, no copy in the new-account and credentials dialogs, no hint under \"Banco do hub\".",
+      "commit": "89910e3b4f58a14fe09b6290fced4bd57aa1d999"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.7.0",
+  "date": "2026-11-26",
+  "groups": [
+   {
+    "label": "Removal",
+    "items": [
+     {
+      "text": "Search: the hub no longer has a global search - no Ctrl+K palette, no `/search` page, no `GET/POST /api/me/search`, no `search` operation in `/api/v1` and MCP, no \"Use the search\" step in the tutorial and tour. The usage analytics no longer count searches nor keep terms without results (`PUT /api/v1/analytics/terms` is gone; data saved by older versions drops those fields on load). Apps: the hub no longer calls `GET /{app}/_hub/search`; the SDK drops `sdk.search`/`hub_sdk.search` and the sample apps their search providers. Each app keeps its own list filters.",
+      "commit": "b4620803ef08c378ef60baf21947590558d36cce"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Tutorial: the \"notifications\" step pointed to `/inbox#prefs`, where there is no form, so it could not be completed; it now leads to My account › Preferences (`/account#prefs`), where saving the channels completes it.",
+      "commit": "b4620803ef08c378ef60baf21947590558d36cce"
+     }
+    ]
+   },
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Database read accounts may also read the hub's own database, through a separate \"Banco do hub\" option (never as one more app; the audit line says so). Sessions and tokens there are hashes; the vault, users and audit live in files. `postgres` and the templates stay closed.",
+      "commit": "b4620803ef08c378ef60baf21947590558d36cce"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Database access texts name no particular tool (\"SQL clients\").",
+      "commit": "b4620803ef08c378ef60baf21947590558d36cce"
+     },
+     {
+      "text": "The read account's credentials also show the databases it reads (one connection per database in the client).",
+      "commit": "b4620803ef08c378ef60baf21947590558d36cce"
+     },
+     {
+      "text": "`hub-check` runs the hub's tests in parallel (pytest-xdist, `HUB_CHECK_WORKERS`, default 4: ~5 min instead of ~11) and does not test the same code twice: a green full run records the code's identity (docs and the release's version line do not count), so the push hook and the release's push skip it (`HUB_CHECK_FORCE=1` forces).",
+      "commit": "e85082c15a3f23ab7fa7f91cea7a59f484a4b7fd"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.6.1",
+  "date": "2026-11-25",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Database read access: the allowed networks are optional (`--db-allowed-cidrs` or an empty answer): without them, read accounts connect from any origin that reaches the port, for servers reachable only from the corporate network or VPN. TLS, password and read-only stay; Docker gateways stay refused; a typed-but-invalid network still shuts the door.",
+      "commit": "dac5bc6238a5c12e20a00f90be8d8d94823d762d"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.6.0",
+  "date": "2026-11-25",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Read access to the apps' database from other machines (dashboards, SQL clients) by host and port: off by default; `install.sh --db-public-port 5432 --db-allowed-cidrs …` (or the installer's question, also asked once on an existing install). Only read accounts get in from outside, over TLS, from the allowed networks; the service roles stay on the Docker networks; the hub writes `pg_hba.conf` and the certificate. Administração › Usuários › **Acesso ao banco**: accounts with a responsible person, chosen databases (never `hub`), validity, read only; new password, removal; suspended when the person is deactivated or loses every access.",
+      "commit": "144b9aaa4d40dc80e672069fb93496d8f2d841d1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.5.1",
+  "date": "2026-11-25",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "CLI behind a corporate proxy that inspects TLS: `hub login`, `hub deploy` and `hub mcp` trust the system's certificate store (and `SSL_CERT_FILE`/`SSL_CERT_DIR`) besides the public CAs, and a refused certificate says why (\"certificado TLS do hub não confiável (…)\") and how to fix it instead of a bare `ConnectError`. Install docs mention `uv tool install --native-tls`.",
+      "commit": "f9afe184255c2cae39b267e2fad01eabd1a67a76"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.5.0",
+  "date": "2026-11-25",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "`hub login` signs the CLI in through the browser (OAuth device flow, RFC 8628): the CLI prints a link and a code, the person approves them signed in to the hub, and the CLI then acts as that person (with their permissions) on every surface: `hub deploy`, the API v1, `hub mcp` and the apps' APIs. The session renews itself, ends after 30 days unused or 90 days in total, and is listed and revocable in My account › Access; `hub logout` ends it. An agent that gets \"não autenticado\" runs `hub login` and relays the link and the code (MCP instructions and the agents' guide say so).",
+      "commit": "b208e44ecd28793ec0d00f4661eea32bf043730a"
+     },
+     {
+      "text": "Users: \"Revogar todos os acessos\" ends a person's sessions, personal tokens and authorized apps (CLI, MCP) at once (`POST /api/admin/users/{id}/revoke-access`, MCP `users_revoke_access`).",
+      "commit": "b208e44ecd28793ec0d00f4661eea32bf043730a"
+     }
+    ]
+   },
+   {
+    "label": "Breaking change",
+    "items": [
+     {
+      "text": "Access › Credentials (`/admin/tokens`) and `/api/admin/tokens` (API v1/MCP `tokens_list`, `tokens_revoke`, `tokens_delete`): every credential now belongs to a person. A deploy/CI token is a personal token with the `upload` and `status` actions (My account › Access), limited by its owner's permissions; `/admin/tokens` redirects there. On start-up each existing owner-less CI token goes to the person who created it (by name; revoked when that is not exactly one person), so pipelines keep working. The administration's list of AI clients went with the page: each person sees and revokes their own authorized apps.",
+      "commit": "b208e44ecd28793ec0d00f4661eea32bf043730a"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Entra ID: a first sign-in never gets an admin role from `HUB_ENTRA_DEFAULT_ROLE` (a role that manages users falls back to `User`; admin only through a mapped group or an administrator); the installer no longer offers it.",
+      "commit": "b208e44ecd28793ec0d00f4661eea32bf043730a"
+     },
+     {
+      "text": "Entra ID: the installer's account (\"Administrador\") takes the person's real name on the first sign-in with the same e-mail.",
+      "commit": "b208e44ecd28793ec0d00f4661eea32bf043730a"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "No banners on hub screens: the Status page's overall state, a degraded container, an app in maintenance (Backups), the update notice (Health) and sign-in errors are a muted line instead of a coloured strip.",
+      "commit": "b208e44ecd28793ec0d00f4661eea32bf043730a"
+     },
+     {
+      "text": "Users: one's own SSO account shows the ⋯ disabled, with the reason, instead of an empty menu.",
+      "commit": "b208e44ecd28793ec0d00f4661eea32bf043730a"
+     },
+     {
+      "text": "Containers (`/admin/runtime`): the host's CPU and memory bars slide to the new values instead of jumping.",
+      "commit": "b208e44ecd28793ec0d00f4661eea32bf043730a"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.4.2",
+  "date": "2026-11-24",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "App sidebar collapse on the desktop: the SDK sidebar has a \"Recolher menu\" button (`data-hub-menu=\"collapse\"`); icons only, labels kept as hints and for screen readers; one choice per browser for every app. Phones keep the drawer.",
+      "commit": "439f60170ceaddf02da0362b528c13faf24c9551"
+     },
+     {
+      "text": "App tokens `--app-brand`/`--app-on-brand` color the logo tile of the app's sidebar (light and dark).",
+      "commit": "439f60170ceaddf02da0362b528c13faf24c9551"
+     },
+     {
+      "text": "SDK: `sdk.outbox.in_transaction(conn, ev)` writes audit events and Inbox notifications in the action's SQLAlchemy transaction (Postgres; in-memory under `hub dev`); the app's own SVG icons can be passed as plain strings (no `Markup`, no ruff S704).",
+      "commit": "439f60170ceaddf02da0362b528c13faf24c9551"
+     },
+     {
+      "text": "`hub --version` shows the CLI, the hub it was built from and the bundled SDK.",
+      "commit": "439f60170ceaddf02da0362b528c13faf24c9551"
+     },
+     {
+      "text": "Guide \"Adaptar um app existente\": a real port (Frota+) with what went where and the code that changed.",
+      "commit": "439f60170ceaddf02da0362b528c13faf24c9551"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Template: a valid form POST answers `303` (Post/Redirect/Get) and writes its audit event in the same transaction; the agent guide, the template's `AGENTS.md` and the contract agree on POST responses, colors only in token declarations, notification recipients (`to_roles`, `hub dev --role`) and reserved template names.",
+      "commit": "439f60170ceaddf02da0362b528c13faf24c9551"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Contract §29 and §16/§17 pointed to sample apps and files that no longer exist.",
+      "commit": "8fbe2271f0edf031221335f7e44d5bab12afdcb0"
+     },
+     {
+      "text": "Staging pages never loaded the app (\"Aplicação indisponível\"): their CSP allowed only the production fragment URL; it now allows the `/staging/…` fragment, WebSocket and form URLs and the scripts approved for staging.",
+      "commit": "8fbe2271f0edf031221335f7e44d5bab12afdcb0"
+     },
+     {
+      "text": "A \"⋯\" row menu that fits neither below nor above inside its panel (e.g. a table with one row) was cut by the panel and its items could not be clicked; it now opens as a fixed layer next to the button (scrolling closes it).",
+      "commit": "8fbe2271f0edf031221335f7e44d5bab12afdcb0"
+     },
+     {
+      "text": "`hub` CLI without the platform package: building the parser imported `hub` for `--version` and every command failed with `ModuleNotFoundError`; `--version` now says \"(not installed)\" and `hub dev` explains what is missing.",
+      "commit": "8fbe2271f0edf031221335f7e44d5bab12afdcb0"
+     },
+     {
+      "text": "Variables: the type label (\"Connection string\") shows its full text as a hint when the column cuts it.",
+      "commit": "8fbe2271f0edf031221335f7e44d5bab12afdcb0"
+     },
+     {
+      "text": "Isolated validation instance (`iso-instance.sh`): creates each sample app's own database role, as the stack does; apps deployed by the hub no longer fail to sign in to their database.",
+      "commit": "8fbe2271f0edf031221335f7e44d5bab12afdcb0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.4.1",
+  "date": "2026-11-24",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "MCP sign-in (OAuth) behind a corporate proxy: the client document (e.g. GitHub Copilot desktop's `client-metadata.json`) failed with \"certificate verify failed\" because the hub pinned the vetted IP in the URL and, through the proxy tunnel, TLS checked the certificate against that IP. Through the proxy the hub now connects by name (the public-IP vetting still runs first); direct connections keep the pinned IP.",
+      "commit": "d62064abac3399703f37191289f8ddf261daadb8"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "`hub_update.py`: after the hub swap, applies the rest of the compose (apps, edge, databases) without recreating the hub; only services whose configuration changed are recreated. `--hub-only` keeps the old behavior. Builds (here and in `install.sh`) skip the buildx provenance attestation: it carries the build time, so every build got a new image id and compose recreated every app.",
+      "commit": "d62064abac3399703f37191289f8ddf261daadb8"
+     },
+     {
+      "text": "The hub header no longer has a search box (users took it for the open app's own search); Ctrl+K still opens the search palette.",
+      "commit": "f06b6a2f89c85bff32a26e8b48e234d97154d0fd"
+     },
+     {
+      "text": "Agent guide (`platform/docs/dev/AGENTS.md`, porting an app): where each item of the app's own top bar goes (global search → federated `/_hub/search`, bell → Inbox events, user menu → the hub header, logo → page header).",
+      "commit": "d62064abac3399703f37191289f8ddf261daadb8"
+     },
+     {
+      "text": "No banners on hub screens: admin/tasks no longer shows \"No response from: …\" (an app that does not answer just lists no tasks; the reason stays in `/api/ops/tasks` → `errors`); \"Runtime unavailable\" and the Connections notices are a muted line under the title.",
+      "commit": "d62064abac3399703f37191289f8ddf261daadb8"
+     },
+     {
+      "text": "admin/deploys: each deployment keeps its validation pipeline and its log (\"[date time]: …\" lines: steps, build output, rollout result; a later approval or rollback appends) and the History side panel shows it per version; a failed import or action shows a short notice pointing there instead of the long message at the bottom of the page. The Import package tab lost its manifest.json note.",
+      "commit": "d62064abac3399703f37191289f8ddf261daadb8"
+     },
+     {
+      "text": "admin/runtime: CPU and memory always as x / y (a stopped container uses 0); where the engine cannot measure each container (rootless Podman without cgroup delegation) the hub reads the container's own /proc (sum of its processes). The host panel shows the bars with a 25% scale and, in a second panel, a stacked area chart of the last 5 minutes (system, platform, apps; the top is the total) with the value of each instant on hover.",
+      "commit": "d62064abac3399703f37191289f8ddf261daadb8"
+     },
+     {
+      "text": "Sample apps: buttons that only pretended to save now say they are a demo (or open the real form); the inventory list reloads with the current filters after a create; dashboard numbers come from the database where it exists; supplier contract status is computed from the due date; times follow the configured zone (`hub_sdk.locale.zone()`, `HUB_TZ`); missing English texts added.",
+      "commit": "d62064abac3399703f37191289f8ddf261daadb8"
+     },
+     {
+      "text": "The platform default language (Settings) applies to users without a preference of their own, before the browser's language (\"Automático\", the default, keeps the browser deciding; saving other settings no longer pins pt-BR); numbers in translated texts follow the language; `/status` counts a new app's availability since its first check (\"since dd/mm\"); every registered app is monitored in Health; a fresh install no longer shows \"restart pending\" (the boot syncs mirror what compose already gave the containers) nor example variables bound to nothing; one display name per app on every screen.",
+      "commit": "d62064abac3399703f37191289f8ddf261daadb8"
+     },
+     {
+      "text": "admin/runtime: the \"Runtime unavailable\" banner names the likely cause (socket missing, no permission, connection refused, timeout) instead of the raw engine exception.",
+      "commit": "d62064abac3399703f37191289f8ddf261daadb8"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.4.0",
+  "date": "2026-11-23",
+  "groups": [
+   {
+    "label": "Breaking change",
+    "items": [
+     {
+      "text": "**Sample apps renamed to English ids and routes:** `ativos`→`inventory`, `fornecedores`→`suppliers`, `servicos`→`servicedesk`, `coletor`→`collector`, `automacoes`→`automations` (URLs `/apps/<id>/…`, containers, databases, roles, secrets, buckets, job kinds; in-app routes in English too, e.g. `catalogo`→`catalog`, `execucoes`→`runs`, `folha`→`sheet`, `escanear`→`scan`, `itens`→`items`). Screens keep following each user's language. An existing install migrates once with `scripts/rename-sample-apps.sh` (below); old bookmarks to `/apps/<old-id>` stop working. The audit chain keeps the old ids in past events (it is signed).",
+      "commit": "62dd05bebd2bbb30c28bb2d3d25368378d424ce6"
+     },
+     {
+      "text": "App-specific variables follow the ids (e.g. `AUTOMACOES_ADMIN_ROLES`→`AUTOMATIONS_ADMIN_ROLES`, `HUB_SERVICOS_APPROVER_ROLES`→`HUB_SERVICEDESK_APPROVER_ROLES`); the migration renames them in the hub's variables and in `.prod.env`.",
+      "commit": "62dd05bebd2bbb30c28bb2d3d25368378d424ce6"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.3.2",
+  "date": "2026-11-23",
+  "groups": [
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Containers page: the host panel says when it was measured (\"Atualizado às HH:MM:SS\" / \"Updated at …\", GMT-3 like the other screens) instead of \"current usage · updates itself\".",
+      "commit": "d9fcb4878fe4e18212bf2defea89b1e774cc2608"
+     },
+     {
+      "text": "Menu icons: Status shows the gauge; the Operação group (tasks, backups, health, logs) shows a wrench.",
+      "commit": "99dfeeea8cc6afa439483ab40c50ef80cd53165a"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.3.1",
+  "date": "2026-11-23",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "**Rootless Podman:** `hub_update.py`, the install guard (`install.sh`, `hub-start.sh`, `dev.sh`) and `db-merge.sh` looked for the old `<project>-db` container with an untyped `docker inspect`, which also matches volumes (and, on Podman, name prefixes). With the leftover `<project>-db-data` volume, the zero-downtime update refused to run (\"still on two servers\") and a rerun of `install.sh` or a reboot (`hub-start.sh`) could stop the same way. They now inspect containers only. Measured on a RHEL-like server with rootless Podman: the hub swap had one lost check (~0.3 s) instead of the ~19 s stop of `dc up -d`.",
+      "commit": "cacd022c815caf68ce73539d72b1caf9f8c6420a"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Containers page (`/admin/runtime`): \"Host capacity\" shows the **measured usage** of the whole host (its `/proc`) split into system, platform and applications from each container's numbers, refreshed every 5 s; each segment's hover gives value / total (share); applications are magenta (green read as \"free\"); the runtime address moved to the hover of an \"i\" next to the title. When containers cannot be measured, the usage shows whole (\"In use, no per-container detail\"). Admission of new apps still uses the reserved limits.",
+      "commit": "cacd022c815caf68ce73539d72b1caf9f8c6420a"
+     },
+     {
+      "text": "App status labels follow status pages: Operational, Degraded (was \"Unstable\") and Outage (pt-BR: Operacional, Degradado, Indisponível).",
+      "commit": "cacd022c815caf68ce73539d72b1caf9f8c6420a"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.3.0",
+  "date": "2026-11-23",
+  "groups": [
+   {
+    "label": "Breaking change",
+    "items": [
+     {
+      "text": "**One Postgres only:** the hub's `hub` database now lives in the apps' server (`app-hub-app-db`); the compose no longer has `app-hub-db` and `APP_HUB_DB_PASSWORD` is no longer used. An existing install must move its hub database once with `scripts/db-merge.sh` (dump, restore into an empty target, row counts compared, old server kept stopped for rollback): see «Moving to the single Postgres» in `docs/ATUALIZACAO.md`. Until then `install.sh`, `hub-start.sh`, `dev.sh` and `hub_update.py` stop with that instruction instead of starting an empty hub.",
+      "commit": "679fbbbc8b0500fd0d436a1fd5eb906595d1f588"
+     },
+     {
+      "text": "New secrets `APP_HUB_APP_DB_PASSWORD_<APP>` (the sample apps' own roles): `install.sh --config-only --yes` on an existing `.prod.env` generates only what is missing.",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "Default roles are now three: `Administrador`, `Power User` (everything but managing users) and `User` (apps only; the former `Colaborador`). Existing installs keep their roles; SSO sign-ins fall back to `User`, then to the legacy `Colaborador`. `install.sh --entra-role` takes `User` (default), `\"Power User\"` or `Administrador`.",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "New sample app `automacoes`: `install.sh --config-only --yes` adds its secrets (`APP_HUB_APP_DB_PASSWORD_AUTOMACOES`, `HUB_INTERNAL_TOKEN_AUTOMACOES`); the next `dc up -d` recreates the hub once (new network and broker range, ~10 s).",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "Sessions: 24 h without use (was 30 min), renewed at most once per hour while browsing, 3 days after the login at most (was 12 h) - `HUB_SESSION_IDLE_MIN`, `HUB_SESSION_RENEW_MIN`, `HUB_SESSION_ABSOLUTE_HOURS`.",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "`HUB_PORT` moves from `app-hub-web` to the `app-hub-edge` edge: the first `up -d` of this version has a ~10 s stop. Your own proxies in front keep working unchanged (the target is the same port).",
+      "commit": "df5747c163e3eab51ab0d6bc7a2d256a089d8b9d"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Sample apps ask for half a CPU each (manifests, registry and compose `cpus: 0.5`).",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "Entra ID accounts have no \"Reset password\" (screen and API: 409) and no \"Change password\" in the account.",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "`admin/runtime`: host capacity on the left, runtime on the right; the \"limits above the host\" note is gone.",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "Home without the Inbox and Shortcuts widgets (the bell and the menu already reach both); saved layouts that had them still load.",
+      "commit": "85fe064914eafe6c34bae8697b1db44747d0984f"
+     },
+     {
+      "text": "`install.sh` with options but no `--yes` now asks for consent; without a terminal it requires `--yes`.",
+      "commit": "45e34347cc75d855c111f4bb838630e574a0158b"
+     },
+     {
+      "text": "The edge mounts `infra/edge` (Caddyfile + `plain.caddy`/`tls.caddy`) and `/certs`: the next full `up -d` recreates `app-hub-edge` once (a few seconds).",
+      "commit": "befdd5acf84131073fa47cac6670457c7c8c770d"
+     },
+     {
+      "text": "Deployments › Import package: the main flow is choose the `.hubapp` → preview → variables/secrets → environment → deploy. The button states its effect (\"Implantar em staging\" / \"Enviar para aprovação (produção)\"). The manifest validator moved, collapsed and empty (the example is only a placeholder), to the \"Pipeline e CI\" tab: the deployment always used the manifest inside the package. Empty `config` values are dropped (= keep the hub's value). Step-by-step manual import in `platform/docs/dev/guias/publicar.md` (and pointers in the other docs).",
+      "commit": "02c0e85376c217547c2aaa142b66d59f4d59cbd7"
+     },
+     {
+      "text": "Developer docs: the agent instructions (and the copy-prompt button) are served at `/dev/docs/AGENTS.md`, the app rules at `/dev/docs/AGENTS-app.md`; the old `agente.md`/`agents.md` answer 308.",
+      "commit": "94428c3578399508da28dd88a103544fc2188e9b"
+     },
+     {
+      "text": "SDK: `hub_sdk.realtime` renamed to `Channel`/`channel` with `start()`, `close()`, `notify()`, `messages()`. The Portuguese names (`Canal`, `canal`, `iniciar`, `fechar`, `avisar`, `mensagens`) still work as deprecated aliases (`DeprecationWarning`) and will be removed in the next minor release.",
+      "commit": "96c223e344bf595651c8d8dd353e5e85c7e1c8b9"
+     },
+     {
+      "text": "Code size rules (AGENTS.md \"Code size and clean code\"), enforced by `hub-check` in every project: ruff `C901` (complexity > 8), `PLR0912` (> 12 branches), `PLR0915` (> 20 statements), `PLR1702` (> 3 nested blocks, via explicit preview) and a file-size ratchet (no code file over 500 lines, `platform-py/size-baseline.json`). The whole codebase was refactored to fit, without behavior changes (page HTML, OpenAPI, MCP tools and SDK public API checked identical): routes are module-level routers with the shared state as a FastAPI dependency (no more routes as closures inside `mount_*`), long work in `*_jobs.py`, page rows in pure `*_view.py`; the shell JS files are split by responsibility (e.g. `hub-device-camera.js`, `hub-kit-mount.js`, `hub-nav.js`).",
+      "commit": "d0fc95fbebf4e547fe88829344ab063168043db7"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Signing in again after leaving sent the browser to `GET /logout` (\"Method Not Allowed\"): a POST that met an ended session no longer becomes `next`, and the login never returns to `/logout`.",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "Content inserted by the app kit (a partial answer, the page a modal form lands on) now keeps `data-hub-poll` going.",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "Checkboxes and radios inside `.form-field` were stretched to the whole row.",
+      "commit": "ed1f84cdc8f2c06bc0ed32ea7357864091234033"
+     },
+     {
+      "text": "Row hover in tables left a lighter strip under the actions column; the select arrow could render as two triangles.",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "Deep links of nested app routes (`/apps/<id>/veiculos/12/editar`) opened a 404 on reload or bookmark.",
+      "commit": "812372f13605657ae4b0c7ba93925f5a1bbab7ea"
+     },
+     {
+      "text": "Post/Redirect/Get inside the hub: a redirect answered to a fragment request now stays a fragment (it embedded the whole hub page in the app screen), and the address bar follows the app's redirects.",
+      "commit": "3202677063043a407c2db99486b3d9ab59307ee6"
+     },
+     {
+      "text": "The app name in the sidebar ignored the app's sidebar colors (white on a light sidebar); chart axis labels were cut (compact numbers now); the phone app-menu button has an accessible name.",
+      "commit": "3202677063043a407c2db99486b3d9ab59307ee6"
+     },
+     {
+      "text": "`hub-check --all` refreshes the hub copy embedded in the CLI environment before testing it (it was a month old).",
+      "commit": "3202677063043a407c2db99486b3d9ab59307ee6"
+     },
+     {
+      "text": "Login: the SSO button reads \"Microsoft SSO\".",
+      "commit": "4c3d9486bf3a49ba8901543c4c879fd03bd4b7a9"
+     },
+     {
+      "text": "English screens no longer leak Portuguese: /developers navigation, deploy/backup/runtime labels, the 403 page, the pager count, staging error pages and texts written by the shell JavaScript now have catalog pairs; a test renders every menu screen and every /developers page in English.",
+      "commit": "4f870e83a61fe8e68ad1740f4b9d3c04e1af5edf"
+     },
+     {
+      "text": "Row \"⋯\" menus open upwards when a panel with overflow would cut them (e.g. the last row of /admin/users).",
+      "commit": "4f870e83a61fe8e68ad1740f4b9d3c04e1af5edf"
+     },
+     {
+      "text": "Admin runtime: the host capacity bars no longer paint Platform and Applications in the same color; the engine caveats (\"Connected to…\", per-container usage, CPU limit) and the Docker/Podman chips, which only relabelled a read-only field, left the page (the caveat stays in `/api/ops/runtime`).",
+      "commit": "809222f5428206d7a32af108f1b750efab30f058"
+     },
+     {
+      "text": "Signing in with SSO never takes over a local account with admin permissions (e.g. the installer's admin with the same e-mail, even if linked before): the SSO login gets its own account with the default role and the person's name; admin only by assignment or by the Entra group mapping.",
+      "commit": "85fe064914eafe6c34bae8697b1db44747d0984f"
+     },
+     {
+      "text": "Status headline said \"All systems operational\" with an unstable app: it now follows the apps' states.",
+      "commit": "85fe064914eafe6c34bae8697b1db44747d0984f"
+     },
+     {
+      "text": "A new app deployed only to staging showed as `Unstable` in the catalog: the hub probed its production upstream, which does not exist yet. Production probes now start once the app has a production deployment.",
+      "commit": "b2dad55ac63d9ca5c7343b5ff55bfb2d057995f6"
+     },
+     {
+      "text": "The stack (\"i\") on the Applications cards is shown only to admins (`editar_configuracoes`); the version stays on every card.",
+      "commit": "b2dad55ac63d9ca5c7343b5ff55bfb2d057995f6"
+     },
+     {
+      "text": "Deploy on rootless Podman answering 502 after reporting success: the candidate is created as `<name>__new` and renamed, and Podman's DNS keeps the creation name. The candidate now gets its final name as a network alias; the first staging candidate no longer takes production's aliases (they split production traffic); and the deploy only routes to the final name once the hub reaches it by that name, else it fails with the cause (alias DNS).",
+      "commit": "d8150a90263da6e4435c654cbe3d2078f11d92a9"
+     },
+     {
+      "text": "Containers page on rootless Podman without cgroup delegation: the engine reported the user's whole cgroup for every container (same ~2 GiB and ~200 processes everywhere, above each one's limit); usage now shows as unavailable with the reason, and a warning says when the CPU limit is not enforced. The page shows the engine socket on the host (`HUB_CONTAINER_SOCKET_HOST`) instead of the path mounted inside the hub, local images without `docker.io/library/`, and limits above the host as overcommit instead of a negative free share.",
+      "commit": "809222f5428206d7a32af108f1b750efab30f058"
+     },
+     {
+      "text": "Install behind a corporate proxy: the sample bucket is created again (the temporary `mc` container inherited the engine's proxy and sent the internal call to it); a failure now shows how to create it by hand.",
+      "commit": "45f5f04d1dc43fa8da8461bc60f7d74e14089ed3"
+     },
+     {
+      "text": "`install.sh --doctor` without systemd: the proof build uses cgroupfs like the hub's own socket (it failed with `did not get container create message from subprocess: EOF`, a false negative).",
+      "commit": "983d92a245afb24de9a59a03e2f893ef5502e7af"
+     },
+     {
+      "text": "`--ca-file` with a whole system bundle (`Argument list too long` in the builds) is refused with a clear message.",
+      "commit": "4a0d5e54b708033dcc11e43635496b948aa46143"
+     },
+     {
+      "text": "The doctor names `--no-proxy <host>` when an internal mirror fails through the proxy.",
+      "commit": "4a0d5e54b708033dcc11e43635496b948aa46143"
+     },
+     {
+      "text": "An install rerun warns about `--port`/`--bind`/`--public-url`/`--project`/`--subnet`/`--no-demo-apps` that differ from the existing `.prod.env` (they were ignored silently).",
+      "commit": "4a0d5e54b708033dcc11e43635496b948aa46143"
+     },
+     {
+      "text": "Rootless Podman on a server whose administrator disabled the user manager (`user@.service` replaced, e.g. `ExecStart=/bin/true`): the install detects it and goes on without systemd (own socket, cron start) instead of asking for a `systemctl restart user@<uid>.service` that cannot help.",
+      "commit": "859a6dfdabcf598204fb709db315c35e45a52780"
+     },
+     {
+      "text": "Rootless Podman with `--no-systemd` on a systemd host whose user session has no bus (the administrator would not restart `user@<uid>.service`): the hub's own socket gets a `systemd-run` that starts aardvark-dns directly (`scripts/install/nosystemd/`), and the install's `docker`/`podman` commands go through that socket (`CONTAINER_HOST`), so builds no longer fail with `did not get container create message from subprocess: EOF`. The install's stop message offers `--no-systemd` when the administrator says no.",
+      "commit": "983d92a245afb24de9a59a03e2f893ef5502e7af"
+     },
+     {
+      "text": "`hub-start.sh` (cron `@reboot`) found no compose: cron's `PATH` lacks `~/.local/bin`, where `--get-compose` puts it.",
+      "commit": "983d92a245afb24de9a59a03e2f893ef5502e7af"
+     },
+     {
+      "text": "Login looped back to `/login` on an `http://` install other than localhost: `docker-compose.prod.yml` fixed the session cookie as Secure. It now reads `HUB_COOKIE_SECURE` from `.prod.env`, and `install.sh` writes `auto` for an `http://` URL (with a warning that it is for tests only).",
+      "commit": "4c3d9486bf3a49ba8901543c4c879fd03bd4b7a9"
+     },
+     {
+      "text": "Behind a corporate proxy, the hub's internal calls (apps, MinIO) followed the `HTTP_PROXY` docker injects into containers and failed at the proxy (\"Access Denied\"). See *Added* (hub.httpclients).",
+      "commit": "88418fe6e61babeced6b4fbadcef19543e8a667a"
+     },
+     {
+      "text": "`hub_update.py`: the `/data` backup now uses `--volumes-from`, so a host-folder `/data` is backed up too; the edge health probe also works over HTTPS (an update no longer rolls back on a TLS edge).",
+      "commit": "befdd5acf84131073fa47cac6670457c7c8c770d"
+     },
+     {
+      "text": "`install.sh`: the sample bucket loop no longer retries 60 times in silence (it shows the error and the likely cause once); the final message gives absolute paths; a rerun with an existing `.prod.env` asks nothing again.",
+      "commit": "45f5f04d1dc43fa8da8461bc60f7d74e14089ed3"
+     },
+     {
+      "text": "MCP OAuth: a dynamically registered client that did not finish the sign-in within one hour was deleted, and every later attempt with the cached `client_id` (mcp-remote, Claude, Copilot) failed with \"client_id desconhecido\"; unused registrations now last 30 days (still capped by the unused-client limit and the registration rate limits).",
+      "commit": "441416efc5375812201bcf7aac6ff7f165117327"
+     },
+     {
+      "text": "MCP OAuth: a client metadata document listing a private-use redirect scheme (GitHub Copilot desktop: `github-app://oauth/callback`) was refused whole; unsupported redirect URIs are now dropped and the usable loopback/HTTPS ones kept.",
+      "commit": "c42511620e767b09b77468a3b6bd0d6c4c6993eb"
+     },
+     {
+      "text": "SDK `openapi_of`: no more \"Duplicate Operation ID\" warnings in the app logs for page routes that answer several methods; duplicate operation ids among `/api/` routes now fail with the ids listed.",
+      "commit": "413fea27d385d496802edece177bf9d41402848c"
+     },
+     {
+      "text": "Backups: the database dump no longer carries privileges (`pg_dump --no-privileges`). It held production's grants (`ALTER DEFAULT PRIVILEGES FOR ROLE <app role>`), so a clone to staging (or a restore) failed with \"permission denied to change default privileges\" when the database admin is not a superuser. The backup role's grants are applied again on every backup.",
+      "commit": "d68dce07d7418320c9791ad79132f2a877f8c6c4"
+     },
+     {
+      "text": "Scheduled backups: the apps are backed up at the same time and every run copied its SQL to the same `/tmp/hub-role.sql` in the apps database container, so most apps failed each night (`HUB-WRONG-DB` or `No such file`). Each `psql -f` file (role, admin, restore) now has its own name.",
+      "commit": "7ba733b8dbcc0c4ed6e09f3d26dcad149f32c44b"
+     },
+     {
+      "text": "SDK: `openapi_of` missed routes added with `include_router` (FastAPI wraps them in one route); the apps no longer copy routes one by one.",
+      "commit": "812372f13605657ae4b0c7ba93925f5a1bbab7ea"
+     },
+     {
+      "text": "Sample apps (ativos, fornecedores, servicos): links and forms follow the public base from `x-hub-base` (`hub_sdk.render.public_base`; `Renderer.page` passes it as `base`) instead of a fixed `/apps/<id>`.",
+      "commit": "70463854cc78900972e4908ed53688ecea2800f0"
+     },
+     {
+      "text": "`dash-iso-proof.py`: the usage named `bind` (the command is `link`), and an unknown command silently ran `check`.",
+      "commit": "05120410c2e665e76480d6391560c513495eb783"
+     },
+     {
+      "text": "Containers page showed \"Em execução\" right after Stop: a container read already in flight when an action landed was served and cached (`rt.Engine` now drops it).",
+      "commit": "b497a85e4b4c5cfd6475ee33390f539cf7279bec"
+     },
+     {
+      "text": "Several replicas: `auth.json` was written after the cross-replica lock was released, so a concurrent update could be lost; the write now happens inside the lock.",
+      "commit": "f10e5cc970bc29499b04387dd01398f390d2298f"
+     },
+     {
+      "text": "`install.sh`: a `#` or `&` in the SharePoint folder broke the `sed` that writes `HUB_BACKUP_OFFSITE_URL`.",
+      "commit": "895db3a8170616697c678902729b143952de9c8b"
+     },
+     {
+      "text": "Blue/green rollout kept the replaced container's network aliases off the candidate: with upstreams that point to an alias (installer/compose names), the app answered 502 after the next hub restart.",
+      "commit": "68972a613d32e4d8364797b36c7038740168b602"
+     },
+     {
+      "text": "Storage broker: an upload whose input chunks were bigger than the upload blocks (e.g. SharePoint upload sessions) lost data and failed with \"O corpo terminou antes do tamanho declarado\".",
+      "commit": "92c3714166db856756a7de91527f306a057d86c9"
+     },
+     {
+      "text": "Containers page: a container whose image was removed (e.g. by `docker image prune`) blanked the whole page (\"Sem conexão\" for every app); it now falls back to the image name in the container config.",
+      "commit": "657c9d9a9519484332537285d606b3ac33998986"
+     },
+     {
+      "text": "`hub_update.py --build` built the code of the folder that created the container, not of the checkout running the script; updating from a new clone rebuilt the old code.",
+      "commit": "c72db1de6ea3871bbaeab11da5105c008bc92029"
+     },
+     {
+      "text": "Several replicas on the same volume (zero-downtime update, scaling): `ux.json` (preferences), `usage.json`, `analytics.json` and `metrics.json` were rewritten in full by each replica, and one would erase what the other had written. Writes now happen under a file lock: preferences are re-read before changing, and telemetry adds to the file only what the replica counted since the last write.",
+      "commit": "f10e5cc970bc29499b04387dd01398f390d2298f"
+     },
+     {
+      "text": "SQL broker: \"read and write\" connections discarded the write (always rollback, on all three databases) and reported success; they now commit. On SQL Server, statements with no rows back (`INSERT`, DDL) failed with \"Previous statement didn't produce any results\"; they now return an empty result.",
+      "commit": "222bc6042fe964552b392a1c0e3dd1021d850689"
+     },
+     {
+      "text": "Entra ID login for users still holding the temporary password (e.g. the first administrator) fell into the mandatory password change, and MCP over OAuth rejected the token; the SSO link now voids a temporary password that was never changed.",
+      "commit": "5cff8f8d65230e7eca04577c30ab7571f313009b"
+     },
+     {
+      "text": "`hub_update.py`: on Docker with containerd, `--build` failed at backup because the running image lost its reference when it received a new `latest`; it now gets the tag `<proj>-web:pre-update` beforehand (backup, rollback and return use the tag). The data-volume backup no longer fails when a file changes during the copy.",
+      "commit": "983d92a245afb24de9a59a03e2f893ef5502e7af"
+     },
+     {
+      "text": "Guided tour on the Home page (Início): Esc closes it with focus anywhere on the screen (before, only inside the tour), and there is a Close (Fechar) button (×); both remember the step to resume later.",
+      "commit": "b2dad55ac63d9ca5c7343b5ff55bfb2d057995f6"
+     },
+     {
+      "text": "MCP 2026-07-28: lists carry `ttlMs` and `cacheScope` (Claude Code refused `tools/list`); the SDK no longer loses the types of nested schemas when building tools from the app's OpenAPI.",
+      "commit": "4a0d5e54b708033dcc11e43635496b948aa46143"
+     },
+     {
+      "text": "Installing without the example apps (`HUB_APPS_JSON=./apps.empty.json`) brought the hub down at boot (`Aplicação desconhecida: ativos` (Unknown application: ativos)): initial variable loading now discards app bindings outside the catalog.",
+      "commit": "d164842bea194b7b2c4472dc00a2c6d2b0d53168"
+     },
+     {
+      "text": "`hub deploy`: the hub's refusal comes back with its reason (in the `error` field) - before, a large package only said `400`. `hub pack` refuses before sending anything over 20 MB and points to the largest files; the hub reports the size and the limit. Limit documented in the publishing guide.",
+      "commit": "809222f5428206d7a32af108f1b750efab30f058"
+     },
+     {
+      "text": "`hub check`: the `§3 página`/`§3 fragmento` conformance failure shows the status and the last exception from `.hub/check-app.log` (and, for `no such column`/`no such table`, the tip to delete `.hub/*.db`).",
+      "commit": "d164842bea194b7b2c4472dc00a2c6d2b0d53168"
+     },
+     {
+      "text": "Rootless Podman (RHEL/Rocky): apps start - tmpfs `/scratch` with `U` instead of `uid=`/`gid=` (refused by Podman); without the `cpu` controller delegated to the user, build and containers run without a CPU limit instead of every `RUN` failing; compose socket configurable (`HUB_CONTAINER_SOCKET_HOST`) and `install.sh` detects rootless Podman, warns about linger/CPU and records the socket; `HUB_BIND6` avoids the `[::1]` conflict with `--bind 0.0.0.0`; `install.sh --clone` uses the public repository. Guide in docs/IMPLANTACAO.md (rootless Podman section).",
+      "commit": "809222f5428206d7a32af108f1b750efab30f058"
+     },
+     {
+      "text": "`hub dev`: forwards WebSocket; uses the same internal token as the app (no 401 on `/_hub/*`); console in UTF-8.",
+      "commit": "5cff8f8d65230e7eca04577c30ab7571f313009b"
+     },
+     {
+      "text": "CLI templates: `uvicorn[standard]`; formatted even with a 32-character id; clear message for an outdated `openapi.json`. `hub check` shows the fix command for lint and formatting.",
+      "commit": "f028acb3235127b360811db30bd8c8e6e37d57d6"
+     },
+     {
+      "text": "Contract §13 aligned with §25 (WebSocket `connect-src`); backup scheduler test no longer depends on the clock.",
+      "commit": "6746d122e1f276487a05913e36d32f13c267b547"
+     }
+    ]
+   },
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Sample app **Automações** (`automacoes`): a small automation orchestrator - versioned Python packages (upload on the screen, through the API with an `app-api` token, or MCP), processes pinned to a package version, scheduled triggers (interval or daily, a single fire across processes) and runs (durable jobs, shown in Tasks) with the form generated from the package fields and validated on the server. Package code runs in a subprocess without the app's secrets. App admins = hub roles in `AUTOMACOES_ADMIN_ROLES` (default `Administrador,Power User`); others run and see their runs.",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "Conformance profile key `\"roles\"`: the hub roles of the suite's identity (for APIs restricted to a role).",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "Adapting an existing app: a new section in the agents' guide (`/dev/docs/AGENTS.md`) with the inventory, URLs, layout, identity tokens and a JavaScript → `data-hub-*` table; the \"Copy prompt\" now also covers adapting. Measured with a sample FastAPI + Jinja app adapted by a fresh agent: 31/36 checks before, 36/36 after.",
+      "commit": "3202677063043a407c2db99486b3d9ab59307ee6"
+     },
+     {
+      "text": "App kit: `<select data-hub-autosubmit>` (filter on change); `data-hub-confirm-title`, `-label` and `-danger` (the app's own wording and red button); a partial form (e.g. in a modal) that ends in a redirect closes the modal and shows the destination page.",
+      "commit": "3202677063043a407c2db99486b3d9ab59307ee6"
+     },
+     {
+      "text": "SDK: common sidebar icons (truck, wrench, user, users, calendar, list, box, tag, money, map, home, search, bell), the app's own SVG as `Markup` in `NavItem.icon`, and `AppInfo(help_card=False)`.",
+      "commit": "3202677063043a407c2db99486b3d9ab59307ee6"
+     },
+     {
+      "text": "`hub check`: every `/apps/<id>/…` link of the screens must open (page and fragment), and own colors (`--app-*`) need the dark theme (§29).",
+      "commit": "4f870e83a61fe8e68ad1740f4b9d3c04e1af5edf"
+     },
+     {
+      "text": "Page description behind an \"i\" next to the title: it opens a side panel (also for static notes, e.g. backups); the subtitle line under the title is gone. Status alerts stay on the page.",
+      "commit": "3202677063043a407c2db99486b3d9ab59307ee6"
+     },
+     {
+      "text": "Hub version in the header, small and right after the GitHub icon, for signed-in people (hidden on phones under 480 px and for anonymous visitors).",
+      "commit": "3202677063043a407c2db99486b3d9ab59307ee6"
+     },
+     {
+      "text": "Staging has its own URL: `/staging/apps/<id>/…` (production stays `/apps/<id>/…`). The path picks the environment for pages, fragments, the app API and WebSockets; `x-hub-base` and the app's redirects carry the prefix. The `hub_env` cookie (set at `/hub-env`) only sends `/apps/<id>` to the staging URL. A \"STAGING\" badge shows in the header while in staging.",
+      "commit": "4f870e83a61fe8e68ad1740f4b9d3c04e1af5edf"
+     },
+     {
+      "text": "Apps hidden from the catalog (Settings, \"Hidden from the catalog\"): only users with access to the app still see it; the others no longer find it under \"Other applications\".",
+      "commit": "85fe064914eafe6c34bae8697b1db44747d0984f"
+     },
+     {
+      "text": "Status page with a 12-month view (one bar per month). Daily availability is kept for 400 days in `uptime-daily.json` (the detailed metrics last 30 days).",
+      "commit": "85fe064914eafe6c34bae8697b1db44747d0984f"
+     },
+     {
+      "text": "`install.sh` without questions for sign-in with Microsoft: `--entra-tenant`, `--entra-client-id`, `--entra-client-secret-file` (secret to the vault), `--entra-domains`, `--entra-role`, `--local-login`; the end of the install prints the Redirect URI to register. `--trusted-proxy <CIDR>` for a reverse proxy in front (e.g. an existing Nginx with TLS, documented in `docs/REDE-CORPORATIVA.md`).",
+      "commit": "f3c379fc3cbfbe2123b959d3bec7454b79b5cb5d"
+     },
+     {
+      "text": "Per-app limits on the database role: `statement_timeout`, `idle_in_transaction_session_timeout` and `temp_file_limit` (`HUB_APP_DB_*`), applied when provisioning and refreshed on an already provisioned app. The Postgres keeps 30 connections for the hub (`superuser_reserved_connections`, `max_connections=200`).",
+      "commit": "693d9bf304098a008c775594aa10316677226429"
+     },
+     {
+      "text": "`install.sh` rerun: secrets added to `prod.env.example` in later versions are generated into the existing `.prod.env` (names shown, values never). The install notice says there is one Postgres.",
+      "commit": "eb16edd46d101695df57ad19e0cb8e6232e014bb"
+     },
+     {
+      "text": "Install on corporate networks (`docs/REDE-CORPORATIVA.md`): `install.sh --proxy`, `--no-proxy`, `--ca-file`, `--pypi-index`, `--registry-mirror`, `--apk-mirror`, `--goproxy` (also asked interactively), passed to every build (Dockerfiles of the hub, MinIO, sample apps and the `hub-cli` template take `IMAGE_PREFIX` and `EXTRA_CA_PEM`).",
+      "commit": "df5747c163e3eab51ab0d6bc7a2d256a089d8b9d"
+     },
+     {
+      "text": "`install.sh --doctor`: read-only diagnosis (network through the configured path only, TLS inspection with the certificate issuer, CA, mirrors, a build inside a container, disks, port, other projects on the engine); it is also step 0 of the install (`--skip-doctor`).",
+      "commit": "42d2cc814906dc4adfe21b1fd6318a5685989285"
+     },
+     {
+      "text": "`install.sh`: notice and consent before acting (`Continuar? (s/N)`; `--yes` = consent, required without a terminal).",
+      "commit": "45e34347cc75d855c111f4bb838630e574a0158b"
+     },
+     {
+      "text": "`install.sh`: disk choice (writable disks with free space; `--data-dir` for databases, hub data and MinIO files; `--engine-store` for the images on rootless Podman), HTTPS at the edge (`--tls-cert`/`--tls-key`, `tls.caddy`), rootless Podman with or without a systemd user session (`--no-systemd`, `--autostart cron|systemd|none`, `scripts/hub-start.sh`), and `.secrets/install-cmd.txt` with this install as one command.",
+      "commit": "21f1c9dbf3d0242e7c633596d15b26db91f2172c"
+     },
+     {
+      "text": "`hub.httpclients`: internal calls are always direct; external ones use `HUB_PROXY` (or `*_PROXY`) except for `HUB_NO_PROXY`, hosts without a dot and private addresses, and trust the corporate CA mounted at `/config/ca`. Apps built and run by the hub get the proxy, the CA and the mirrors (build args and container environment).",
+      "commit": "88418fe6e61babeced6b4fbadcef19543e8a667a"
+     },
+     {
+      "text": "`POST /api/ops/packages/preview` (multipart `package`, `X-Hub-Request: 1`, same permission and token action as the upload): reads only `manifest.json` from the package and returns id, name, version, new app or the current version per environment, and `requires` (names only). The Import tab shows it before deploying, with one field per `requires.variables`/`requires.secrets` (secrets as password fields) sent as `config`, like `hub deploy`.",
+      "commit": "02c0e85376c217547c2aaa142b66d59f4d59cbd7"
+     },
+     {
+      "text": "MCP and `/api/v1`: every remaining write action of the API (and the reads that go with them) as tools, with the same RBAC as the screens and a `confirm_token` round-trip for the destructive ones: users (delete, unlock; create and update now exposed, update counts as destructive), roles (create, update, delete, permissions, apps), access grants, variables (create, update, delete, rotate token/database password), settings, API tokens (list, revoke, delete), health services, SLOs, incidents, feature flags, analytics (retention, terms, key rotation), log stats, connections (create, update, delete, bindings, credential and storage-token rotation), container limits/apply/ logs/inspect, database provisioning, replicas, backup policy, clone/test, set-aside databases, maintenance release, and the personal Inbox read/archive and access requests. JSON bodies are validated against their Pydantic schema at the edge (400 naming the field); secrets are write-only and never come back.",
+      "commit": "dde4526ec53248f17c89d79fde6a2f163ac88c99"
+     },
+     {
+      "text": "MCP tool and API op `deployments_upload` (`POST /api/v1/deployments/upload-link?env=staging|producao[&commit=]`): returns a one-time upload link (`<public base>{mcp.path}/uploads/<ticket>`, 10 minutes, bound to who asked) and a ready `curl -F package=@…` command, so an agent behind Cloudflare Access can publish a `.hubapp`. The upload needs no session or bearer (the ticket is the credential, stored hashed, spent atomically), re-checks that the owner is active and still may upload packages (and the token's app scope), keeps the admin-network rule, is rate limited per IP and runs the same import as `POST /api/ops/packages` (`?wait=true` waits; production still waits for approval). `POST /api/v1/deployments` also accepts `?wait=true`.",
+      "commit": "c36d6eb6a71257177ba6d5363c93f858ca99e042"
+     },
+     {
+      "text": "GitHub icon in the global header (new tab, pt-BR/en label) pointing to `HUB_SOURCE_URL` (default `https://github.com/alvesmaia/application-hub`; empty or non-`https://` hides it).",
+      "commit": "edb67795f0fe9e2f4bf60bc4a777b9a8dd574f85"
+     },
+     {
+      "text": "`install.sh`: \"Revisar opções avançadas?\" with every optional setting (MinIO folder, audit anchor folder and webhook, off-site copy none/SharePoint/S3, Entra ID sign-in, admin CIDRs, proxy, telemetry, update notice, public docs, build CPUs); the recommended value is the default and Enter keeps it. `--config-only` only writes `.prod.env`; `HUB_OBJSTORE_DIR` puts the MinIO data on a host folder.",
+      "commit": "bd3d6a28f77b7833ba73d1f5024675e79c872245"
+     },
+     {
+      "text": "`install.sh`: optional SharePoint questions for the off-site backup copy (or `SP_*` + `SP_SECRET_FILE` without a terminal); creates the `backups-sharepoint` connection with `python -m hub.admin add-sharepoint` (secret via stdin into the vault) and sets `HUB_BACKUP_OFFSITE_URL`.",
+      "commit": "d4ce510d8c18dd4a47fdeb38d7968abf78d3722d"
+     },
+     {
+      "text": "Off-site backup copy to SharePoint: `HUB_BACKUP_OFFSITE_URL=sharepoint://<connection>/<folder>` sends each backup package through an existing SharePoint connection and reads it back checking the sha256.",
+      "commit": "92c3714166db856756a7de91527f306a057d86c9"
+     },
+     {
+      "text": "`platform-py/scripts/db-tests.sh`: tests for the SQL broker against real PostgreSQL, MySQL and SQL Server in disposable containers.",
+      "commit": "7150b90306e8b4c1a6bf1e8dc846a649ccabe28c"
+     },
+     {
+      "text": "Webhook audit anchor: `HUB_AUDIT_HEAD_URL` (+ `HUB_AUDIT_HEAD_TOKEN`) receives the signed audit head on each event, in the background; failures appear on the Audit screen.",
+      "commit": "88418fe6e61babeced6b4fbadcef19543e8a667a"
+     },
+     {
+      "text": "`hub check --full`: also runs the full contract suite (`platform/conformance`, bundled in the CLI wheel) against the app, using the `conformance.json` profile (`hub project create` generates one). A profile without `mutation` skips the idempotency/audit tests; `CONF_PROFILE` points to the profile.",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "SDK: `hub_sdk.realtime` (`canal`, `sse`): notification channel for SSE/WebSocket with `LISTEN`/`NOTIFY` across replicas; the \"Tempo real\" (Real time) guide now uses it instead of the copied file.",
+      "commit": "96c223e344bf595651c8d8dd353e5e85c7e1c8b9"
+     },
+     {
+      "text": "`hub check`: when the app is not ready, the message includes the last `/_hub/ready` response and explains the case of a 204 sent with a body (the server drops the response and the only sign was the timeout).",
+      "commit": "45f5f04d1dc43fa8da8461bc60f7d74e14089ed3"
+     },
+     {
+      "text": "Single sign-out with Entra ID: signing out of a session opened through Entra also ends the Microsoft session and returns to `/login` (register `<HUB_PUBLIC_URL>/login` as the app's redirect URI).",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "Entra ID client secret in the vault: `python -m hub.admin set-entra-secret` (reads standard input by default); without `HUB_ENTRA_CLIENT_SECRET(_FILE)`, the hub reads it from the vault.",
+      "commit": "d4ce510d8c18dd4a47fdeb38d7968abf78d3722d"
+     },
+     {
+      "text": "Per-user usage (Settings › Per-user usage (Configurações › Uso por usuário), `/admin/usage`): opens, navigations, actions, active days and last access per user and per app, with period/user/app filters and CSV. Collected at the gateway, requires nothing from the apps; on by default (`HUB_USAGE=0` turns it off), same retention as analytics. API `GET /api/v1/usage` (`usage_query`, also in MCP); access with \"Edit settings\" (Editar configurações) or \"View audit\" (Ver auditoria).",
+      "commit": "85fe064914eafe6c34bae8697b1db44747d0984f"
+     },
+     {
+      "text": "`install.sh`: interactive mode (no options, in a terminal) - asks for admin, port, bind, public URL, project, network range and example apps, with the default in brackets, shows a summary and asks for confirmation; `--yes` keeps the non-interactive mode for CI. `--get-compose` downloads the official docker-compose (fixed version, sha256 checked) into `~/.local/bin`, for RHEL/Rocky without root.",
+      "commit": "45e34347cc75d855c111f4bb838630e574a0158b"
+     },
+     {
+      "text": "Declarative real time via SSE: `data-hub-sse` (same message format as `data-hub-ws`, fallback polling, no app JavaScript); \"Real time\" guide with a full channel example (SSE, WebSocket, `LISTEN`/`NOTIFY`).",
+      "commit": "45f5f04d1dc43fa8da8461bc60f7d74e14089ed3"
+     },
+     {
+      "text": "Documentation: agent index at `/dev/llms.txt` and `/llms.txt`; CLI, SDK and Contract indexes with a summary and a link to the full text; animated active rail in \"On this page\" (Nesta página); hand tests with `curl` in the \"First app\" guide (Primeiro app).",
+      "commit": "3202677063043a407c2db99486b3d9ab59307ee6"
+     },
+     {
+      "text": "Zero-downtime update: edge `app-hub-edge` (Caddy) on `HUB_PORT`, `scripts/hub_update.py` (backup, copy with the new version, swap, observation and automatic rollback; `--rollback`), `/readyz` that checks the database and data, optional new-version notice on the Health page (Saúde) (`HUB_UPDATE_CHECK=1`). Tested under load: 0 lost requests.",
+      "commit": "3202677063043a407c2db99486b3d9ab59307ee6"
+     }
+    ]
+   },
+   {
+    "label": "Security",
+    "items": [
+     {
+      "text": "The sample apps no longer connect as the superuser `hub`: each has its own role, owner of its database (`app-hub-db-roles` job, `python -m hub.admin demo-db-roles`; an existing install's tables are handed over), and the hub moves the seeded superuser `DATABASE_URL_<APP>` variables to the role at boot.",
+      "commit": "213ffbbf8ca1e62fa54194a037c2d210e57d029b"
+     },
+     {
+      "text": "The hub revokes `PUBLIC` access to its own database at boot, and app backups, restores and staging clones refuse the `hub` database.",
+      "commit": "d68dce07d7418320c9791ad79132f2a877f8c6c4"
+     }
+    ]
+   },
+   {
+    "label": "Docs",
+    "items": [
+     {
+      "text": "Codebase in English: comments, docstrings, CLI help/prompts/output, app templates (`hub project create`) and documentation. The main README is now English; Portuguese in `README.pt-BR.md`. UI texts stay translated (pt-BR/en/es) through the i18n catalogs.",
+      "commit": "72ba277ebf59d63da0f794ee4928887b26e14677"
+     }
+    ]
+   },
+   {
+    "label": "Validation",
+    "items": [
+     {
+      "text": "Heavy validation after the refactor (15/10/2026, isolated instance): full E2E 148 passed; full ui-sweep (1,918 visits) with no finding; DR, zero downtime and chaos OK (state database restart: hub back in 1.2 s).",
+      "commit": "68972a613d32e4d8364797b36c7038740168b602"
+     },
+     {
+      "text": "Load (13/10/2026): 1 hub container = 200 simultaneous users; 2 containers behind the edge = 300 (`docs/IMPLANTACAO.md`). `uvicorn --workers` is not supported (internal broker port).",
+      "commit": "45f5f04d1dc43fa8da8461bc60f7d74e14089ed3"
+     },
+     {
+      "text": "MCP login via real Entra ID (13/10/2026): owner's tenant, Claude Code and GitHub Copilot CLI authenticated through the browser (hub OAuth 2.1 with SSO session); tokens with `mcp api:write` scopes recorded in the audit log.",
+      "commit": "f3c379fc3cbfbe2123b959d3bec7454b79b5cb5d"
+     }
+    ]
+   },
+   {
+    "label": "Removal",
+    "items": [
+     {
+      "text": "Spanish (`es`) language: the hub and the SDK stay in pt-BR and English. Anyone with `es` saved or a Spanish browser now sees English; `PUT /api/me/prefs` with `lang: \"es\"` returns 400.",
+      "commit": "d2e74a430c9abf8a397dd3e96989d805a7d5e76e"
+     },
+     {
+      "text": "Remnants of the previous stack: parity tool (`platform-py/parity`), copies of the old apps in `platform/demo-apps` (only `assets/demo.css` and the JS tests' jsdom remain), non-Python SDK examples in the Contract and in the guides; the tests' E2E and `hub pack` now use the `app-hub` stack and the Python CLI. Python only.",
+      "commit": "4f870e83a61fe8e68ad1740f4b9d3c04e1af5edf"
+     },
+     {
+      "text": "In-Hub approval of agent actions in the Inbox (`destructive_actions = \"approve_in_hub\"`, page `/account/agent-approval/{id}`): the default becomes `confirm` - the first destructive MCP call returns a `confirm_token` and the second one executes; the AI client is the one that confirms with the person. `approve_in_hub` in configuration is now refused at startup (use `confirm` or `deny`). Old agent requests disappear from the Inbox.",
+      "commit": "dde4526ec53248f17c89d79fde6a2f163ac88c99"
+     },
+     {
+      "text": "`docs/migracao/` (migration history).",
+      "commit": "b44c030d4bb484dbc74111d10411c48b2eeeeae0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.2.0",
+  "date": "2026-10-09",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Dashboard kit (lightweight BI): SQL connections in Connections (Conexões) - PostgreSQL, MySQL/MariaDB and SQL Server (password in the vault, read-only by default, row/time limits, test) - and app queries through the broker (`POST /_hub/sql/{conexão}/query`, audit without data)."
+     },
+     {
+      "text": "SDK: `hub_sdk.sql` (broker in the hub, `.hub/connections.toml` in dev, `from_engine`) and `hub_sdk.dashboards` (datasets with cache, filters, KPIs, SVG line/area/bar/pie/donut charts, table, CSV/XLSX export); extra `hub-sdk[dashboards]`."
+     },
+     {
+      "text": "CLI: `hub project create --template dashboard` (or `--with dashboards`); `hub dev` prepares local SQL connections with sample data. Guide `platform/docs/DASHBOARDS.md`; contract §22.1."
+     },
+     {
+      "text": "Developer portal at `/developers`: Getting started, CLI, SDK, Guides and Contract, built from versioned Markdown (server-side rendering, anchors, copy code, filter, raw Markdown at `/dev/docs/*.md`); generated CLI and SDK references (`python -m hub.ops.devdocs`); \"Copy prompt\" (Copiar prompt) button (`data-hub-copy-prompt`) per language."
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "`hub`, `hub_sdk` and `hub-cli` unified at 0.2.0 (CLI templates pin `hub-sdk==0.2.0`)."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "version": "0.1.0",
+  "date": "2026-10-08",
+  "groups": [
+   {
+    "label": "Platform",
+    "items": [
+     {
+      "text": "Global shell (header + menu) that never goes away; apps composed on the same origin, without iframes and without app-owned JavaScript (`data-hub-*` behaviors, `hub-safe.js` sanitizer, per-page CSP, Trusted Types)."
+     },
+     {
+      "text": "Gateway `/apps/{id}/…` and `/_frag/{id}/…`, signed identity for apps (`x-hub-user`), public base (`x-hub-base`), WebSocket through the gateway, mandatory readiness at `/{app}/_hub/ready`."
+     },
+     {
+      "text": "Local login with a password policy, sessions, role-based access control (RBAC), personal scoped tokens; single sign-on with Microsoft Entra ID (OIDC + PKCE, group/role mapping)."
+     },
+     {
+      "text": "Administration: users and roles, variables and connections (SharePoint/S3 through the broker - credentials never in HTML/API/logs), chained audit with a signed external anchor, vault with master key and rotation."
+     },
+     {
+      "text": "Operations: deployments via `.hubapp` packages with image build, blue/green, staging, container supervisor, backups with least-privilege credentials and restore, \"Provision storage\" (Provisionar armazenamento)."
+     },
+     {
+      "text": "Inbox (approvals, access requests), federated search, Home, onboarding, usage analytics (MAU), health, SLOs, logs and observability (OTLP, profile with OTel Collector + Jaeger)."
+     },
+     {
+      "text": "Public API `/api/v1` (OpenAPI 3.1, `/api/docs`) and MCP `/mcp` with OAuth 2.1 (own authorization server), generated from a single operations table."
+     },
+     {
+      "text": "i18n pt-BR / en / es; Alvesmaia visual identity (light + dark), PWA, device features (barcode/QR reading with ZXing, offline queue, printing)."
+     },
+     {
+      "text": "Developer kit: `hub-cli` (`hub new|dev|check|pack|mcp|deploy`) and the Python SDK `hub_sdk`, served by the hub itself at `/dev/cli/simple/`."
+     }
+    ]
+   },
+   {
+    "label": "Sample apps",
+    "items": [
+     {
+      "text": "`ativos` (Asset Management), `fornecedores` (Supplier Network), `servicos` (Service Center), `coletor` (data collection by camera/reader)."
+     }
+    ]
+   },
+   {
+    "label": "Distribution",
+    "items": [
+     {
+      "text": "Apache-2.0 license (`LICENSE`, `NOTICE`), trademark policy (`TRADEMARKS.md`)."
+     },
+     {
+      "text": "From-scratch install with `platform-py/scripts/install.sh` (generates secrets, builds everything from source, creates the first administrator); project/port/network names configurable for multiple instances on the same host."
+     },
+     {
+      "text": "Manual image workflow on GHCR + `docker-compose.ghcr.yml`."
+     }
+    ]
+   }
+  ]
+ }
+]
