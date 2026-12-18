@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-18
+
 ### Added
 - Settings › Appearance (first tab): platform name, subtitle, logo (wide logos allowed), favicon, header color, brand
   color (the whole palette follows it), sidebar color and selected item, collapse button icon and color, font (preset

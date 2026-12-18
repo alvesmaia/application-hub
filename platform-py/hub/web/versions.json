@@ -1,5 +1,62 @@
 [
  {
+  "version": "0.41.0",
+  "date": "2026-12-18",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Settings › Appearance (first tab): platform name, subtitle, logo (wide logos allowed), favicon, header color, brand color (the whole palette follows it), sidebar color and selected item, collapse button icon and color, font (preset or custom family) and font file, with a live preview and a \"Code\" box (`key: value` per line) to paste a whole look. The theme reaches the developer portal and the apps' shell; apps that declare their own `--app-*` tokens keep them.",
+      "commit": "bdd4910b87e66f5e43c1fc5149d9b7afcb042ad4"
+     },
+     {
+      "text": "Brand files are served at `/assets/brand/{logo|favicon|font}` (type checked by content, sandboxed SVG).",
+      "commit": "bdd4910b87e66f5e43c1fc5149d9b7afcb042ad4"
+     },
+     {
+      "text": "Governance › Versions: what changed in each version (from this CHANGELOG), each item linked to its commit, the installed version marked and, with `HUB_UPDATE_CHECK=1`, the newer releases and their notes on top.",
+      "commit": "31aceaa9c8ef7b2d90e5f80b0e0fe0150702b0f8"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Settings: \"General\" is now \"Language and region\". In-page tab keys are English (`?tab=appearance`, `language`, `applications`, `security`, `usage`, `observability`, `pre-restore`, `history`); the old keys still work.",
+      "commit": "bdd4910b87e66f5e43c1fc5149d9b7afcb042ad4"
+     },
+     {
+      "text": "Hub CSS no longer hard-codes the default blue: accent fills come from tokens.",
+      "commit": "bdd4910b87e66f5e43c1fc5149d9b7afcb042ad4"
+     },
+     {
+      "text": "Page header: the section name above the title is gone, and the title itself opens the page's info panel (the \"i\" beside it is gone; the small \"i\" inside sections lost its circle). The header has no bottom border.",
+      "commit": "ca5930e245b6e497ba399b0e9758202edb4e8ae2"
+     },
+     {
+      "text": "Tables never wrap: long text ends in \"…\" with the full value on hover, and columns fit the width (no horizontal scrollbar on desktop).",
+      "commit": "ca5930e245b6e497ba399b0e9758202edb4e8ae2"
+     },
+     {
+      "text": "Developer portal (`/developers` and its pages): English in every language, like the hub screens - sidebar, breadcrumbs, \"On this page\", \"Copy prompt\", page titles, the agent prompt and `/dev/llms.txt`. URLs stay the same.",
+      "commit": "9ac046edd2d0c68e668faaf6018486bfff2fc1c2"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Styled file inputs inside tabs that are closed when the page opens.",
+      "commit": "bdd4910b87e66f5e43c1fc5149d9b7afcb042ad4"
+     }
+    ]
+   }
+  ]
+ },
+ {
   "version": "0.40.6",
   "date": "2026-12-18",
   "groups": [
