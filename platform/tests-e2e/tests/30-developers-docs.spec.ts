@@ -20,10 +20,10 @@ const copied = (page: import('@playwright/test').Page) => page.evaluate(() => (w
 test('developers: navegação, âncoras, filtro e Markdown cru @core', async ({ page }) => {
   await page.goto('/developers');
   const nav = page.locator('nav.dev-nav');
-  await expect(nav.locator('a[aria-current="page"]').first()).toHaveText(/Visão geral/);
-  for (const [label, url, heading] of [['Publicar', '/developers/cli/hub-deploy', 'Publicar'], ['Banco de dados', '/developers/sdk/hub-sdk-db', 'Banco de dados'],
-    ['Primeiro app', '/developers/guias/primeiro-app', 'First app'], ['14. Manifest', '/developers/contrato/14-manifest', 'Manifest'],
-    ['Instruções para agentes', '/developers/agente', 'Instructions for agents']] as const) {
+  await expect(nav.locator('a[aria-current="page"]').first()).toHaveText(/Overview/);
+  for (const [label, url, heading] of [['Deploy', '/developers/cli/hub-deploy', 'Deploy'], ['Database', '/developers/sdk/hub-sdk-db', 'Database'],
+    ['First app', '/developers/guias/primeiro-app', 'First app'], ['14. Manifest', '/developers/contrato/14-manifest', 'Manifest'],
+    ['Agent instructions', '/developers/agente', 'Instructions for agents']] as const) {
     await nav.locator('[data-dev-nav-filter]').fill(label);
     await nav.getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${url}$`));
@@ -31,9 +31,9 @@ test('developers: navegação, âncoras, filtro e Markdown cru @core', async ({ 
     await expect(page.locator('.dev-crumbs [aria-current="page"]')).toHaveText(label);
   }
   await page.goto('/developers/cli');
-  await page.locator('.dev-doc a', { hasText: 'Publicar' }).click(); // each command is a page
+  await page.locator('.dev-doc a', { hasText: 'Deploy' }).click(); // each command is a page
   await expect(page).toHaveURL(/\/developers\/cli\/hub-deploy$/);
-  await expect(page.locator('.dev-doc h1')).toHaveText('Publicar');
+  await expect(page.locator('.dev-doc h1')).toHaveText('Deploy');
   await page.goto('/developers/cli');
   await expect(page.locator('[data-dev-raw]')).toHaveCount(0);
   await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', '/dev/docs/cli.md');
@@ -43,8 +43,8 @@ test('developers: navegação, âncoras, filtro e Markdown cru @core', async ({ 
   await expect(page.locator('[data-dev-nav-filter]')).toBeFocused();
   await page.keyboard.type('zzzz-nada');
   await expect(page.locator('[data-dev-nav-empty]')).toBeVisible();
-  await page.locator('[data-dev-nav-filter]').fill('banco');
-  await expect(page.getByRole('link', { name: 'Banco: SQLite e Postgres' })).toBeVisible();
+  await page.locator('[data-dev-nav-filter]').fill('database');
+  await expect(page.getByRole('link', { name: 'Database: SQLite and Postgres' })).toBeVisible();
   await expect(page.locator('nav.dev-nav').getByRole('link', { name: 'SDK', exact: true })).toBeHidden();
   const raw = await page.request.get('/dev/docs/cli.md');
   expect(raw.headers()['content-type']).toContain('text/markdown');
@@ -71,15 +71,15 @@ test('developers: Copiar prompt e copiar bloco de código @core', async ({ page 
   await expect(box.getByRole('img', { name: 'Claude Code' })).toBeVisible();
   for (const n of ['OpenAI Codex', 'GitHub Copilot', 'Cursor', 'OpenCode']) await expect(box.getByRole('img', { name: n })).toBeVisible();
   await expect(box.locator('textarea')).toBeHidden();
-  const btn = box.getByRole('button', { name: 'Copiar prompt' });
+  const btn = box.getByRole('button', { name: 'Copy prompt' });
   await btn.click();
-  await expect(box.getByRole('button', { name: 'Prompt copiado' })).toBeVisible();
-  await expect(box.locator('[data-hub-copy-prompt-status]')).toHaveText('Prompt copiado');
+  await expect(box.getByRole('button', { name: 'Prompt copied' })).toBeVisible();
+  await expect(box.locator('[data-hub-copy-prompt-status]')).toHaveText('Prompt copied');
   const full = (await copied(page))[0];
-  expect(full).toMatch(/^Siga as instruções em http\S*\/dev\/docs\/AGENTS.md para criar e publicar um app neste Application Hub \(ou adequar um app existente, mantendo páginas, URLs, layout, design e comportamento\)\. Se o endereço não abrir, instale o CLI \(uv tool install hub-cli --index http\S*\/dev\/cli\/simple\/\) e rode hub docs --hub http\S*: o guia fica em \.hub\/docs\/AGENTS\.md\.$/);
+  expect(full).toMatch(/^Follow the instructions at http\S*\/dev\/docs\/AGENTS.md to create and publish an app on this Application Hub \(or adapt an existing app, keeping its pages, URLs, layout, design and behavior\)\. If the address does not open, install the CLI \(uv tool install hub-cli --index http\S*\/dev\/cli\/simple\/\) and run hub docs --hub http\S*: the guide is saved in \.hub\/docs\/AGENTS\.md\.$/);
   await page.screenshot({ path: path.join(SHOTS, 'docs-comecar-copiado.png') });
-  await expect(box.getByRole('button', { name: 'Copiar prompt' })).toBeVisible({ timeout: 4000 });
-  await page.locator('.dev-code').first().getByRole('button', { name: 'Copiar' }).click();
+  await expect(box.getByRole('button', { name: 'Copy prompt' })).toBeVisible({ timeout: 4000 });
+  await page.locator('.dev-code').first().getByRole('button', { name: 'Copy' }).click();
   expect((await copied(page))[1]).toContain('uv tool install hub-cli');
 });
 
@@ -99,7 +99,7 @@ test('developers: com sessão, layout próprio sem a barra lateral do hub @core'
   await page.goto('/developers/cli');
   await expect(page.locator('.platform-rail')).toHaveCount(0);
   await expect(page.locator('.hub-user-menu')).toHaveCount(0);
-  await expect(page.locator('.platform-header').getByRole('link', { name: 'Voltar ao início' })).toHaveAttribute('href', '/');
+  await expect(page.locator('.platform-header').getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
 });
 
 test('developers: capturas claro/escuro', async ({ page }) => {
@@ -122,11 +122,11 @@ test.describe('documentação pública (sem sessão)', () => {
     expect(r?.status()).toBe(200);
     await expect(page.locator('.platform-rail')).toHaveCount(0);
     await expect(page.locator('.hub-user-menu')).toHaveCount(0);
-    await expect(page.locator('.platform-header').getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', /\/login\?next=/);
+    await expect(page.locator('.platform-header').getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', /\/login\?next=/);
     await expect(page.getByRole('link', { name: 'My account › Access' }).first()).toHaveAttribute('href', /\/account\/access$/);
     await expect(page.locator('.dev-code .hl-nb, .dev-code [class^="hl-"]').first()).toBeVisible();
     await page.locator('[data-hub-copy-prompt-button]').click();
-    await expect(page.locator('[data-hub-copy-prompt-button]')).toContainText('Prompt copiado');
+    await expect(page.locator('[data-hub-copy-prompt-button]')).toContainText('Prompt copied');
     expect((await copied(page))[0]).toMatch(/\/dev\/docs\/AGENTS.md/);
     const md = await page.request.get('/dev/docs/AGENTS.md');
     expect(md.status()).toBe(200);

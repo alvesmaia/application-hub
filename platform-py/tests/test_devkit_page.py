@@ -91,7 +91,7 @@ def test_developers_page_and_docs(hub: TestClient) -> None:
     assert "hub-cli 0.2.0" not in r.text and "python-fastapi" in r.text
     assert (
         "data-hub-copy-prompt" in r.text
-        and "Siga as instruções em http://testserver/dev/docs/AGENTS.md" in r.text
+        and "Follow the instructions at http://testserver/dev/docs/AGENTS.md" in r.text
     )
     # an agent whose web fetch refuses an internal host still gets the guide, through the CLI
     assert "hub docs --hub http://testserver" in r.text
@@ -119,11 +119,9 @@ def test_developers_sections(hub: TestClient, slug: str) -> None:
 
 def test_developers_languages(hub: TestClient) -> None:
     en = hub.get("/developers", headers={"accept-language": "en"}).text
-    assert (
-        "Copy prompt" in en
-        and "Follow the instructions at" in en
-        and "This documentation is in Portuguese" in en
-    )
+    # the docs are English for every language: no "this documentation is in Portuguese" note
+    assert "Copy prompt" in en and "Follow the instructions at" in en
+    assert "This documentation is in Portuguese" not in en
     es = hub.get("/developers/cli/hub-dev", headers={"accept-language": "es"}).text  # `es` dropped: now en
     assert "Guides" in es and ">Copy<" in es
 
@@ -214,7 +212,7 @@ def test_developers_menu_entry_follows_the_old_rail_rule() -> None:
 def test_signed_in_docs_keep_the_account_theme(hub: TestClient) -> None:
     """Standalone layout, but a signed-in reader keeps the theme of their account (default light);
     visitors follow the system (`auto`)."""
-    assert '<html lang="pt-BR" data-theme="light"' in hub.get("/developers").text
+    assert '<html lang="en" data-theme="light"' in hub.get("/developers").text  # portal: English everywhere
     assert 'data-theme="auto"' in TestClient(hub.app).get("/developers").text
 
 

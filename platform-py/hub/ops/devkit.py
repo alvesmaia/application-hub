@@ -167,9 +167,9 @@ async def doc_file(request: Request, doc: str) -> Response:
 async def llms(request: Request) -> Response:
     """Index for agents (llmstxt.org): the raw Markdown of each page, with the literal code."""
     base = _kit(request).public_url(request)
-    lines = ["# Application Hub - documentação para desenvolvedores", ""]
+    lines = ["# Application Hub - developer documentation", ""]
     lines += [
-        "> Leia os arquivos .md abaixo: trazem o texto e o código completos (um resumo do HTML perde código).",
+        "> Read the .md files below: they carry the full text and code (a summary of the HTML loses code).",
         "",
     ]
     lines += [f"- [{d.title}]({base}/dev/docs/{d.raw}.md)" for d in devdocs.all_docs() if not d.part]
@@ -182,8 +182,9 @@ async def _page(request: Request, slug: str) -> Response:
     text = devdocs.source(doc, base) if doc else None
     if doc is None or text is None:
         return PlainTextResponse("não encontrado", status_code=404)
-    lang = getattr(request.state, "lang", "pt-BR")
-    html, toc = devdocs.render_md(text, (tr("Copiar", lang), tr("Copiado", lang)))
+    # the portal is English in every language, like the admin screens (task 251): chrome, titles and <html lang>
+    request.state.lang = "en"
+    html, toc = devdocs.render_md(text, (tr("Copiar", "en"), tr("Copiado", "en")))
     ctx: dict[str, Any] = {
         "doc": doc,
         "doc_html": html,
@@ -194,10 +195,9 @@ async def _page(request: Request, slug: str) -> Response:
         "base_tpl": "public_base.html",
         "signed_in": bool(getattr(request.state, "user", None)),
         "raw_url": f"/dev/docs/{doc.raw}.md",
-        "prompt": devdocs.prompt(lang, base) if doc.slug == "" else "",
+        "prompt": devdocs.prompt(base) if doc.slug == "" else "",
         "agents": devdocs.AGENTS,
         "updated": devdocs.updated(doc),
-        "lang_note": lang != "pt-BR",
     }
     return _kit(request).render(request, "developers.html", "Developers",
                                 "Documentação para criar, testar e publicar apps da plataforma.",

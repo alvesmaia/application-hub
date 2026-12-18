@@ -24,6 +24,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
   "i" beside it is gone; the small "i" inside sections lost its circle). The header has no bottom border.
 - Tables never wrap: long text ends in "…" with the full value on hover, and columns fit the width (no horizontal
   scrollbar on desktop).
+- Developer portal (`/developers` and its pages): English in every language, like the hub screens - sidebar,
+  breadcrumbs, "On this page", "Copy prompt", page titles, the agent prompt and `/dev/llms.txt`. URLs stay the same.
 
 ### Fixed
 - Styled file inputs inside tabs that are closed when the page opens.
