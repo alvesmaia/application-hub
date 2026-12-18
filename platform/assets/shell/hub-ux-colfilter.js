@@ -258,22 +258,27 @@
   }
   // ---- Tables without sideways scroll (>=768px; cells cut with "…" in hub.css) ----
   // An auto-layout table gets proportional column widths once: natural width of each header clamped to
-  // 48-360px (64px when the column holds a row menu), as %, then a fixed layout at 100%. A table with a
-  // fixed layout of its own is refitted only if it still overflows. A cut cell shows its full text as a
-  // tooltip. Runs once per page (this file is loaded twice on app pages).
+  // 48-360px (64px when the column holds a row menu), as %, then a fixed layout at 100%. A column of
+  // action buttons keeps its natural width in px (a button is never cut). A table with a fixed layout of
+  // its own is refitted only if it still overflows. A cut cell gets its full text as a tooltip right away
+  // (and on hover, for rows added later). Runs once per page (this file is loaded twice on app pages).
   const TABLES = ':is(.data-table,.app2-table,.app3-table)';
   const overflows = (t) => t.offsetWidth > t.parentElement.clientWidth + 1;
   const skipFit = (t) => t.closest('.dev-doc') || !t.getClientRects().length || (getComputedStyle(t).tableLayout === 'fixed' && !overflows(t));
+  const ACTS = '.ops-actions,.row-actions,.acct-actions,.ops-ct-actions,.col-act';
+  const hintCut = (c) => { if (!c.title && c.scrollWidth > c.clientWidth + 1) c.title = c.textContent.trim().replace(/\s+/g, ' '); };
   function fitTable(t) {
     const heads = [...(t.tHead?.rows[0]?.cells || [])];
     if (!heads.length || heads.some((h) => h.colSpan > 1)) return;
-    const menu = (i) => t.querySelector(`tbody td:nth-child(${i + 1}) :is(details,[popover])`);
-    const nat = heads.map((h, i) => Math.min(Math.max(h.offsetWidth, menu(i) ? 64 : 48), 360));
-    const sum = nat.reduce((a, b) => a + b, 0);
+    const cell = (i, sel) => t.querySelector(`tbody td:nth-child(${i + 1}):is(${sel}), tbody td:nth-child(${i + 1}) :is(${sel})`)?.closest('td');
+    const acts = heads.map((_, i) => cell(i, ACTS)?.offsetWidth || 0);
+    const nat = heads.map((h, i) => (acts[i] ? 0 : Math.min(Math.max(h.offsetWidth, cell(i, 'details,[popover]') ? 64 : 48), 360)));
+    const sum = nat.reduce((a, b) => a + b, 0) || 1;
     t.dataset.hubFit = '1';
-    heads.forEach((h, i) => { h.style.width = `${(nat[i] / sum) * 100}%`; });
+    heads.forEach((h, i) => { h.style.width = acts[i] ? `${acts[i]}px` : `${(nat[i] / sum) * 100}%`; });
     t.style.tableLayout = 'fixed';
     t.style.width = '100%';
+    t.querySelectorAll('th, td').forEach(hintCut);
   }
   function fitTables() {
     if (innerWidth < 768) return;

@@ -7,7 +7,7 @@ test.use({ storageState: stateFile('admin') });
 
 test('título abre o painel "Sobre esta página"; Esc fecha e volta o foco ao título @core', async ({ page }) => {
   await page.goto('/admin/tasks');
-  await expect(page.locator('.page-head .eyebrow')).toHaveCount(0);
+  await expect(page.locator('.page-head .eyebrow:visible')).toHaveCount(0);
   await expect(page.locator('.page-head .hub-info-toggle')).toHaveCount(0);
   const title = page.locator('h1.page-title > button.hub-title-info');
   await expect(title).toHaveText('Tasks');

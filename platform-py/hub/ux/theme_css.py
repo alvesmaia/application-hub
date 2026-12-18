@@ -26,7 +26,8 @@ def ink_on(hex_color: str) -> str:
     rgb = [int(hex_color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
     lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
     lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
-    return _DARK_INK if lum > 0.4 else "#ffffff"
+    # 0.21: where white and the dark ink give the same contrast; above it the dark ink reads better
+    return _DARK_INK if lum > 0.21 else "#ffffff"
 
 
 def _mix(color: str, pct: int, other: str = "transparent") -> str:

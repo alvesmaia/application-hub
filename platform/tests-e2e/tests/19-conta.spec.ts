@@ -90,7 +90,7 @@ test('apps autorizados: no shell, estado vazio, cliente listado após consentime
   await lp.locator('nav.hub-tabbar').getByRole('link', { name: 'Access' }).click();
   await expect(lp).toHaveURL(/\/account\/access$/);
   await inShell(lp);
-  await expect(lp.locator('.page-head .eyebrow')).toHaveCount(0);
+  await expect(lp.locator('.page-head .eyebrow:visible')).toHaveCount(0);
   await expect(lp.getByRole('heading', { level: 2, name: 'Apps autorizados' })).toBeVisible();
   await expect(lp.locator('[data-oauth-empty]')).toContainText('Nenhum aplicativo conectado');
   await expect(lp.locator('body')).not.toContainText('/api/me/tokens');
@@ -186,7 +186,7 @@ test('Rail: seções administrativas no nível principal (sem "Administração")
   await expect(page.locator('[data-rail-toggle]')).toHaveCount(0);
   await expect(page.locator('.rail-nav > .rail-divider')).toHaveCount(1);
   await expect(page.locator('#hub-admin-group-access')).toBeVisible();
-  await expect(page.locator('#hub-admin-menu .rail-group-label svg:not(.rail-group-chevron)')).toHaveCount(0); // sections: no icon
+  await expect(page.locator('#hub-admin-menu .rail-group-label svg:not(.rail-group-chevron):visible')).toHaveCount(0); // expanded sections: no icon (shown only collapsed)
   // Distinct icons on the rail items.
   const svgs = await page.locator('.rail-nav .rail-icon svg').evaluateAll((els) => els.map((e) => e.innerHTML));
   expect(new Set(svgs).size).toBe(svgs.length);

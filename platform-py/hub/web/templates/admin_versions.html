@@ -1,6 +1,6 @@
 {% extends "admin_base.html" %}
 {% macro release(r) %}<section class="cl-rel{% if r.mark %} is-{{ r.mark }}{% endif %}" id="v{{ r.version }}"><header><h2>{{ r.version }}{% if r.date %} <time datetime="{{ r.date }}">({{ r.date_text }})</time>{% endif %}</h2>{% if r.mark == 'available' %} <span class="cl-avail">Available</span>{% if r.url %} <a class="cl-rel-link" href="{{ r.url }}" target="_blank" rel="noopener">Release<span class="visually-hidden"> (abre em nova guia)</span></a>{% endif %}{% elif r.mark == 'installed' %} <span class="cl-latest">Installed</span>{% endif %}</header>
-{% for g in r.groups %}<h3><span class="cl-type cl-{{ g.slug }}">{{ g.label }}</span></h3><ul>{% for i in g.entries %}<li><!--notr-->{{ i.html }}<!--/notr-->{% if i.url %} (<a class="cl-hash" href="{{ i.url }}" target="_blank" rel="noopener" title="Ver o commit (abre em nova guia)">{{ i.short }}</a>){% endif %};</li>{% endfor %}</ul>{% endfor %}</section>{% endmacro %}
+{% for g in r.groups %}<h3><span class="cl-type cl-{{ g.slug }}">{{ g.label }}</span></h3><ul class="prose">{% for i in g.entries %}<li><!--notr-->{{ i.html }}<!--/notr-->{% if i.url %} (<a class="cl-hash" href="{{ i.url }}" target="_blank" rel="noopener" title="Ver o commit (abre em nova guia)">{{ i.short }}</a>){% endif %};</li>{% endfor %}</ul>{% endfor %}</section>{% endmacro %}
 {% block body %}
 <div class="cl-list">
 {% if available %}<div class="cl-update" role="status"><strong>Nova versão disponível</strong><span>Instalada: {{ installed }}</span></div>{% endif %}

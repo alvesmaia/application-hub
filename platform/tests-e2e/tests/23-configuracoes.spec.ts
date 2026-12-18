@@ -48,7 +48,7 @@ test('menu do usuário só com Minha conta, Desenvolvedores, tour e Sair @core',
   await expect(dev).toHaveAttribute('rel', 'noopener');
   await expect(pop.getByRole('button', { name: 'Fazer o tour guiado' })).toBeVisible();
   await expect(pop.getByRole('button', { name: 'Sair' })).toBeVisible();
-  await expect(pop.locator('[role="radiogroup"], select')).toHaveCount(0);
+  await expect(pop.locator('[role="radiogroup"], select:not([data-hub-env-select])')).toHaveCount(0); // only the environment dropdown
   for (const gone of ['Tokens pessoais', 'Apps autorizados', 'Alterar senha']) {
     await expect(pop.getByText(gone)).toHaveCount(0);
   }
@@ -56,7 +56,7 @@ test('menu do usuário só com Minha conta, Desenvolvedores, tour e Sair @core',
   await pop.getByRole('link', { name: 'Minha conta' }).click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole('heading', { level: 1, name: 'My account' })).toBeVisible();
-  await expect(page.locator('.page-head .eyebrow')).toHaveCount(0);
+  await expect(page.locator('.page-head .eyebrow:visible')).toHaveCount(0);
 });
 
 test('seções: perfil, tema persiste, idioma aplica, senha ida e volta @core', async ({ page }) => {

@@ -13,6 +13,12 @@ def test_ink_on_picks_the_readable_text_color() -> None:
     assert ink_on("#000000") == "#ffffff" and ink_on("#0a2848") == "#ffffff"
 
 
+def test_ink_on_mid_light_color_takes_dark_ink() -> None:
+    # luminance ~0.39 (the dark-theme accent): white is 2.4:1, dark ink passes AA
+    assert ink_on("#8fa3ff") == "#14213d"
+    assert ink_on("#3a4fd8") == "#ffffff"
+
+
 def test_default_look_adds_nothing() -> None:
     assert theme_css(Look()) == ""
 

@@ -1061,7 +1061,7 @@ body.in-app.rail-collapsed .workspace{left:56px}
 @media(min-width:768px){
   :is(.data-table,.app2-table,.app3-table):not(.dev-doc *){min-width:0!important}
   :is(.data-table,.app2-table,.app3-table):not(.dev-doc *) :is(th,td){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;max-width:320px}
-  :is(.data-table,.app2-table,.app3-table):not(.dev-doc *) :is(th,td):has(details,[popover]){overflow:visible;max-width:none}
+  :is(.data-table,.app2-table,.app3-table):not(.dev-doc *) :is(th,td):is(:has(details,[popover],.ops-actions,.row-actions),.ops-actions,.row-actions,.acct-actions,.ops-ct-actions,.col-act){overflow:visible;max-width:none}
   :is(.data-table,.app2-table,.app3-table):not(.dev-doc *) td :is(.table-primary,.ops-muted,small){white-space:nowrap}
   :is(.data-table,.app2-table,.app3-table):not(.dev-doc *) td :is(.hub-truncate,.env-inject){overflow:hidden;text-overflow:ellipsis}
 }

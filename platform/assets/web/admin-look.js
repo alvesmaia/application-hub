@@ -31,7 +31,7 @@
   const inkOn = (hex) => {
     const lin = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
       .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] > 0.4 ? '#14213d' : '#ffffff';
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] > 0.21 ? '#14213d' : '#ffffff';
   };
   const color = (id) => ($('#' + id + '_on').checked ? $('#' + id).value.toLowerCase() : '');
   const families = (v) => v.split(',').map((p) => p.trim().replace(/^["']|["']$/g, '').trim());
@@ -80,7 +80,8 @@
     if (urls[kind]) URL.revokeObjectURL(urls[kind]);
     urls[kind] = URL.createObjectURL(f);
   }
-  form.querySelectorAll('[data-look-file]').forEach((input) => input.addEventListener('change', (e) => { if (e.isTrusted) { pick(input); preview(); } }));
+  // No isTrusted guard: our own re-dispatched `change` (reset, refused file) finds no file and only redraws.
+  form.querySelectorAll('[data-look-file]').forEach((input) => input.addEventListener('change', () => { pick(input); preview(); }));
   form.querySelectorAll('[data-look-reset]').forEach((b) => b.addEventListener('click', () => {
     const kind = b.dataset.lookReset, input = form.querySelector(`[data-look-file="${kind}"]`);
     picked[kind] = null;
