@@ -288,7 +288,7 @@ def test_settings_pages_and_prefs_form(tmp_path: Path, monkeypatch: pytest.Monke
     assert r.status_code == 303 and r.headers["location"] == "/account"
     page = c.get("/account").text  # theme and language come from the server (no flash of light)
     assert (
-        '<html lang="en" data-theme="dark">' in page and '<meta name="color-scheme" content="dark"/>' in page
+        '<html lang="en" data-theme="dark" ' in page and '<meta name="color-scheme" content="dark"/>' in page
     )
     assert "Appearance" in page and "Change password" in c.get("/account/security").text
     bad = c.post(
