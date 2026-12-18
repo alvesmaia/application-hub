@@ -24,7 +24,7 @@ test('Env no menu de usuário: Aplicações só do ambiente, app abre nele e vol
   await expect(page.locator('[data-hub-env-badge]')).toHaveCount(0);
   const all = await page.locator('.app-card').count();
   await page.locator('.hub-user-menu summary').click();
-  await page.locator('.hub-user-menu [data-hub-env="staging"]').click();
+  await page.locator('#hub-env-select').selectOption('staging');
 
   // Staging mode: only the staging apps, linked there; the badge shows.
   await expect(page).toHaveURL((u) => u.pathname === '/applications');
@@ -37,10 +37,10 @@ test('Env no menu de usuário: Aplicações só do ambiente, app abre nele e vol
   await expect(page.locator('[data-hub-env-badge]')).toHaveText('STAGING');
   await expect(page.locator('#app-root .app-sidebar')).toBeVisible({ timeout: 30_000 });
 
-  // Inside the app: "Env: Produção" opens the same app in production and turns the mode off.
+  // Inside the app: choosing "Produção" opens the same app in production and turns the mode off.
   await page.locator('.hub-user-menu summary').click();
-  await expect(page.locator('.hub-user-menu [data-hub-env="staging"]')).toHaveAttribute('aria-current', 'true');
-  await page.locator('.hub-user-menu [data-hub-env="producao"]').click();
+  await expect(page.locator('#hub-env-select')).toHaveValue('staging');
+  await page.locator('#hub-env-select').selectOption('producao');
   await expect(page).toHaveURL((u) => u.pathname === app);
   await expect(page.locator('[data-hub-env-badge]')).toHaveCount(0);
   await expect(page.locator('#app-root .app-sidebar')).toBeVisible({ timeout: 30_000 });

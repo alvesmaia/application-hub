@@ -109,9 +109,16 @@
     `<div class="form-field"><label>${esc(label)}</label><div class="role-permissions">${items
       .map((it) => `<label class="role-permission"><input type="checkbox" name="${name}" value="${esc(it.value)}" ${checked(it.value) ? 'checked' : ''}/><span>${esc(it.label)}</span></label>`)
       .join('')}</div></div>`;
+  // Icon buttons beside a password field: "Generate another" (circling arrows) and "Copy" (two squares).
+  const PW_ICONS = {
+    regen: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
+    copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  };
+  const iconBtn = (name, label, attr) =>
+    `<button type="button" class="pw-icon-btn" ${attr} aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${PW_ICONS[name]}</svg></button>`;
   // Temporary password with "Generate another" and "Copy".
   const pwField = (pw) =>
-    `<div class="form-field"><label for="user-pw">Senha provisória</label><div class="pw-row"><input id="user-pw" name="password" type="text" value="${esc(pw)}" required minlength="10" autocomplete="off"/><button type="button" class="secondary-button" data-pw-gen>Gerar outra</button><button type="button" class="secondary-button" data-pw-copy>Copiar</button></div></div>`;
+    `<div class="form-field"><label for="user-pw">Senha provisória</label><div class="pw-row"><input id="user-pw" name="password" type="text" value="${esc(pw)}" required minlength="10" autocomplete="off"/>${iconBtn('regen', 'Gerar outra', 'data-pw-gen')}${iconBtn('copy', 'Copiar', 'data-pw-copy')}</div></div>`;
   const values = (form, name) => $$(`input[name="${name}"]:checked`, form).map((i) => i.value);
   const roleItems = meta.roles.map((r) => ({ value: r, label: r }));
 
@@ -129,7 +136,7 @@
       'Credenciais da conta de leitura',
       '',
       ro('Host', c.host) + ro('Porta', c.port) + ro(dbs.length > 1 ? 'Bancos' : 'Banco', dbs.join(', ')) + ro('Usuário', out.role)
-        + `<div class="form-field"><label for="dbaccess-password">Senha</label><div class="pw-row"><input id="dbaccess-password" type="text" readonly value="${esc(out.password)}"/><button type="button" class="secondary-button" data-dbaccess-copy>Copiar</button></div></div>`
+        + `<div class="form-field"><label for="dbaccess-password">Senha</label><div class="pw-row"><input id="dbaccess-password" type="text" readonly value="${esc(out.password)}"/>${iconBtn('copy', 'Copiar', 'data-dbaccess-copy')}</div></div>`
         + ro('SSL', 'sslmode=require'),
       'Concluir',
       async () => reloadWithToast('Conta de leitura pronta.'),

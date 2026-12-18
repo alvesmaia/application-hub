@@ -427,3 +427,8 @@
 - ✅ 239 · Todas as telas do hub em inglês em qualquer idioma: grupos e itens do menu, título, eyebrow e abas (portal do desenvolvedor fora)
 - ✅ 240 · Menu colapsado: grupos voltam a mostrar o ícone (alvo do hover que abre as opções); aberto segue sem ícone
 - ✅ 241 · Abas internas das páginas em inglês em qualquer idioma (Settings, Health, Backups, Deployments, Containers)
+
+## Ajustes do protótipo levados ao hub (2026-12-18)
+- ✅ 242 · Menu do usuário: ambiente em dropdown; uma linha de largura total entre as seções
+- ✅ 243 · Senha provisória (novo usuário, conta de leitura): Copiar e Gerar outra viram ícones ao lado do campo
+- ✅ 244 · Applications: sem o "i" do card; clicar no card abre o painel lateral com as informações da aplicação

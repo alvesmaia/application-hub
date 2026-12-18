@@ -31,8 +31,7 @@ ENV_BADGE_CSS = (
     ".hub-env-badge{display:inline-flex;align-items:center;margin-left:8px;padding:2px 8px;border-radius:999px;"
     "font-size:11px;font-weight:700;letter-spacing:.06em;white-space:nowrap;background:var(--color-warning-soft);"
     "color:var(--color-warning);border:1px solid var(--color-warning-shape)}"
-    # User menu "Env: Produção | Staging": the current environment stands out.
-    ".hub-env-row a{color:var(--color-text-muted);text-decoration:none}.hub-env-row a:hover{color:var(--color-text)}.hub-env-row a[aria-current]{color:var(--color-text);font-weight:700}\n"
+    "\n"
 )
 # hub-ux.js and the files split from it, in load order.
 UX_SCRIPTS = ("hub-ux.js", "hub-ux-tour.js", "hub-ux-rail.js", "hub-ux-colfilter.js", "hub-ux-pages.js")
@@ -267,17 +266,11 @@ def page_env(request: Request, perms: list[str]) -> str:
 
 class EnvMenu(TypedDict):
     current: str
-    production: str  # /hub-env links that keep the page
-    staging: str
+    next: str  # the page /hub-env goes back to
 
 
 def env_menu(request: Request, perms: list[str]) -> EnvMenu | None:
-    """User-menu "Env: Produção | Staging", only for whoever may see staging."""
+    """User-menu environment dropdown, only for whoever may see staging."""
     if STAGING_PERMISSION not in perms:
         return None
-    nxt = quote(request.url.path, safe="/")
-    return EnvMenu(
-        current=page_env(request, perms),
-        production=f"/hub-env?to=producao&next={nxt}",
-        staging=f"/hub-env?to=staging&next={nxt}",
-    )
+    return EnvMenu(current=page_env(request, perms), next=quote(request.url.path, safe="/"))

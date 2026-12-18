@@ -193,6 +193,5 @@ def cards(
 def card_texts(c: Card, lang: str = "pt-BR") -> dict[str, str]:
     return {
         "fav_label": tn("apps.unpin" if c.fav else "apps.pin", c.name, lang),
-        "stack_label": tn("apps.stack_more", c.name, lang),
         "version_title": tn("apps.version", c.version, lang),
     }

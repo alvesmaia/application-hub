@@ -378,7 +378,7 @@ def test_staging_deploys_alongside_and_needs_own_db(hub: TestClient, fake: FD) -
         ("inventory", "staging"),
     }
     page = hub.get("/admin/runtime").text
-    assert "app-hub-app-inventory__staging" in page and "hub-env?to=staging" in page
+    assert "app-hub-app-inventory__staging" in page and 'action="/hub-env"' in page
     # F19: staging disappears (removed externally) -> supervision recreates it from the last staging deployment
     hub.app.state.leader.leading = lambda: True  # type: ignore[attr-defined]
     del fake.cs["app-hub-app-inventory__staging"]

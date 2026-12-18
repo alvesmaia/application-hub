@@ -160,6 +160,12 @@
     // on an app page the kit (hub-kit-mount.js) submits it: one submit per change (hub screens have no kit)
     if (sel && sel.form && !(window.HubKit && sel.closest('#app-root, [data-hub-layer]'))) sel.form.requestSubmit ? sel.form.requestSubmit() : sel.form.submit();
   });
+  // User-menu environment: navigate instead of submitting, since an app page's CSP form-action does not reach
+  // /hub-env (nor the /staging redirect after it). Without JS the form does the same GET.
+  document.addEventListener('change', (e) => {
+    const sel = e.target.closest && e.target.closest('select[data-hub-env-select]');
+    if (sel && sel.form) location.assign(`${sel.form.getAttribute('action')}?${new URLSearchParams(new FormData(sel.form))}`);
+  });
   // Theme (3 icons, role=radiogroup): applied right away and saved through the preferences API;
   // arrows move/select (radiogroup pattern). Without JS the form does a normal POST.
   document.querySelectorAll('[data-hub-theme-seg]').forEach((seg) => {
@@ -263,13 +269,15 @@
       if (lost && !openDialog() && beforeDialog && beforeDialog.isConnected) beforeDialog.focus();
     }).observe(document.body, { childList: true, subtree: true });
   }
-  // ---- Page "i" (_page_info.html): side panel with the page description. Delegated, so it survives page swaps.
+  // ---- Side info panels: the page "i" (_page_info.html) and the catalog's app panels. The opener names its
+  // panel in aria-controls. Delegated, so it survives page swaps.
   let infoOpener = null;
-  const infoParts = () => [document.getElementById('hub-page-info'), document.querySelector('[data-hub-info-backdrop]')];
+  let infoPanel = null;
+  const infoBackdrop = () => document.querySelector('[data-hub-info-backdrop]');
   const infoClose = () => {
-    const [panel, bd] = infoParts();
-    if (!panel || panel.hidden) return;
-    panel.hidden = true; if (bd) bd.hidden = true;
+    if (!infoPanel || infoPanel.hidden) return;
+    infoPanel.hidden = true;
+    const bd = infoBackdrop(); if (bd) bd.hidden = true;
     document.body.classList.remove('ops-drawer-open');
     if (infoOpener && infoOpener.isConnected) { infoOpener.setAttribute('aria-expanded', 'false'); infoOpener.focus(); }
   };
@@ -278,11 +286,12 @@
     if (!el) return;
     if (el.closest('[data-hub-info-close]')) { infoClose(); return; }
     const btn = el.closest('[data-hub-info-open]');
-    if (!btn) return;
-    const [panel, bd] = infoParts();
+    const panel = btn && document.getElementById(btn.getAttribute('aria-controls') || 'hub-page-info');
     if (!panel) return;
-    infoOpener = btn; btn.setAttribute('aria-expanded', 'true');
-    panel.hidden = false; if (bd) bd.hidden = false;
+    infoClose();
+    infoOpener = btn; infoPanel = panel; btn.setAttribute('aria-expanded', 'true');
+    panel.hidden = false;
+    const bd = infoBackdrop(); if (bd) bd.hidden = false;
     document.body.classList.add('ops-drawer-open');
     panel.querySelector('[data-hub-info-close]')?.focus();
   });

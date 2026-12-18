@@ -7,6 +7,14 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Changed
+- User menu: the environment is a dropdown (Production / Staging) and the sections (who, environment, links, sign
+  out) are split by one full-width line each.
+- Temporary password (new user, read-only database account): "Generate another" and "Copy" are icon buttons beside
+  the field, as tall as it.
+- Applications: the card's "i" is gone; a click on the card (or its title, by keyboard) opens a side panel with the
+  app's description, version and, for admins, its stack, plus "Open application".
+
 ## [0.40.5] - 2026-12-17
 
 ### Changed

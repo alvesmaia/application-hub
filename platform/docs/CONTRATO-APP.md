@@ -70,7 +70,7 @@ through `/_frag/{id}/…` (gateway); the app receives `/{id}/…`.
   sends `x-hub-base: /staging/apps/{id}` and `x-hub-env: staging`, so an app that builds its links with the base
   keeps the user in staging; the upstream path is the same `/{id}/…`. Never hard-code `/apps/{id}`.
   The URL fixes the environment: `/apps/{id}` is always production, whatever the user's mode. Whoever may see
-  staging (`editar_configuracoes`) has **Env: Produção | Staging** in the user menu: on the hub's screens it picks
+  staging (`editar_configuracoes`) has the **Environment** dropdown (Production / Staging) in the user menu: on the hub's screens it picks
   which apps (Applications, Home, apps menu) and which Connections/Variables show, and where their links go; inside
   an app it opens the same page in the other environment (Applications when the app is not there). An app "exists"
   in staging with a deployed (`Implantado`) staging version; in production, every app of `apps.json` and any app

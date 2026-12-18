@@ -25,7 +25,10 @@ def _list(html: str) -> str:
 
 
 def _selected(html: str) -> list[str]:
-    return [str(v) for v in re.findall(r'<option value="(\w+)" selected', html)]
+    inbox = html.split('id="inbox-filter"', 1)[-1].split("</select>", 1)[
+        0
+    ]  # the user menu has its own select
+    return [str(v) for v in re.findall(r'<option value="(\w+)" selected', inbox)]
 
 
 def test_filter_select_renders_with_label_and_current_value(

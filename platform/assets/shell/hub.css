@@ -504,8 +504,10 @@ pre,code,kbd,samp,.mono,.hub-mono,.log-terminal,.log-terminal *{font-family:var(
 .hub-user-popover .hub-select{width:100%;height:32px;border:1px solid var(--color-border-control);border-radius:8px;background:var(--color-surface);color:var(--color-text-ink);padding:4px 8px;font-size:13px}
 .hub-user-popover .profile-option{display:flex;align-items:center;width:100%;min-height:34px;padding:var(--space-6) var(--space-14);font-size:14px;color:var(--color-text);border:0;background:none;text-align:left}
 .hub-user-popover .profile-option:hover{background:var(--color-surface-hover);color:var(--color-text-strong)}
-.hub-user-popover > .profile-option:first-of-type,.hub-user-popover form[action="/logout"]{border-top:1px solid var(--color-border)}
-.hub-user-popover form[action="/logout"]{margin-top:var(--space-4);padding-top:var(--space-4)}
+/* user menu: who | environment | links | sign out, one full-width line between sections */
+.hub-user-popover .hub-um-section{margin-top:var(--space-8);padding-top:var(--space-8);border-top:1px solid var(--color-border)}
+.hub-user-popover .hub-env-row{padding:var(--space-8) var(--space-14) 0}
+.hub-user-popover > .hub-user-who{margin-bottom:0;padding-bottom:var(--space-4);border-top:0}
 .hub-denied .acct-empty h1{margin:0;font-size:var(--font-size-3xl);font-weight:800;color:var(--color-text-strong)}
 .hub-confirm-overlay,.hub-approval-overlay{z-index:var(--z-menu)}
 .hub-confirm-msg{margin:var(--space-4) 0 var(--space-16);line-height:1.5;color:var(--color-text)}
@@ -561,6 +563,10 @@ td.row-actions form{margin:0 0 0 var(--space-6)}
 .user-actions{white-space:nowrap}
 .pw-row{display:flex;gap:var(--space-6);align-items:center}
 .pw-row input{flex:1;min-width:0;font-family:var(--font-mono)}
+.pw-row{align-items:stretch}
+.pw-icon-btn{flex:none;aspect-ratio:1;min-height:32px;padding:0;display:inline-grid;place-items:center;border:1px solid var(--color-border-control);border-radius:8px;background:var(--color-surface);color:var(--color-text-secondary);cursor:pointer}
+.pw-icon-btn:hover{background:var(--color-surface-hover);color:var(--color-text-strong)}
+.pw-icon-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .modal .role-permissions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;border:0;padding:0;margin:0}
 .modal .role-permission{display:flex;align-items:center;gap:8px;padding:2px 0;border:0;min-height:0;font-size:13px}
 .modal .role-permission input{width:16px;height:16px;margin:0}
@@ -834,9 +840,7 @@ body.in-app.rail-collapsed .workspace{left:56px}
   .modal.hub-sheet .modal-close{min-width:40px;min-height:40px}
   .modal.hub-sheet .role-permissions{grid-template-columns:1fr}
   .modal.hub-sheet .role-permission{min-height:40px}
-  .modal.hub-sheet .pw-row{flex-wrap:wrap}
-  .modal.hub-sheet .pw-row input{flex:1 1 100%}
-  .modal.hub-sheet .pw-row button{flex:1;min-height:40px}
+  .modal.hub-sheet .pw-icon-btn{min-height:40px}
 }
 
 /* ---- Shell on a narrow screen (< 1024px, or touch in landscape with height < 600px): no rail
@@ -1025,24 +1029,19 @@ body.in-app.rail-collapsed .workspace{left:56px}
   .platform-header,.platform-rail,.app-sidebar,.mobile-menu-button,.mobile-backdrop,.toast,.skip-link,.hub-appbar{display:none!important}
   body,#app-root,.workspace,.workspace-content{background:#fff!important;margin:0!important;padding:0!important;overflow:visible!important;height:auto!important;position:static!important}
 }
-/* Wave 13 - application catalog: the app's stack (manifest `stack`) appears on mouse hover,
-   keyboard focus and the "i" button (tap). */
+/* Application catalog: a click on the card (or its title button) opens the app's side panel. */
 .app-card{position:relative}
-.hub-stack-toggle{position:relative;z-index:3;flex:none;width:22px;height:22px;min-height:22px;border:0;border-radius:4px;background:transparent;color:var(--color-accent);font:italic 700 17px/1 Georgia,"Times New Roman",serif;display:inline-grid;place-items:center;cursor:pointer;padding:0}
-.hub-stack-toggle:hover,.hub-stack-toggle[aria-expanded="true"]{background:var(--color-tint)}
+.app-card[data-app]:not(.hub-locked){cursor:pointer}
 .hub-card-actions{display:inline-flex;align-items:center;gap:6px;position:relative}
-.app-card:has(.hub-stack-toggle:hover),.app-card:has(.hub-stack-toggle:focus-visible),.app-card.hub-stack-open{z-index:6}
-/* Balloon: opens only on the "i" (mouse hover, keyboard focus or tap); arrow points to the "i". */
-.hub-stack{position:absolute;top:calc(100% + 10px);right:-6px;z-index:4;width:max-content;max-width:min(280px,calc(100vw - 32px));margin:0;padding:12px 14px;background:var(--color-surface);color:var(--color-text-ink);border:1px solid var(--color-tint-border);border-radius:10px;box-shadow:0 6px 20px rgb(0 0 0/.18);pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s}
-.hub-stack::before{content:"";position:absolute;top:-6px;right:14px;width:10px;height:10px;background:var(--color-surface);border-left:1px solid var(--color-tint-border);border-top:1px solid var(--color-tint-border);transform:rotate(45deg)}
-.hub-card-actions:has(.hub-stack-toggle:hover) .hub-stack,.hub-card-actions:has(.hub-stack-toggle:focus-visible) .hub-stack,.app-card.hub-stack-open .hub-stack{opacity:1;visibility:visible;transform:none;transition:opacity .16s ease,transform .16s ease}
-.hub-stack dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:12px;line-height:16px}
-.hub-stack dt{color:var(--color-text-secondary);font-weight:600}
-.hub-stack dd{margin:0;color:var(--color-text-ink);overflow-wrap:anywhere}
-.hub-stack-title{display:block;margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--color-accent)}
+.app-card .app-card-open{all:unset;cursor:pointer}
+.app-card .app-card-open:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px;border-radius:4px}
+.app-info-panel .ops-drawer-body > p{margin:0 0 var(--space-16);color:var(--color-text-secondary)}
+.app-info-list{display:grid;grid-template-columns:auto 1fr;gap:var(--space-6) var(--space-16);margin:0 0 var(--space-20);font-size:13px}
+.app-info-list dt{color:var(--color-text-secondary);font-weight:600}
+.app-info-list dd{margin:0;color:var(--color-text-ink);overflow-wrap:anywhere}
+.app-info-panel .primary-button{display:inline-flex;text-decoration:none}
 .hub-stack-chips{display:flex;flex-wrap:wrap;gap:4px}
 .hub-stack-chip{display:inline-block;padding:1px 8px;border-radius:10px;background:var(--color-tint);color:var(--color-text-ink);font-size:12px;font-family:var(--font-mono)}
-@media (prefers-reduced-motion:reduce){.hub-stack{transition:none}}
 /* Component skeleton after the loader (first opening, still without the app sidebar): the loader
    container centers in a row (flex); the skeleton is a block, in the mockup's
    layout - header, metrics row, chart + list, table. */
@@ -1134,7 +1133,7 @@ select option{background:var(--color-surface);color:var(--color-text-ink)}
 /* the app name/tagline in the sidebar follow the sidebar tokens (an app with a light sidebar kept a white name) */
 #workspace .app-sidebar .sidebar-app small{color:var(--color-chrome-text-2)}
 /* the "i" buttons keep the classic serif italic glyph (styles.css forces --font-ui on every button with !important) */
-.hub-info-toggle,.hub-stack-toggle{font-family:Georgia,"Times New Roman",serif!important}
+.hub-info-toggle{font-family:Georgia,"Times New Roman",serif!important}
 /* Side menu foot: source code link and the hub's version (moved from the header) */
 .rail-footer{margin-top:auto;width:100%;display:flex;align-items:center;gap:var(--space-8);padding:var(--space-10) var(--space-12) var(--space-4);color:var(--color-chrome-text-2);font-size:11px}
 .rail-footer .hub-source-link{color:inherit;display:inline-flex}.rail-footer .hub-source-link svg{width:16px;height:16px}

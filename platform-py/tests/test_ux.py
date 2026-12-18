@@ -196,16 +196,22 @@ def test_two_replicas_sharing_ux_json_do_not_lose_writes(tmp_path: Path) -> None
     assert a.prefs("u2").theme == "light" and a.prefs("u1").favorites == ["inventory"]
 
 
-def test_catalog_stack_button_only_for_admins(data_dir: Path) -> None:
-    # the stack (framework, database, libraries) is technical detail for admins; others keep the version on the card
+def test_catalog_card_opens_a_side_panel_and_stack_only_for_admins(data_dir: Path) -> None:
+    # no "i" on the card: its title button (and a click anywhere on it) opens the app's side panel; the stack
+    # (framework, database, libraries) is technical detail for admins, others see the version
     app = create_app()
     admin = client_for(app)
-    assert 'class="hub-stack-toggle"' in admin.get("/applications").text
+    page = admin.get("/applications").text
+    assert "hub-stack-toggle" not in page and "data-stack-toggle" not in page
+    assert 'data-hub-info-open="" aria-haspopup="dialog" aria-controls="app-info-inventory"' in page
+    panel = page.split('id="app-info-inventory"', 1)[1].split("</aside>", 1)[0]
+    assert 'class="ops-drawer hub-info-panel app-info-panel"' in page and 'class="hub-stack-chip"' in panel
+    assert "API ligada · MCP ligado" in panel and 'class="primary-button" href="/apps/inventory"' in panel
     auth = app.state.auth.path
     auth.write_text(auth.read_text(encoding="utf-8").replace('"Administrador"]', '"User"]'), encoding="utf-8")
     page = admin.get("/applications").text
-    assert 'data-app="inventory"' in page and 'class="app-version"' in page
-    assert "hub-stack-toggle" not in page and "hub-stack-chip" not in page
+    panel = page.split('id="app-info-inventory"', 1)[1].split("</aside>", 1)[0]
+    assert "Versão implantada" in panel and "hub-stack-chip" not in panel and "API ligada" not in panel
 
 
 def test_a_saved_layout_with_removed_widgets_still_loads_and_saves(tmp_path: Path) -> None:

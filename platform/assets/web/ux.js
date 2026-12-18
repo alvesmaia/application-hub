@@ -342,28 +342,10 @@
     } catch (err) { toast(err.message, 'error'); b.disabled = false; }
   });
 
-  // Wave 13 - catalog: the app's stack opens on mouse hover and focus (CSS) and, on touch,
-  // through the "i" button (aria-expanded). Esc or tapping outside closes.
-  const closeStacks = (except) => document.querySelectorAll('.app-card.hub-stack-open').forEach((c) => {
-    if (c === except) return;
-    c.classList.remove('hub-stack-open');
-    c.querySelector('[data-stack-toggle]')?.setAttribute('aria-expanded', 'false');
-  });
+  // Catalog: a click anywhere on an app card opens its side panel, like the card's title button (hub-ux.js).
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-stack-toggle]');
-    if (!b) { if (!e.target.closest('.hub-stack')) closeStacks(null); return; }
-    const card = b.closest('.app-card');
-    if (!card) return;
-    const open = !card.classList.contains('hub-stack-open');
-    closeStacks(card);
-    card.classList.toggle('hub-stack-open', open);
-    b.setAttribute('aria-expanded', String(open));
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    const open = document.querySelector('.app-card.hub-stack-open');
-    if (!open) return;
-    closeStacks(null);
-    open.querySelector('[data-stack-toggle]')?.focus();
+    const card = e.target.closest && e.target.closest('.app-card[data-app]');
+    if (!card || e.target.closest('a, button, input, select, textarea')) return;
+    card.querySelector('[data-hub-info-open]')?.click();
   });
 })();

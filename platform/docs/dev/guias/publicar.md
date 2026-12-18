@@ -57,8 +57,8 @@ Whoever imports needs the **Edit platform settings** (Editar configurações da 
    Security, Contract, Front-end, Smoke test, Approval) as the job advances. A failed step shows the reason and the
    package is rejected (it appears in History as *Rejected*). The page reloads at the end. The same job can be read at
    `GET /api/ops/jobs/{id}`.
-6. **Staging.** The user menu › **Env: Staging** shows the hub's apps in staging (inside an app, the same page in
-   staging; **Env: Produção** goes back); or the version in **History**
+6. **Staging.** The user menu › **Environment** › **Staging** shows the hub's apps in staging (inside an app, the same page in
+   staging; **Production** goes back); or the version in **History**
    (Histórico) › **View in staging** (Ver em staging). When it is good, **Promote** (Promover) sends the same version
    to production, waiting for approval.
 7. **Production.** In **History**, open the app, pick the version waiting for approval and **Approve** (Aprovar). A

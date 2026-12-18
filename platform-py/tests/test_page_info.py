@@ -42,4 +42,4 @@ def test_backups_note_moved_into_the_panel(hub: TestClient) -> None:
 def test_the_i_keeps_the_serif_italic_glyph() -> None:
     """styles.css forces the UI font on every button with !important; the "i" buttons must win over it."""
     css = (Path(__file__).resolve().parents[2] / "platform/assets/shell/hub.css").read_text("utf-8")
-    assert '.hub-info-toggle,.hub-stack-toggle{font-family:Georgia,"Times New Roman",serif!important}' in css
+    assert '.hub-info-toggle{font-family:Georgia,"Times New Roman",serif!important}' in css
