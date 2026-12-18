@@ -125,7 +125,7 @@ def test_secret_value_never_rendered(hub: TestClient) -> None:
 def test_page_is_called_app_settings_in_every_language(hub: TestClient) -> None:
     for lang in ("pt-BR", "en"):
         html = hub.get("/admin/env", headers={"accept-language": lang}).text
-        assert '<h1 class="page-title">App settings' in html and "<title>App settings" in html
+        assert ">App settings</button></h1>" in html and "<title>App settings" in html
         assert "Variáveis de ambiente" not in html and "Environment variables" not in html
         rail = html.split('href="/admin/env"', 1)[1].split("</a>", 1)[0]
         assert 'aria-label="App settings"' in rail and "Configuração das apps" not in html

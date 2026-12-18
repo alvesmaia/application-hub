@@ -78,27 +78,3 @@ def tabs_for(path: str, tab: str, perms: list[str]) -> list[tuple[str, str, bool
             ]
             return out if len(out) > 1 else None
     return None
-
-
-def eyebrow_for(path: str, lang: str) -> str:
-    """Line above a page's title: the route's menu group (`/admin/users` → "Access")."""
-    path = path.split("?")[0]
-    if path == "/admin" or path.startswith("/admin/"):
-        routes = (
-            (r, str(g["name"]))
-            for g in nav_for(lang)["groups"]
-            for it in g["items"]
-            for r in [str(it["href"]), *it.get("also", [])]
-        )
-        # The longest matching route wins; max() keeps the first one on ties, in menu order.
-        best = max(
-            ((len(r), name) for r, name in routes if path == r or path.startswith(r + "/")),
-            key=lambda m: m[0],
-            default=None,
-        )
-        return best[1] if best else "Administration"
-    for prefix, name in (("/applications", "Applications"), ("/status", "Status"), ("/inbox", "Inbox"), ("/approvals", "Inbox"),
-                         ("/account", "Account")):  # fmt: skip
-        if path.startswith(prefix):
-            return name
-    return "Home" if path == "/" else ""

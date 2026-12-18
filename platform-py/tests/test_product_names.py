@@ -1,4 +1,4 @@
-"""Screen names are English in every language (owner's decision, 2026-12-17): sidebar, page title, eyebrow and tabs."""
+"""Screen names are English in every language (owner's decision, 2026-12-17): sidebar, page title and tabs."""
 
 from __future__ import annotations
 
@@ -10,28 +10,28 @@ from admin_helper import make_hub
 from fastapi.testclient import TestClient
 
 LANGS = ("pt-BR", "en")
-# page -> (<title>, <h1>, eyebrow); h1 None = not a fixed name (the Home greeting)
+# page -> (<title>, <h1>); h1 None = not a fixed name (the Home greeting)
 PAGES = {
-    "/": ("Home", None, "Home"),
-    "/applications": ("Applications", "Applications", "Applications"),
-    "/status": ("Status", "Application status", "Status"),
-    "/inbox": ("Inbox", "Inbox", "Inbox"),
-    "/approvals": ("Approvals", "Approvals", "Inbox"),
-    "/account": ("My account", "My account", "Account"),
-    "/admin": ("Settings", "Platform settings", "Governance"),
-    "/admin/usage": ("Usage by user", "Usage by user", "Governance"),
-    "/admin/users": ("Users", "Users", "Access"),
-    "/admin/users?tab=roles": ("Roles", "Roles", "Access"),
-    "/admin/users?tab=db": ("Database access", "Database access", "Access"),
-    "/admin/deploys": ("Deployments", "Deployments", "Applications"),
-    "/admin/runtime": ("Containers", "Containers", "Applications"),
-    "/admin/env": ("App settings", "App settings", "Applications"),
-    "/admin/connections": ("Connections", "Connections", "Applications"),
-    "/admin/tasks": ("Tasks", "Tasks", "Operations"),
-    "/admin/backups": ("Backups", "Backups and snapshots", "Operations"),
-    "/admin/health": ("Health", "Health", "Operations"),
-    "/admin/logs": ("Logs", "Logs", "Operations"),
-    "/admin/audit": ("Audit", "Audit", "Governance"),
+    "/": ("Home", None),
+    "/applications": ("Applications", "Applications"),
+    "/status": ("Status", "Application status"),
+    "/inbox": ("Inbox", "Inbox"),
+    "/approvals": ("Approvals", "Approvals"),
+    "/account": ("My account", "My account"),
+    "/admin": ("Settings", "Platform settings"),
+    "/admin/usage": ("Usage by user", "Usage by user"),
+    "/admin/users": ("Users", "Users"),
+    "/admin/users?tab=roles": ("Roles", "Roles"),
+    "/admin/users?tab=db": ("Database access", "Database access"),
+    "/admin/deploys": ("Deployments", "Deployments"),
+    "/admin/runtime": ("Containers", "Containers"),
+    "/admin/env": ("App settings", "App settings"),
+    "/admin/connections": ("Connections", "Connections"),
+    "/admin/tasks": ("Tasks", "Tasks"),
+    "/admin/backups": ("Backups", "Backups and snapshots"),
+    "/admin/health": ("Health", "Health"),
+    "/admin/logs": ("Logs", "Logs"),
+    "/admin/audit": ("Audit", "Audit"),
 }
 GROUPS = ["Access", "Applications", "Operations", "Governance"]
 ITEMS = {
@@ -70,13 +70,12 @@ def page(hub: TestClient, path: str, lang: str) -> str:
 
 @pytest.mark.parametrize("lang", LANGS)
 @pytest.mark.parametrize("path", list(PAGES))
-def test_title_and_eyebrow_are_english(hub: TestClient, lang: str, path: str) -> None:
-    title, h1, eyebrow = PAGES[path]
+def test_titles_are_english(hub: TestClient, lang: str, path: str) -> None:
+    title, h1 = PAGES[path]
     html = page(hub, path, lang)
     assert f"<title>{title} · " in html, path
-    assert f'<div class="eyebrow">{eyebrow}</div>' in html, path
-    if h1:
-        assert re.search(rf'<h1 class="page-title">{re.escape(h1)}\s*<', html), path
+    if h1:  # the title is the button that opens the page info panel
+        assert re.search(rf'<h1 class="page-title">(?:<button [^>]*>)?{re.escape(h1)}\s*<', html), path
 
 
 @pytest.mark.parametrize("lang", LANGS)

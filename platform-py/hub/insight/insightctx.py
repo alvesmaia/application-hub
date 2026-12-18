@@ -49,11 +49,10 @@ class InsightCtx:
         return {"apps": [{"id": a["id"], "short": a["short"]} for a in self.refs()]}
 
     def render(
-        self, request: Request, name: str, eyebrow: str, title: str, subtitle: str, tab: str = "", **ctx: Any
+        self, request: Request, name: str, title: str, subtitle: str, tab: str = "", **ctx: Any
     ) -> Response:
         data = self.page_ctx(request) | {
             "icon": self.icon,
-            "eyebrow": eyebrow,
             "title": title,
             "subtitle": subtitle,
             "tab": tab or title,

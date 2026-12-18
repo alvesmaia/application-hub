@@ -23,7 +23,6 @@ from hub.auth import (
     token_covers,
 )
 from hub.gateway.env_path import env_of, public
-from hub.ux.shell import eyebrow_for
 from hub.ux.texts import default_lang, page_response, resolve
 
 _PUBLIC_PREFIXES = (
@@ -264,7 +263,6 @@ def _forbidden(request: Request, path: str) -> Response:
     lang = getattr(request.state, "lang", "pt-BR")
     ctx = w.page_ctx(request) | {
         "message": "Você não tem permissão para acessar esta página.",
-        "eyebrow": eyebrow_for(path, lang),
         "lang": lang,
     }
     return page_response(w.templates, request, "forbidden.html", ctx, status_code=403)

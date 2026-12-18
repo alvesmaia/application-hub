@@ -90,7 +90,7 @@ test('apps autorizados: no shell, estado vazio, cliente listado após consentime
   await lp.locator('nav.hub-tabbar').getByRole('link', { name: 'Access' }).click();
   await expect(lp).toHaveURL(/\/account\/access$/);
   await inShell(lp);
-  await expect(lp.locator('.eyebrow').first()).toHaveText('Account');
+  await expect(lp.locator('.page-head .eyebrow')).toHaveCount(0);
   await expect(lp.getByRole('heading', { level: 2, name: 'Apps autorizados' })).toBeVisible();
   await expect(lp.locator('[data-oauth-empty]')).toContainText('Nenhum aplicativo conectado');
   await expect(lp.locator('body')).not.toContainText('/api/me/tokens');
@@ -191,7 +191,7 @@ test('Rail: seções administrativas no nível principal (sem "Administração")
   const svgs = await page.locator('.rail-nav .rail-icon svg').evaluateAll((els) => els.map((e) => e.innerHTML));
   expect(new Set(svgs).size).toBe(svgs.length);
   await page.goto('/admin/users');
-  await expect(page.locator('.eyebrow').first()).toHaveText('Access');
+  await expect(page.locator('h1.page-title')).toHaveText('Users');
   const groups = page.locator('#hub-admin-menu .rail-group');
   await expect(groups).toHaveCount(4);
   await expect(page.locator('#hub-admin-menu .rail-group-label')).toContainText(['Access', 'Applications', 'Operations', 'Governance']);

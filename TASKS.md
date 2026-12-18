@@ -434,13 +434,13 @@
 - ✅ 244 · Applications: sem o "i" do card; clicar no card abre o painel lateral com as informações da aplicação
 
 ## Temas e ajustes do protótipo levados ao hub (2026-12-18)
-- ✅ 245 · Identidade visual: subtítulo, logo, favicon, cor do header, cor da marca (paleta derivada), sidebar (cor, selecionado, ícone e cor do botão de recolher), fonte (lista + upload); theme.css gerado no servidor, também no portal do desenvolvedor e nas apps · subagente: Identidade visual e Appearance
+- ✅ 245 · Identidade visual: subtítulo, logo, favicon, cor do header, cor da marca (paleta derivada), sidebar (cor, selecionado, ícone e cor do botão de recolher), fonte (lista + upload); theme.css gerado no servidor, também no portal do desenvolvedor e nas apps
   - Apps: tema do hub só como padrão; tokens próprios da app (--app-*) prevalecem
   - Azuis fixos (#3B55E6, #3048D0) trocados pelos tokens da marca
   - Campo de upload estilizado também em aba oculta
-- ✅ 246 · Settings: aba Appearance como primeira aba (campos, prévia, bloco de código), "Language and region"; chaves de aba em inglês (?tab=…) em Settings, Backups e Health · subagente: Identidade visual e Appearance
-- ⬜ 247 · Header sem borda; sem eyebrow; título da página abre o painel de informações; "i" das seções sem círculo
-- ⬜ 248 · Tabelas: sem quebra de linha, reticências com tooltip, colunas ajustadas, sem rolagem horizontal
+- ✅ 246 · Settings: aba Appearance como primeira aba (campos, prévia, bloco de código), "Language and region"; chaves de aba em inglês (?tab=…) em Settings, Backups e Health
+- ✅ 247 · Header sem borda; sem eyebrow; título da página abre o painel de informações; "i" das seções sem círculo
+- ✅ 248 · Tabelas: sem quebra de linha, reticências com tooltip, colunas ajustadas, sem rolagem horizontal
 - ✅ 249 · Página Versions (Governance): histórico do CHANGELOG com categorias, hashes com link, versão instalada e disponível
-- ⬜ 251 · Portal do desenvolvedor em inglês em qualquer idioma (navegação, rótulos e páginas)
+- ▶️ 251 · Portal do desenvolvedor em inglês em qualquer idioma (navegação, rótulos e páginas) · subagente: Portal dev em inglês
 - ⬜ 250 · Validação: hub-check, E2E, ui-sweep, release

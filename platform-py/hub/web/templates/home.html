@@ -2,7 +2,7 @@
 {% block title %}Home · {{ brand }}{% endblock %}
 {% block main %}
 <div class="page-container">
-<div class="app-page-header page-head"><div class="page-head-text"><div class="eyebrow">Home</div><h1 class="page-title">{{ greeting }}</h1><p class="page-subtitle">{{ subtitle }}</p></div><div class="page-actions admin-actions"><a class="secondary-button" href="/applications">{{ t('home.see_apps') }}</a><button type="button" class="primary-button" data-home-customize="" aria-pressed="false">{{ t('home.customize') }}</button></div></div>
+<div class="app-page-header page-head"><div class="page-head-text"><h1 class="page-title">{{ greeting }}</h1><p class="page-subtitle">{{ subtitle }}</p></div><div class="page-actions admin-actions"><a class="secondary-button" href="/applications">{{ t('home.see_apps') }}</a><button type="button" class="primary-button" data-home-customize="" aria-pressed="false">{{ t('home.customize') }}</button></div></div>
 <div class="hub-home-editor" data-home-editor="" hidden data-layout="{{ layout_json }}" data-layout-source="{{ layout_source }}">
 <p class="obs-muted" id="home-drag-hint">{{ t('js.drag_hint') }}</p>
 <div class="hub-home-editor-row">

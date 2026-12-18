@@ -230,7 +230,6 @@ async def users_page(request: Request, tab: str = "", c: AdminCtx = Depends(ctx)
     return c.render(
         request,
         "admin_users.html",
-        "Access",
         "Users",
         "Contas com acesso à plataforma, suas funções e o estado de cada acesso.",
         rows=rows,

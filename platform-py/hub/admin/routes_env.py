@@ -120,7 +120,6 @@ async def env_page(request: Request, c: AdminCtx = Depends(ctx)) -> Response:
     return c.render(
         request,
         "admin_env.html",
-        "Applications",
         "App settings",  # product name, the same in every language (no catalog entry)
         "Variáveis e connection strings vinculadas a cada aplicação e ambiente; injetadas no container a cada implantação ou reinício.",
         apps=apps,

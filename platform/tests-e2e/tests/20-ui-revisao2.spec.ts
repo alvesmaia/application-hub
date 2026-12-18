@@ -86,7 +86,7 @@ test('403 com cabeçalho de página; login com "Mostrar senha" @core', async ({ 
   const p = await ctx.newPage();
   await p.goto('/admin/users');
   await expect(p.locator('#app-root .page-title')).toHaveText('Acesso negado');
-  await expect(p.locator('#app-root .eyebrow')).toHaveText('Access');
+  await expect(p.locator('#app-root .eyebrow')).toHaveCount(0);
   await ctx.close();
   const anon = await browser.newContext({ baseURL: HUB, storageState: { cookies: [], origins: [] } });
   const lp = await anon.newPage();
@@ -114,10 +114,10 @@ test('menu "⋯" da última linha abre para cima, inteiro dentro do painel @core
   expect(fits).toBe(true);
 });
 
-test('"i" ao lado do título abre o painel com a descrição da página @core', async ({ page }) => {
+test('o título da página abre o painel com a descrição da página @core', async ({ page }) => {
   await page.goto('/admin/tasks');
   await expect(page.locator('.page-subtitle')).toHaveCount(0);
-  const btn = page.locator('[data-hub-info-open]');
+  const btn = page.locator('h1.page-title > button.hub-title-info[data-hub-info-open]');
   await btn.click();
   const panel = page.locator('#hub-page-info');
   await expect(panel).toBeVisible();

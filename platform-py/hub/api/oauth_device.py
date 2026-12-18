@@ -101,8 +101,7 @@ class OAuthDevice(OAuthTokens):
             return self.error_page(request, "Entre no hub com a sua conta para autorizar o Hub CLI.")
         code = norm_code(request.query_params.get("user_code", ""))
         who = p.user.get("email") or p.name
-        return self.page_res(request, 200, self.card(request, "Autorizar o Hub CLI", device_inner(code, who),
-                                                     "Login do CLI"))  # fmt: skip
+        return self.page_res(request, 200, self.card(request, "Autorizar o Hub CLI", device_inner(code, who)))
 
     async def device_post(self, request: Request, body: bytes) -> Response:
         p = principal(request)
@@ -130,7 +129,7 @@ class OAuthDevice(OAuthTokens):
     def device_done(self, request: Request, status: int, msg: str) -> Response:
         inner = (f'<p class="auth-copy" data-oauth-device-result="">{esc(msg)}</p>'
                  '<div class="auth-actions"><a class="secondary-button auth-link" href="/">Ir para o início</a></div>')  # fmt: skip
-        return self.page_res(request, status, self.card(request, "Login do CLI", inner, "Login do CLI"))
+        return self.page_res(request, status, self.card(request, "Login do CLI", inner))
 
 
 def device_inner(code: str, who: str) -> str:

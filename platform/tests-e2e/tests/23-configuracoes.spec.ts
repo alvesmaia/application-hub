@@ -56,7 +56,7 @@ test('menu do usuário só com Minha conta, Desenvolvedores, tour e Sair @core',
   await pop.getByRole('link', { name: 'Minha conta' }).click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole('heading', { level: 1, name: 'My account' })).toBeVisible();
-  await expect(page.locator('.eyebrow').first()).toHaveText('Account');
+  await expect(page.locator('.page-head .eyebrow')).toHaveCount(0);
 });
 
 test('seções: perfil, tema persiste, idioma aplica, senha ida e volta @core', async ({ page }) => {

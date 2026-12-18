@@ -20,6 +20,10 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 - Settings: "General" is now "Language and region". In-page tab keys are English (`?tab=appearance`, `language`,
   `applications`, `security`, `usage`, `observability`, `pre-restore`, `history`); the old keys still work.
 - Hub CSS no longer hard-codes the default blue: accent fills come from tokens.
+- Page header: the section name above the title is gone, and the title itself opens the page's info panel (the
+  "i" beside it is gone; the small "i" inside sections lost its circle). The header has no bottom border.
+- Tables never wrap: long text ends in "…" with the full value on hover, and columns fit the width (no horizontal
+  scrollbar on desktop).
 
 ### Fixed
 - Styled file inputs inside tabs that are closed when the page opens.

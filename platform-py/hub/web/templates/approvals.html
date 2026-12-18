@@ -2,7 +2,7 @@
 {% block title %}Approvals · {{ brand }}{% endblock %}
 {% block main %}
 <div class="page-container">
-<div class="app-page-header page-head"><div class="page-head-text"><div class="eyebrow">Inbox</div><div class="page-title-row"><h1 class="page-title">Approvals{% if app_name %} · {{ app_name }}{% endif %}</h1>{% with info_title=t('approvals.title'), info_text=t('approvals.subtitle') %}{% include "_page_info.html" %}{% endwith %}</div></div>{% if app_id %}<div class="page-actions admin-actions"><a class="secondary-button" href="/approvals?filter={{ filter }}">{{ t('approvals.all_apps') }}</a></div>{% endif %}</div>
+<div class="app-page-header page-head"><div class="page-head-text">{% with page_title='Approvals' ~ (' · ' ~ app_name if app_name else ''), info_title=t('approvals.title'), info_text=t('approvals.subtitle') %}{% include "_page_info.html" %}{% endwith %}</div>{% if app_id %}<div class="page-actions admin-actions"><a class="secondary-button" href="/approvals?filter={{ filter }}">{{ t('approvals.all_apps') }}</a></div>{% endif %}</div>
 {% include "_tabs.html" %}
 <form class="hub-pager-per hub-inbox-filter" method="get" action="/approvals">{% if app_id %}<input type="hidden" name="app" value="{{ app_id }}"/>{% endif %}<label for="approvals-filter">{{ t('inbox.show') }}</label><select id="approvals-filter" name="filter" data-hub-autosubmit="">{% for f, key in filters %}<option value="{{ f }}"{% if f == filter %} selected{% endif %}>{{ t(key) }}</option>{% endfor %}</select><noscript><button class="secondary-button" type="submit">{{ t('inbox.apply') }}</button></noscript></form>
 <section class="panel" data-approvals="">{% if not items %}<div class="empty-state">{{ t('approvals.empty') }}</div>{% endif %}<ul class="hub-inbox-list">

@@ -173,7 +173,6 @@ async def settings_page(request: Request, c: AdminCtx = Depends(ctx)) -> Respons
     return c.render(
         request,
         "admin_settings.html",
-        "Governance",
         "Platform settings",
         "Preferências globais, identidade e módulos.",
         meta=c.meta_json(),

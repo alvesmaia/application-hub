@@ -256,6 +256,40 @@
     window.addEventListener('scroll', (e) => { if (open && !open.back && !open.pop.contains(e.target)) close(false); }, true);
     apply();
   }
+  // ---- Tables without sideways scroll (>=768px; cells cut with "…" in hub.css) ----
+  // An auto-layout table gets proportional column widths once: natural width of each header clamped to
+  // 48-360px (64px when the column holds a row menu), as %, then a fixed layout at 100%. A table with a
+  // fixed layout of its own is refitted only if it still overflows. A cut cell shows its full text as a
+  // tooltip. Runs once per page (this file is loaded twice on app pages).
+  const TABLES = ':is(.data-table,.app2-table,.app3-table)';
+  const overflows = (t) => t.offsetWidth > t.parentElement.clientWidth + 1;
+  const skipFit = (t) => t.closest('.dev-doc') || !t.getClientRects().length || (getComputedStyle(t).tableLayout === 'fixed' && !overflows(t));
+  function fitTable(t) {
+    const heads = [...(t.tHead?.rows[0]?.cells || [])];
+    if (!heads.length || heads.some((h) => h.colSpan > 1)) return;
+    const menu = (i) => t.querySelector(`tbody td:nth-child(${i + 1}) :is(details,[popover])`);
+    const nat = heads.map((h, i) => Math.min(Math.max(h.offsetWidth, menu(i) ? 64 : 48), 360));
+    const sum = nat.reduce((a, b) => a + b, 0);
+    t.dataset.hubFit = '1';
+    heads.forEach((h, i) => { h.style.width = `${(nat[i] / sum) * 100}%`; });
+    t.style.tableLayout = 'fixed';
+    t.style.width = '100%';
+  }
+  function fitTables() {
+    if (innerWidth < 768) return;
+    document.querySelectorAll(`${TABLES}:not([data-hub-fit])`).forEach((t) => { if (!skipFit(t)) fitTable(t); });
+  }
+  function tableFit() {
+    let queued = false;
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; fitTables(); }); } };
+    new MutationObserver(queue).observe(body, { childList: true, subtree: true }); // page swaps, app fragments
+    window.addEventListener('resize', queue);
+    queue();
+    document.addEventListener('pointerover', (e) => {
+      const c = e.target instanceof Element ? e.target.closest(`${TABLES} :is(td,th)`) : null;
+      if (c && !c.title && c.scrollWidth > c.clientWidth) c.title = c.textContent.trim().replace(/\s+/g, ' ');
+    });
+  }
   // Around the table: "Filters" (phone) and "Clear filters" in a bar right above it (its .table-toolbar
   // when it has one), and the empty line right after it.
   function chrome(table) {
@@ -279,5 +313,6 @@
     return { mobileBtn, reset, emptyRow };
   }
   document.querySelectorAll('table[data-hub-colfilter]').forEach(setup);
+  if (!window.HubColFilter) tableFit();
   window.HubColFilter = Object.freeze({ setup }); // app fragments arrive later: HubKit.mount calls it
 })();

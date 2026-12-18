@@ -105,7 +105,6 @@ async def roles_page(request: Request, c: AdminCtx) -> Response:
     return c.render(
         request,
         "admin_roles.html",
-        "Access",
         "Roles",
         subtitle,
         roles=roles,

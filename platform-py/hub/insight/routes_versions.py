@@ -19,5 +19,5 @@ router = APIRouter()  # no JSON API
 @pages.get("/admin/versions", response_class=HTMLResponse)
 async def versions_page(request: Request, c: InsightCtx = Depends(ctx)) -> Response:
     rows = timeline(load_versions(), __version__, updates.available(request.app.state), updates.repo_name())
-    return c.render(request, "admin_versions.html", "Governance", "Versions",
+    return c.render(request, "admin_versions.html", "Versions",
                     "O que mudou em cada versão da plataforma.", installed=__version__, **rows)  # fmt: skip

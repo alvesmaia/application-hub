@@ -848,11 +848,11 @@ def test_bearer_with_stray_session_cookie_skips_csrf_check(hub: TestClient) -> N
 
 
 def test_forbidden_page_is_inside_the_shell_and_loader_text(hub: TestClient) -> None:
-    """F7a: 403 page with page header (section eyebrow + title) and the loader text."""
+    """F7a: 403 page with page header (title, no section eyebrow) and the loader text."""
     reader = add_user(hub, "leitor-f7a", ["Leitor"])
     r = reader.get("/admin/users")
     assert r.status_code == 403
-    assert 'class="page-title">Acesso negado<' in r.text and 'class="eyebrow">Access<' in r.text
+    assert 'class="page-title">Acesso negado<' in r.text and 'class="eyebrow"' not in r.text
     assert 'id="app-root"' in r.text
     page = hub.get("/apps/inventory")
     assert page.status_code == 200 and "Preparando sua aplicação" in page.text
@@ -936,6 +936,6 @@ def test_deploys_page_without_history_shows_an_empty_state(hub: TestClient) -> N
 def test_deploys_is_called_deployments_in_every_language(hub: TestClient) -> None:
     for lang in ("pt-BR", "en"):
         html = hub.get("/admin/deploys", headers={"accept-language": lang}).text
-        assert '<h1 class="page-title">Deployments' in html
+        assert ">Deployments</button></h1>" in html
         rail = html.split('href="/admin/deploys"', 1)[1].split("</a>", 1)[0]
         assert 'aria-label="Deployments"' in rail

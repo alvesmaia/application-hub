@@ -33,7 +33,7 @@ def _available(hub: TestClient) -> None:
 
 def test_page_lists_the_versions_with_the_installed_badge_and_commit_links(hub: TestClient) -> None:
     page = hub.get("/admin/versions")
-    assert page.status_code == 200 and '<h1 class="page-title">Versions</h1>' in page.text
+    assert page.status_code == 200 and ">Versions</button></h1>" in page.text
     first = cl.load_versions()[0]
     y, m, d = first.date.split("-")
     assert f'<h2>{first.version} <time datetime="{first.date}">({d}/{m}/{y})</time></h2>' in page.text

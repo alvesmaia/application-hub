@@ -210,12 +210,9 @@ class AdminCtx:
         apps = [{k: a[k] for k in ("color", "id", "ink", "name", "short")} for a in self.refs()]
         return dumps({"apps": apps, "permissions": list(PERMISSIONS)})
 
-    def render(
-        self, request: Request, name: str, eyebrow: str, title: str, subtitle: str, **ctx: Any
-    ) -> Response:
+    def render(self, request: Request, name: str, title: str, subtitle: str, **ctx: Any) -> Response:
         data = self.page_ctx(request) | {
             "icon": self.icon,
-            "eyebrow": eyebrow,
             "title": title,
             "subtitle": subtitle,
         }

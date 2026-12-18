@@ -150,10 +150,8 @@ class OAuthBase:
             to, 303, headers={"cache-control": "no-store", "referrer-policy": "no-referrer"}
         )
 
-    def card(
-        self, request: Request, title: str, inner: str, eyebrow: str = "Autorizar aplicativo"
-    ) -> dict[str, Any]:
-        main = (f'<section class="auth-card oauth-consent" style="max-width:640px"><div class="eyebrow">{esc(eyebrow)}</div>'
+    def card(self, request: Request, title: str, inner: str) -> dict[str, Any]:
+        main = ('<section class="auth-card oauth-consent" style="max-width:640px">'
                 f'<h1 class="auth-title">{esc(title)}</h1>{inner}</section>')  # fmt: skip
         lang = getattr(request.state, "lang", "pt-BR")
         return {"title": title, "main": main, "lang": lang, "skip": t("shell.skip", lang),

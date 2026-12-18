@@ -184,7 +184,7 @@ code,kbd,pre,samp,.mono,.hub-mono{font-family:var(--font-mono)}
 .stat-number,.metric-value,.hub-kpi-value{font-size:27px;font-weight:800;letter-spacing:-.02em;color:var(--color-text-strong);font-variant-numeric:tabular-nums}
 .eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--color-accent)}
 /* Chrome: header + navy rail (graphite in dark); active item with an indigo bar. */
-.platform-header{background:var(--color-chrome);color:var(--color-chrome-text);border-bottom:1px solid color-mix(in srgb,var(--color-chrome-text) 10%,transparent)}
+.platform-header{background:var(--color-chrome);color:var(--color-chrome-text);border-bottom:0}
 .brand,.brand-name{color:var(--color-chrome-text)}
 .brand-name span,.brand-subtitle{color:var(--color-chrome-text-2)!important}
 .platform-header .icon-button,.platform-header .chevron{color:var(--color-chrome-icon)}
@@ -1050,11 +1050,21 @@ body.in-app.rail-collapsed .workspace{left:56px}
 @media(max-width:640px){.chart-skeleton .skeleton-chart-bars{height:90px}}
 /* Wide table (long customer names, ids): scrolls inside the card instead of cutting. */
 .hub-table-scroll{overflow-x:auto;max-width:100%}
-/* Wide tables scroll horizontally inside the card (no hidden column); popovers of the row
-   menus stay outside the clip (only the panel with a direct table scrolls). */
+/* Below 768px a wide table (not turned into cards) scrolls horizontally inside the card; popovers of the
+   row menus stay outside the clip (only the panel with a direct table scrolls). */
 .page-container{min-width:0}
 .content-panel:has(>table),.content-panel>.hub-table-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
-.content-panel:has(>table) .data-table:not(.hub-table-cards){min-width:max-content}
+@media(max-width:767px){.content-panel:has(>table) .data-table:not(.hub-table-cards){min-width:max-content}}
+/* From 768px: one line per row, long text ends in "…" (full value as a tooltip) and the columns fit the
+   panel (hub-ux-colfilter.js), so no table scrolls sideways. Cells with a menu/popover are not clipped;
+   the developer docs keep wrapping. */
+@media(min-width:768px){
+  :is(.data-table,.app2-table,.app3-table):not(.dev-doc *){min-width:0!important}
+  :is(.data-table,.app2-table,.app3-table):not(.dev-doc *) :is(th,td){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;max-width:320px}
+  :is(.data-table,.app2-table,.app3-table):not(.dev-doc *) :is(th,td):has(details,[popover]){overflow:visible;max-width:none}
+  :is(.data-table,.app2-table,.app3-table):not(.dev-doc *) td :is(.table-primary,.ops-muted,small){white-space:nowrap}
+  :is(.data-table,.app2-table,.app3-table):not(.dev-doc *) td :is(.hub-truncate,.env-inject){overflow:hidden;text-overflow:ellipsis}
+}
 /* Pager (?page=&per=) */
 .hub-pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-12);margin:var(--space-12) 0 var(--space-24);font-size:var(--font-size-sm);color:var(--color-text-muted)}
 .hub-pager-per{display:inline-flex;align-items:center;gap:var(--space-8);margin:0;justify-self:end}
@@ -1119,10 +1129,13 @@ select option{background:var(--color-surface);color:var(--color-text-ink)}
 .hub-multi>summary{position:relative;padding:0 36px 0 12px;min-height:32px;font-size:13px;border:1px solid var(--color-border-control);border-radius:8px}
 .hub-multi>summary::after{content:"";position:absolute;right:14px;top:50%;width:6px;height:6px;margin-top:-5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);opacity:.7}
 .status-overall-bad{color:var(--color-danger)}
-/* Page "i": the description of the page lives in a side panel (_page_info.html) */
-.page-title-row{display:flex;align-items:center;gap:8px;min-width:0}
-.page-title-row .page-title{min-width:0}
-.hub-info-toggle{flex:none;width:24px;height:24px;min-height:24px;padding:0;border:1px solid var(--color-border);border-radius:50%;background:transparent;color:var(--color-accent);font:italic 700 15px/1 Georgia,"Times New Roman",serif;display:inline-grid;place-items:center;cursor:pointer}
+/* The page title opens the side panel with the page description (_page_info.html) */
+.hub-title-info{all:unset;font-family:inherit!important;cursor:pointer;border-radius:4px;text-decoration:underline dotted transparent;text-decoration-thickness:2px;text-underline-offset:6px;transition:text-decoration-color .15s}
+.hub-title-info:hover,.hub-title-info[aria-expanded="true"]{text-decoration-color:var(--color-tint-border,var(--color-border-strong))}
+.hub-title-info:focus-visible{outline:2px solid var(--color-focus,var(--color-accent));outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.hub-title-info{transition:none}}
+/* "i" inside sections: serif glyph, no circle */
+.hub-info-toggle{flex:none;width:24px;height:24px;min-height:24px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--color-accent);font:italic 700 15px/1 Georgia,"Times New Roman",serif;display:inline-grid;place-items:center;cursor:pointer}
 .hub-info-toggle:hover,.hub-info-toggle[aria-expanded="true"]{background:var(--color-tint)}
 .hub-info-toggle:focus-visible{outline:2px solid var(--color-focus,var(--color-accent));outline-offset:2px}
 .hub-info-panel .ops-drawer-body p{margin:0 0 var(--space-12);color:var(--color-text);line-height:1.55}

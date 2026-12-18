@@ -127,7 +127,6 @@ async def usage_page(
     return c.render(
         request,
         "admin_usage.html",
-        "Governance",
         "Usage by user",
         "Quem usa cada aplicação: aberturas, navegações, ações e último acesso, coletados pelo gateway.",
         q=q,

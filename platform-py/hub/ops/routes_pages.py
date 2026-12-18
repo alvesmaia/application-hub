@@ -78,7 +78,6 @@ def render(
     ops: OpsCtx,
     request: Request,
     name: str,
-    eyebrow: str,
     title: str,
     subtitle: str,
     tab: str = "",
@@ -86,7 +85,6 @@ def render(
 ) -> Response:
     data = ops.page_ctx(request) | {
         "icon": ops.icon,
-        "eyebrow": eyebrow,
         "title": title,
         "subtitle": subtitle,
         "tab": tab or title,
@@ -156,7 +154,7 @@ async def deploys_page(request: Request, ops: OpsCtx = Depends(ctx)) -> Response
             rows.append({"app": aid, "name": ops.name_of(aid), "cur": cur, "vers": vs})
     rows, pager = paginate(request, rows)
     supply = "Assinatura: não configurada · Vulnerabilidades: não configurado"
-    return render(ops, request, "ops_deploys.html", "Applications", "Deployments",
+    return render(ops, request, "ops_deploys.html", "Deployments",
                   "Publique novas versões das aplicações em staging ou produção. Pacotes enviados aqui ou pelo CI/CD passam pelas mesmas validações.",
                   rows=rows, steps=pl.STEPS, rollout=ROLLOUT, supply=supply, ci_snippet=CI_SNIPPET, pager=pager,
                   example=MANIFEST_EXAMPLE, cmds=SDK_CMDS)  # fmt: skip
@@ -207,7 +205,7 @@ async def runtime_page(request: Request, ops: OpsCtx = Depends(ctx)) -> Response
     platform_view = [rv.platform_view(x) for x in sorted(info.get("platform", []), key=lambda z: z["name"])]
     page_rows, pager = paginate(request, view + platform_view)
     return render(ops,
-        request, "ops_runtime.html", "Applications", "Containers", "Cada aplicação roda isolada, com limites próprios de CPU e memória.",
+        request, "ops_runtime.html", "Containers", "Cada aplicação roda isolada, com limites próprios de CPU e memória.",
         rows=page_rows, pager=pager, banner=None if info["reachable"] else rv.runtime_banner(info["error"]),
         rollout=ROLLOUT, **await host_panel(ops, info),
     )  # fmt: skip
@@ -233,7 +231,7 @@ async def tasks_page(request: Request, ops: OpsCtx = Depends(ctx)) -> Response:
     numbered, pager = paginate(request, list(enumerate(shown, 1)))
     lines, now = list(ops.admin.logs.lines), now_ms()  # the panel's log: only for the rows of this page
     rows = [tv.task_row(t, i, tv.task_log(lines, t, now)) for i, t in numbered]
-    return render(ops, request, "ops_tasks.html", "Operations", "Tasks",
+    return render(ops, request, "ops_tasks.html", "Tasks",
                   "Importações, exportações e outros processos longos dos apps: acompanhe, reprocesse ou cancele.",
                   rows=rows, summary=summary, pager=pager)  # fmt: skip
 
@@ -253,7 +251,7 @@ async def backups_page(request: Request, ops: OpsCtx = Depends(ctx)) -> Response
     fails = [b for b in d["backups"] if b["status"] == "Falhou" and now - b["at"] < 86_400_000]
     maint = bv.maintenance_rows(d["maintenance"], ops.name_of, ops.jobs.busy)
     return render(ops,
-        request, "ops_backups.html", "Operations", "Backups and snapshots",
+        request, "ops_backups.html", "Backups and snapshots",
         "Cópias de segurança dos dados e arquivos de cada aplicação, com restauração e teste de restauração.", tab="Backups",
         policies=policies, history=hist, pager=pager, maint=maint, test_value=tv, test_change=tc, test_class=tcls,
         stored_value=m.human(sum(b["size"] for b in kept)),

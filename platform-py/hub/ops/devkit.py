@@ -199,7 +199,7 @@ async def _page(request: Request, slug: str) -> Response:
         "updated": devdocs.updated(doc),
         "lang_note": lang != "pt-BR",
     }
-    return _kit(request).render(request, "developers.html", "Applications", "Developers",
+    return _kit(request).render(request, "developers.html", "Developers",
                                 "Documentação para criar, testar e publicar apps da plataforma.",
                                 tab=doc.title, **ctx)  # fmt: skip
 

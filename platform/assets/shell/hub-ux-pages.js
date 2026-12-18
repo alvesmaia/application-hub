@@ -53,7 +53,7 @@
     const page = el('page-container component-loading hub-page-skeleton', 'div');
     page.setAttribute('role', 'status');
     page.setAttribute('aria-busy', 'true');
-    page.appendChild(el('skeleton-page-heading', 'div', [el('', 'div', [blk('eyebrow-skeleton'), blk('title-skeleton'), blk('subtitle-skeleton')]), blk('action-skeleton')]));
+    page.appendChild(el('skeleton-page-heading', 'div', [el('', 'div', [blk('title-skeleton'), blk('subtitle-skeleton')]), blk('action-skeleton')]));
     if (CARDS.test(path)) {
       page.appendChild(el('skeleton-metric-row', 'div', many(3, () => blk('metric-skeleton'))));
       page.appendChild(el('skeleton-panel-row', 'div', [
