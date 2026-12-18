@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.40.6] - 2026-12-18
+
 ### Changed
 - User menu: the environment is a dropdown (Production / Staging) and the sections (who, environment, links, sign
   out) are split by one full-width line each.
