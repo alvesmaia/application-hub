@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.42.1] - 2026-12-21
+
 ### Fixed
 
 - Developer portal: the custom sidebar background (Settings › Appearance) now applies in the light theme; the portal's
