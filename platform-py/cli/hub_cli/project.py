@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import subprocess
 from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
@@ -125,6 +126,28 @@ def _repo_demo_css(directory: Path, pkg: str) -> list[str]:
     return [css.relative_to(directory).as_posix()]
 
 
+def _git(directory: Path, *args: str) -> bool:
+    cmd = ["git", "-C", str(directory), *args]
+    return subprocess.run(cmd, capture_output=True, check=False).returncode == 0  # noqa: S603
+
+
+def init_git(directory: Path) -> str:
+    """New project = own repository with a first commit; no remote (creating one is the user's decision).
+    "existing" when the folder is already inside a repository, "init" when git has no identity to commit with."""
+    if shutil.which("git") is None:
+        return "skipped"
+    if _git(directory, "rev-parse", "--is-inside-work-tree"):
+        return "existing"
+    if not _git(directory, "init", "-q"):
+        return "skipped"
+    _git(directory, "add", "-A")
+    return (
+        "commit"
+        if _git(directory, "commit", "-q", "-m", "Initial app scaffold (hub project create)")
+        else "init"
+    )
+
+
 def create(
     app_id: str,
     name: str,
@@ -160,4 +183,4 @@ def create(
     if db != "sqlite":
         (directory / ".env").write_text(f"DATABASE_URL={db}\n", encoding="utf-8")
     return {"id": app_id, "name": name, "stack": stack, "template": template, "dir": str(directory.resolve()), "files": files,
-            "requires": requires, "next": ["uv sync", "hub check", "hub dev"]}  # fmt: skip
+            "requires": requires, "git": init_git(directory), "next": ["uv sync", "hub check", "hub dev"]}  # fmt: skip

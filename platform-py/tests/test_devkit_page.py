@@ -35,6 +35,7 @@ def test_simple_index_is_public(hub: TestClient) -> None:
     assert r.status_code == 200 and r.text.startswith("# Instructions for agents")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/markdown")
     assert "hub project create <id-do-app> --stack python-fastapi --yes --json" in r.text
+    assert "### Version control" in r.text and "Never\n  create a remote repository" in r.text
     assert "http://testserver/dev/cli/simple/" in r.text and devdocs.HUB_MARK not in r.text
     assert anon.get("/dev/docs/contrato.md").status_code == 200
 

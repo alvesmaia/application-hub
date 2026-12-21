@@ -49,6 +49,17 @@ hub project create <id-do-app> --stack python-fastapi --yes --json
 cd <id-do-app> && uv sync
 ```
 
+### Version control
+
+`hub project create` starts a git repository with a first commit (`"git"` in the JSON output). Then:
+
+- `"git": "init"` (git has no identity): ask the user for name and e-mail, set them, commit.
+- `"git": "skipped"` (git missing): suggest installing git and running `git init`; adapting an existing app without a
+  repository: suggest `git init` before changing anything.
+- No remote (`git remote` is empty): **suggest** creating one and ask where (GitHub, GitLab, Azure DevOps…). Never
+  create a remote repository or push on your own: it needs the user's account and credentials.
+- Commit after each step that passes `hub check`, before publishing.
+
 ## 3. Read the rules
 
 - The `AGENTS.md` generated at the project root: structure, commands and template rules.

@@ -444,3 +444,7 @@
 - ✅ 249 · Página Versions (Governance): histórico do CHANGELOG com categorias, hashes com link, versão instalada e disponível
 - ✅ 251 · Portal do desenvolvedor em inglês em qualquer idioma (navegação, rótulos e páginas)
 - ✅ 250 · Validação: hub-check, E2E, ui-sweep, release
+
+## Git nos novos apps (2026-12-21)
+
+- ✅ 252 · `hub project create` inicia repositório git com commit inicial; guia do agente sugere repositório remoto (nunca cria nem faz push)

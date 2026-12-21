@@ -7,6 +7,12 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+
+- `hub project create` starts a git repository with a first commit (never a remote); `"git"` in the JSON output.
+- Developer guide for agents: version control step - suggest a remote repository when there is none, never create
+  one or push on their own; commit after each green `hub check`.
+
 ## [0.41.0] - 2026-12-18
 
 ### Added
