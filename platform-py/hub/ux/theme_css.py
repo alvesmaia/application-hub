@@ -124,7 +124,7 @@ def sidebar_css(bg: str, acc: str) -> str:
         f"--color-chrome-active-bar:{acc}!important;background:{bg}!important;color:{ink}}}",
         ".platform-rail{border-right-color:transparent!important}",
         f"#workspace .app-sidebar .sidebar-app .app-icon{{background:{_mix(ink, 10)}!important;color:{acc}!important}}",
-        f".dev-nav{{background:{bg};border-right-color:transparent!important;--dd-text:{ink};--dd-muted:{_mix(ink, 72)};"
+        f".dev-nav{{background:{bg}!important;border-right-color:transparent!important;--dd-text:{ink};--dd-muted:{_mix(ink, 72)};"
         f"--dd-active:{_mix(ink, 10)};--dd-border:{_mix(ink, 16)};--dd-box:{_mix(ink, 6)};--dd-control:{_mix(ink, 28)}}}",
         f".dev-nav .dev-nav-link[aria-current=\"page\"]{{background:{_mix(acc, 16)}!important;color:{acc}!important;"
         f"box-shadow:inset 3px 0 0 {acc}}}",

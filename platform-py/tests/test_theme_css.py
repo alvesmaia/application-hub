@@ -88,3 +88,10 @@ def test_apps_keep_their_own_tokens_the_hub_palette_is_only_their_default() -> N
     hub_rule = next(x for x in css.splitlines() if "--color-accent:#d40511!important" in x)
     assert hub_rule.startswith(":root,:root[data-theme],body:not(.in-app) :is(#app-root,[data-hub-layer]){")
     assert "body.in-app" not in css and "body:not(.in-app) :is(.primary-button" in css
+
+
+def test_dev_portal_sidebar_background_beats_devdocs_transparent() -> None:
+    # Regression: theme.css loads before devdocs.css, whose `.dev-nav{background:transparent}` (same specificity)
+    # won the cascade and left white text on the light page; the custom background must be !important.
+    css = theme_css(Look(sidebar="#1f2933", selected="#f59e0b"))
+    assert ".dev-nav{background:#1f2933!important;" in css

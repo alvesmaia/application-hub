@@ -33,8 +33,9 @@ for (const width of [1440, 1280, 1024, 800]) {
       // auto-layout tables are fitted on the next frame: poll until no panel scrolls sideways
       await expect.poll(() => page.locator('table.data-table').evaluateAll((ts) =>
         ts.filter((t) => t.getClientRects().length && t.parentElement!.scrollWidth > t.parentElement!.clientWidth + 1).length)).toBe(0);
-      const nowrap = await page.locator('table.data-table tbody td').first().evaluate((c) => getComputedStyle(c).whiteSpace);
-      expect(nowrap).toBe('nowrap');
+      const cell = page.locator('table.data-table tbody td').first();
+      if (!(await cell.count())) return; // fresh instance: no rows yet (e.g. no tasks have run)
+      expect(await cell.evaluate((c) => getComputedStyle(c).whiteSpace)).toBe('nowrap');
     });
   }
 }

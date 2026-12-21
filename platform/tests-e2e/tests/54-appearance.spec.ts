@@ -61,3 +61,21 @@ test('appearance: sem rolagem horizontal no celular', async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('appearance: portal do desenvolvedor usa a cor da barra lateral no tema claro', async ({ page }) => {
+  // Regression: devdocs.css `.dev-nav{background:transparent}` beat the custom background (white text on white).
+  const api = await apiAs('admin');
+  const before = await json(await api.get('/api/admin/settings'));
+  try {
+    const r = await api.put('/api/admin/settings', { data: { ...before, sidebar_color: '#1f2933', sidebar_accent: '#f59e0b' } });
+    expect(r.ok()).toBeTruthy();
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/developers');
+    const nav = page.locator('.dev-nav');
+    await expect(nav).toHaveCSS('background-color', 'rgb(31, 41, 51)');
+    await expect(nav.locator('.dev-nav-head')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  } finally {
+    await api.put('/api/admin/settings', { data: before });
+    await api.dispose();
+  }
+});

@@ -448,3 +448,4 @@
 ## Git nos novos apps (2026-12-21)
 
 - ✅ 252 · `hub project create` inicia repositório git com commit inicial; guia do agente sugere repositório remoto (nunca cria nem faz push)
+- ✅ 253 · Portal do desenvolvedor: fundo da barra lateral personalizada respeitado no tema claro (regressão unitária + E2E)

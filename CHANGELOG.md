@@ -7,6 +7,12 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+
+- Developer portal: the custom sidebar background (Settings › Appearance) now applies in the light theme; the portal's
+  own transparent background used to win the cascade and left light text on a light page.
+- E2E: the table no-wrap check skips empty tables (fresh instance with no tasks).
+
 ## [0.42.0] - 2026-12-21
 
 ### Added
