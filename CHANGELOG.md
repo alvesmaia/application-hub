@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.42.0] - 2026-12-21
+
 ### Added
 
 - `hub project create` starts a git repository with a first commit (never a remote); `"git"` in the JSON output.
