@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-22
+
 ### Added
 
 - SDK: `AppInfo(nav_width=…)` widens the app's sidebar (204 to 320 px) and `AppInfo(nav_overflow=…)` chooses what
