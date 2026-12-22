@@ -10,7 +10,9 @@
  *   menus beside  a `popup` item, every item with subpages in the collapsed sidebar and a section with an icon
  *                 there: shown by hub.css on hover/focus, placed here with position:fixed (--pop-x/--pop-y), so the
  *                 sidebar keeps its own scroll and the menu never leaves the window. A click on their title folds
- *                 nothing. */
+ *                 nothing.
+ *   long labels   one that does not fit slides to its end and back only while the mouse is over it or, with
+ *                 data-hub-nav-overflow="popup", shows its full name beside it on hover/keyboard focus ("wrap" is only CSS). */
 (function () {
   'use strict';
   const P = window.__hubKitParts;
@@ -110,6 +112,71 @@
       d.querySelector(':scope>summary').addEventListener('click', (e) => { if (popOf(d)) e.preventDefault(); });
     });
   }
+
+  // The label shown in full now: { item, title, tip, move }; its `title` hint is put away meanwhile (one name, not two).
+  let shown = null;
+
+  function hideLabel() {
+    if (!shown) return;
+    shown.item.classList.remove('nav-marquee');
+    shown.item.title = shown.title;
+    if (shown.tip) shown.tip.remove();
+    if (shown.move) shown.move.replaceWith(...shown.move.childNodes);
+    shown = null;
+  }
+
+  function tipOf(item, text) {
+    const side = item.closest('.app-sidebar');
+    const row = item.getBoundingClientRect();
+    const above = !!popOf(item.parentElement); // its menu opens on the same spot
+    const tip = document.createElement('div');
+    tip.className = above ? 'nav-tip above' : 'nav-tip';
+    tip.setAttribute('aria-hidden', 'true'); // the item already carries the full name
+    tip.textContent = text;
+    tip.style.setProperty('--tip-x', `${Math.max(side.getBoundingClientRect().right, row.right) + 8}px`);
+    tip.style.setProperty('--tip-y', `${above ? row.top - 10 : row.top + row.height / 2}px`);
+    side.append(tip);
+    return tip;
+  }
+
+  // To the end of the name, a wait, back to its start, a wait, again and again. `transform` on a layer of its own moves
+  // the text already drawn: animating `text-indent` drew it again at every frame, and the letters flickered.
+  function slide(label, over) {
+    const move = document.createElement('span');
+    move.className = 'nav-move';
+    move.append(...label.childNodes);
+    label.append(move);
+    const [go, wait] = [over / 0.045, 4000]; // 45 px/s; 4 s to read each end
+    const total = 2 * (go + wait);
+    const at = (x, ms) => ({ transform: `translate3d(${x}px,0,0)`, offset: ms / total });
+    move.animate([at(0, 0), at(-over, go), at(-over, go + wait), at(0, 2 * go + wait), at(0, total)],
+      { duration: total, delay: 350, iterations: Infinity });
+    return move;
+  }
+
+  function showLabel(item, byKeyboard) {
+    if (shown && shown.item === item) return;
+    hideLabel();
+    const label = item && item.querySelector(':scope>span:not(.nav-chevron)');
+    const over = label ? label.scrollWidth - label.clientWidth : 0;
+    if (over < 2 || label.clientWidth < 2) return; // it fits, or the collapsed rail (icons only)
+    const side = item.closest('.app-sidebar');
+    const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const popup = side.getAttribute('data-hub-nav-overflow') === 'popup' || still;
+    if (byKeyboard && !popup) return; // the name slides only under the mouse
+    if (popup && !desktop()) return; // the drawer fills the window: no room beside it, the `title` stays
+    shown = { item, title: item.title, tip: popup ? tipOf(item, label.textContent) : null };
+    item.removeAttribute('title');
+    if (popup) return;
+    shown.move = slide(label, over);
+    item.classList.add('nav-marquee');
+  }
+
+  const itemAt = (el) => (el && el.closest ? el.closest('#workspace .app-sidebar .nav-item') : null);
+  document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') showLabel(itemAt(e.target)); });
+  document.documentElement.addEventListener('pointerleave', hideLabel); // left the window
+  document.addEventListener('focusin', (e) => { const it = itemAt(e.target); if (it && it.matches(':focus-visible')) showLabel(it, true); });
+  document.addEventListener('focusout', () => { if (shown && !shown.item.matches(':hover')) hideLabel(); });
 
   function mount(side) {
     // No choice of the person's yet: the app's default (e.g. an adapted app whose original opens as a rail).

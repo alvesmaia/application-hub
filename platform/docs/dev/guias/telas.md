@@ -69,7 +69,29 @@ nav = (
   is the section's only one). Use it for long or rarely used sections; leave the everyday ones without an icon, so
   each page stays one click away.
 - `max_visible=N` (2 or more) on a `NavSection` or on an item with `children`: N items show, the rest scroll.
+- `NavItem(..., icon=…)` on a subpage shows its icon; without one, only the name.
 - The sidebar scrolls when it is taller than the window, and a menu beside it always fits in the window.
+
+### Names wider than the sidebar
+
+The default sidebar (204 px) shows about 18 characters of a name, fewer on an item with `children`. For longer ones the
+app chooses, for the whole sidebar:
+
+```python
+AppInfo(id="contracts", name="Contratos", nav=nav, nav_width=300, nav_overflow="popup")
+```
+
+- `nav_width`: width on the desktop, 204 to 320 px (0 = 204). The collapsed sidebar and the phone menu do not change.
+- `nav_overflow`: what happens to a name that still does not fit:
+
+| Value | Look | Choose it when |
+|---|---|---|
+| `"marquee"` (default) | one line cut with "…"; while the mouse is over it, the name slides to its end and back | few long names |
+| `"popup"` | one line cut with "…"; on hover or keyboard focus the full name shows in a box beside it | names that must be read at once |
+| `"wrap"` | the name breaks onto more lines, always in full | touch screens (no hover), or names that differ only at the end |
+
+For people who ask the system for less motion, the marquee becomes the box. On a touch screen there is no hover: a cut
+name stays cut, unless the app uses `"wrap"`.
 
 **Never write the sidebar's HTML yourself** (`{% block sidebar %}` or your own markup): the collapsed sidebar shows
 icons only and hides just what the SDK draws (the section titles, the `<span>` of each item). A title of your own or

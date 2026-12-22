@@ -666,6 +666,18 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
 #workspace .app-sidebar details.has-active>summary{color:var(--color-chrome-text);font-weight:600}
 #workspace .app-sidebar .nav-children{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px}
 #workspace .app-sidebar .nav-children .nav-item{min-height:28px;font-size:12.5px!important;padding:5px 10px 5px 36px!important}
+#workspace .app-sidebar .nav-children .nav-item:has(>svg){padding-left:24px!important}
+/* A label wider than the sidebar (SDK AppInfo: nav_width, nav_overflow) stays on one line, cut with "…"; on hover
+   hub-kit-sidebar.js slides it to its end and back (.nav-marquee) or shows the full name beside it (.nav-tip).
+   nav_overflow="wrap" breaks it onto more lines instead. An adapted app's original markup is left alone. */
+@media(min-width:1024px){#workspace .app-sidebar[style*="--app-nav-w"]{width:var(--app-nav-w)}}
+#workspace .app-sidebar .sidebar-nav{grid-template-columns:minmax(0,1fr)}
+#workspace .app-sidebar .nav-item>span:not(.nav-chevron,:where([data-hub-original] *)){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#workspace .app-sidebar[data-hub-nav-overflow="wrap"] .nav-item>span:not(.nav-chevron){overflow:visible;white-space:normal;overflow-wrap:anywhere}
+#workspace .app-sidebar .nav-item.nav-marquee>span:not(.nav-chevron){text-overflow:clip}
+.nav-move{display:inline-block;vertical-align:top;will-change:transform}
+.nav-tip{position:fixed;z-index:61;max-width:min(360px,calc(100vw - var(--tip-x,0px) - 8px));padding:7px 10px;border-radius:8px;background:var(--color-brand);color:var(--color-chrome-text);font-size:13px;line-height:1.35;overflow-wrap:anywhere;filter:drop-shadow(0 8px 12px rgba(0,0,0,.28));pointer-events:none;left:var(--tip-x,0);top:var(--tip-y,0);transform:translateY(-50%)}
+.nav-tip.above{transform:translateY(-100%)}
 /* `max_visible` (SDK): that many rows, the rest scrolls; an item's subpages are shorter rows. The icon of a section
    with one only shows in the collapsed rail. */
 #workspace .app-sidebar .sidebar-nav[style*="--nav-max"]{max-height:calc(var(--nav-max) * 34px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}

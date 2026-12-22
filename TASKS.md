@@ -449,3 +449,8 @@
 
 - ✅ 252 · `hub project create` inicia repositório git com commit inicial; guia do agente sugere repositório remoto (nunca cria nem faz push)
 - ✅ 253 · Portal do desenvolvedor: fundo da barra lateral personalizada respeitado no tema claro (regressão unitária + E2E)
+
+## Sidebar dos apps com nomes longos (2026-12-22)
+
+- ✅ 254 · SDK: `AppInfo(nav_width, nav_overflow)` (letreiro, popup ou quebra de linha) e ícone nos subitens; letreiro no hub vale também para apps já publicados
+- ✅ 255 · Documentação: o guia dos agentes orienta a oferecer as opções ao desenvolvedor; referência do SDK, guia Telas, contrato §30 e AGENTS.md do projeto gerado

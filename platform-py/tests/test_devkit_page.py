@@ -36,6 +36,11 @@ def test_simple_index_is_public(hub: TestClient) -> None:
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/markdown")
     assert "hub project create <id-do-app> --stack python-fastapi --yes --json" in r.text
     assert "### Version control" in r.text and "Never\n  create a remote repository" in r.text
+    # long sidebar names: the agent finds the options and offers them to the developer
+    sdk = anon.get("/dev/docs/topic/sdk/hub-sdk-render").text
+    for option in ("nav_width", "nav_overflow", '"marquee"', '"popup"', '"wrap"'):
+        assert option in r.text and option in sdk
+    assert "ask the developer" in r.text
     assert "http://testserver/dev/cli/simple/" in r.text and devdocs.HUB_MARK not in r.text
     assert anon.get("/dev/docs/contrato.md").status_code == 200
 

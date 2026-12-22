@@ -17,7 +17,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, get_args
 
 from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PackageLoader, select_autoescape
 from markupsafe import Markup
@@ -76,9 +76,13 @@ def icon(name: str | Markup) -> Markup:
 
 @dataclass(frozen=True)
 class NavItem:
+    """A sidebar item: ``section`` (its page, ``{base}/{section}``, or ``href``), ``label`` and ``icon`` (a subpage
+    shows one only when given); ``children`` = subpages, under it or beside it (``popup``), ``max_visible`` at once."""
+
     section: str
     label: str
-    icon: str | Markup = "file"
+    #: Empty = the "file" icon on a first-level item, none on a subpage.
+    icon: str | Markup = ""
     #: A link out of the app (a hub page such as ``/approvals?app=…``); empty = ``{base}/{section}``.
     href: str = ""
     #: Subpages. The item becomes a toggle (its ``section`` is not a page): the subpages show under it, opened
@@ -131,8 +135,19 @@ def approvals_nav(app_id: str, label: str = "Aprovações", icon: str | Markup =
     return NavItem("_approvals", label, icon, href=f"/approvals?app={app_id}")
 
 
+#: What the sidebar does with a label wider than itself: cut with "…" and slid into view on hover ("marquee"),
+#: wrapped onto more lines ("wrap"), or cut with the full name in a box beside it on hover ("popup").
+NavOverflow = Literal["marquee", "wrap", "popup"]
+NAV_WIDTH = (204, 320)
+
+
 @dataclass(frozen=True)
 class AppInfo:
+    """The app's identity and sidebar: ``id``, ``name``, ``icon``, ``color``, ``ink``, ``nav``, ``tagline``,
+    ``help_card``, ``nav_collapsed`` and, for names wider than the sidebar, ``nav_width`` (204 to 320 px on the
+    desktop; 0 = 204) and ``nav_overflow``: ``"marquee"`` (default: one line, slides on hover), ``"popup"``
+    (one line, the full name in a box beside it on hover) or ``"wrap"`` (more lines)."""
+
     id: str
     name: str
     icon: str = "file"
@@ -147,8 +162,19 @@ class AppInfo:
     help_card: bool = True
     #: Sidebar collapsed (a rail) until the person expands it; for an adapted app whose original opens that way.
     nav_collapsed: bool = False
+    #: Sidebar width in px on the desktop, 204 to 320 (for long labels); 0 = the hub's own (204).
+    nav_width: int = 0
+    nav_overflow: NavOverflow = "marquee"
 
     def __post_init__(self) -> None:
+        low, high = NAV_WIDTH
+        if self.nav_width and not low <= self.nav_width <= high:
+            raise ValueError(
+                f"app {self.id!r}: nav_width={self.nav_width}; expected 0 (default) or {low} to {high}"
+            )
+        if self.nav_overflow not in get_args(NavOverflow):
+            modes = ", ".join(get_args(NavOverflow))
+            raise ValueError(f"app {self.id!r}: nav_overflow={self.nav_overflow!r}; expected {modes}")
         kinds = {type(n) for n in self.nav}
         if len(kinds) > 1:
             raise ValueError(f"app {self.id!r}: nav mixes NavItem and NavSection; expected only one of them")

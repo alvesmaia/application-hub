@@ -127,3 +127,99 @@ test('card de métrica: rótulo acima do número mesmo com <span>/<strong>', asy
   });
   expect(card.valueTop).toBeGreaterThanOrEqual(card.labelBottom);
 });
+
+// Long names: `nav_overflow` (what the SDK's AppInfo renders on the <aside>); the first item gets a long name here.
+const LONG = 'Consultar histórico completo de aprovações por filial e período';
+async function longItem(page: import('@playwright/test').Page, mode: string) {
+  await openApp(page, '/apps/automations/runs');
+  await page.locator(side).evaluate((s, [m, name]) => {
+    if (m) s.setAttribute('data-hub-nav-overflow', m);
+    s.querySelector('a.nav-item > span')!.textContent = name;
+  }, [mode, LONG]);
+  return page.locator(`${side} a.nav-item`).first();
+}
+const shiftOf = (n: Element) => { const m = n.querySelector('.nav-move'); return m ? Math.round(new DOMMatrix(getComputedStyle(m).transform).e) : 0; };
+
+test('nome longo: uma linha; no hover vai até o fim, volta e repete, só quando não cabe', async ({ page }) => {
+  const item = await longItem(page, '');
+  const label = item.locator('> span');
+  const short = page.locator(`${side} a.nav-item`).nth(1);
+  expect((await item.boundingBox())!.height).toBe((await short.boundingBox())!.height);
+  const over = await label.evaluate((n) => n.scrollWidth - n.clientWidth);
+  expect(over).toBeGreaterThan(50);
+  await item.hover();
+  const poll = () => expect.poll(() => label.evaluate(shiftOf), { timeout: 20_000, intervals: [100] });
+  await poll().toBeLessThanOrEqual(-over + 1); // the end of the name
+  await poll().toBe(0); // back to its start
+  await poll().toBeLessThan(-20); // and again, while the mouse stays
+  await expect(item).not.toHaveAttribute('title', /./); // no second name over it
+  await short.hover();
+  await expect(short).not.toHaveClass(/nav-marquee/);
+  await expect(item).not.toHaveClass(/nav-marquee/);
+  await expect(item).toHaveAttribute('title', /./);
+  await expect(item.locator('.nav-move')).toHaveCount(0);
+});
+
+test('letreiro: parado sem o mouse e no foco pelo teclado; para ao tirar o mouse', async ({ page }) => {
+  const item = await longItem(page, '');
+  const running = page.locator(`${side} .nav-move`);
+  await page.waitForTimeout(800);
+  await expect(running).toHaveCount(0);
+  await page.locator(`${side} a.nav-item`).nth(1).focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(item).toBeFocused();
+  await page.waitForTimeout(300);
+  await expect(running).toHaveCount(0);
+  await item.hover();
+  await expect(running).toHaveCount(1);
+  await page.mouse.move(900, 600);
+  await expect(running).toHaveCount(0);
+});
+
+test('letreiro: mexer o mouse sobre o item não reinicia nem pisca', async ({ page }) => {
+  const item = await longItem(page, '');
+  await item.hover();
+  await item.evaluate((n) => {
+    (window as unknown as { __n: number }).__n = 0;
+    new MutationObserver(() => { (window as unknown as { __n: number }).__n++; }).observe(n, { attributes: true, childList: true, subtree: true });
+  });
+  const box = (await item.boundingBox())!;
+  for (let i = 0; i < 40; i++) await page.mouse.move(box.x + 8 + (i * 5) % (box.width - 16), box.y + 4 + (i % 20));
+  expect(await page.evaluate(() => (window as unknown as { __n: number }).__n)).toBe(0);
+});
+
+test('nome longo: popup ao lado, dentro da janela, e some ao sair', async ({ page }) => {
+  const item = await longItem(page, 'popup');
+  await item.hover();
+  const tip = page.locator(`${side} .nav-tip`);
+  await expect(tip).toHaveText(LONG);
+  const [sb, at] = [(await page.locator(side).boundingBox())!, (await tip.boundingBox())!];
+  expect(at.x).toBeGreaterThanOrEqual(sb.x + sb.width);
+  expect(at.x + at.width).toBeLessThanOrEqual(1366);
+  await page.mouse.move(900, 600);
+  await expect(tip).toHaveCount(0);
+});
+
+test('nome longo: wrap quebra a linha, sem corte; movimento reduzido troca o letreiro pelo popup', async ({ page }) => {
+  const item = await longItem(page, 'wrap');
+  expect((await item.boundingBox())!.height).toBeGreaterThan(40);
+  expect(await item.locator('> span').evaluate((n) => n.scrollWidth - n.clientWidth)).toBeLessThanOrEqual(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator(side).evaluate((s) => s.removeAttribute('data-hub-nav-overflow'));
+  await item.hover();
+  await expect(page.locator(`${side} .nav-tip`)).toHaveText(LONG);
+});
+
+test('nav_width alarga a barra no desktop, mas não a recolhida nem o celular', async ({ page }) => {
+  await openApp(page, '/apps/automations/runs');
+  const bar = page.locator(side);
+  await bar.evaluate((s) => s.style.setProperty('--app-nav-w', '300px'));
+  await expect(bar).toHaveCSS('width', '300px');
+  await page.keyboard.press('Control+b');
+  await expect(bar).toHaveCSS('width', '64px');
+  await page.locator(`${side} a.nav-item`).first().hover();
+  await expect(page.locator(`${side} .nav-marquee`)).toHaveCount(0); // icons only: nothing to slide
+  await page.keyboard.press('Control+b');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(bar).not.toHaveCSS('width', '300px');
+});

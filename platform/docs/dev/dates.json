@@ -1,6 +1,6 @@
 {
- "CONTRATO-APP.md": "2026-12-18",
- "dev/AGENTS.md": "2026-12-21",
+ "CONTRATO-APP.md": "2026-12-22",
+ "dev/AGENTS.md": "2026-12-22",
  "dev/cli.md": "2026-12-16",
  "dev/comecar.md": "2026-12-15",
  "dev/guias/adaptar-app.md": "2026-11-26",
@@ -12,9 +12,9 @@
  "dev/guias/primeiro-app.md": "2026-10-14",
  "dev/guias/publicar.md": "2026-12-18",
  "dev/guias/receitas-adaptacao.md": "2026-12-17",
- "dev/guias/telas.md": "2026-12-15",
+ "dev/guias/telas.md": "2026-12-22",
  "dev/guias/tempo-real.md": "2026-10-14",
  "dev/mcp.md": "2026-12-15",
  "dev/parametros.md": "2026-12-17",
- "dev/sdk.md": "2026-12-16"
+ "dev/sdk.md": "2026-12-22"
 }

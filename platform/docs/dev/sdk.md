@@ -702,6 +702,9 @@ icons of an app being adapted. The body is the app's own constant, never user in
 
 ### class `NavItem`
 
+A sidebar item: ``section`` (its page, ``{base}/{section}``, or ``href``), ``label`` and ``icon`` (a subpage
+shows one only when given); ``children`` = subpages, under it or beside it (``popup``), ``max_visible`` at once.
+
 - `holds(s: str) -> bool`
 
 ### class `NavSection`
@@ -716,6 +719,11 @@ Sidebar item to the hub's Approvals page filtered by this app (``/approvals?app=
 the person decides, asked for or decided. A hub page, so the link is the hub's own path, not ``{base}/…``.
 
 ### class `AppInfo`
+
+The app's identity and sidebar: ``id``, ``name``, ``icon``, ``color``, ``ink``, ``nav``, ``tagline``,
+``help_card``, ``nav_collapsed`` and, for names wider than the sidebar, ``nav_width`` (204 to 320 px on the
+desktop; 0 = 204) and ``nav_overflow``: ``"marquee"`` (default: one line, slides on hover), ``"popup"``
+(one line, the full name in a box beside it on hover) or ``"wrap"`` (more lines).
 
 - `sections() -> bool`
 - `has_section(s: str) -> bool`

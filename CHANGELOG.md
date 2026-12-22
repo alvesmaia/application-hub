@@ -7,6 +7,19 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+
+- SDK: `AppInfo(nav_width=…)` widens the app's sidebar (204 to 320 px) and `AppInfo(nav_overflow=…)` chooses what
+  happens to a name that still does not fit: `"marquee"` (default, slides to its end and back on hover), `"popup"` (full name beside it) or
+  `"wrap"` (more lines).
+- Developer guide for agents: when names do not fit the sidebar, ask the developer which of these options to use.
+- SDK: a subpage (`NavItem` in `children`) shows its icon when it has one.
+
+### Changed
+
+- App sidebars: names stay on one line, cut with "…", and slide to their end and back while the mouse is over them. Apps built with
+  an older SDK get it too; `nav_overflow="wrap"` keeps the line breaks.
+
 ## [0.42.1] - 2026-12-21
 
 ### Fixed

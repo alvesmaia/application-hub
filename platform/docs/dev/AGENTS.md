@@ -71,6 +71,14 @@ cd <id-do-app> && uv sync
 - No app JavaScript of your own: screen behaviors use `data-hub-*` attributes.
 - Links always use the app's public base (`{{ base }}` in the templates), never a raw `/<id>/…`.
 - Every new screen and route comes with a test.
+- **Sidebar names that do not fit:** the default sidebar (204 px) shows about 18 characters of a name. When the app has
+  longer ones, **ask the developer** how to show them, with these options (`AppInfo`, hub 0.43+; guide:
+  [Screens](/developers/guias/telas#names-wider-than-the-sidebar)):
+  - widen the sidebar: `nav_width=204` to `320` (px; about 37 characters at 320);
+  - and, for what still does not fit, `nav_overflow="marquee"` (default: one line, the name slides to its end and back on hover),
+    `"popup"` (one line, the full name in a box beside it on hover) or `"wrap"` (more lines).
+
+  No answer: keep the default and say so. Never cut or abbreviate the names, or style the sidebar in `app.css`.
 - E-mail: `await hub_sdk.mail.send(to, subject, html=..., attachments=[mail.Attachment(...)])` sends from the
   hub's single service mailbox (Microsoft 365); the app must be bound to the hub's e-mail connection
   ([Contract §22.2](@HUB@/dev/docs/contrato.md)). Never bring your own SMTP/Graph credentials.
@@ -226,6 +234,8 @@ differs from the original or `app_css` was edited by hand. A Tailwind app keeps 
 - **Full-height pages** (a board whose columns scroll inside): the app's content area in the hub is
   `.workspace-content` (already the viewport's height below the hub header, and it scrolls); rules the original
   aims at its own content wrapper (`calc(100vh - header)`) go to `.workspace-content:has(…)`.
+- **Sidebar width and long names:** an original with a wider sidebar keeps its width with `AppInfo(nav_width=…)` (up to
+  320 px); if its names wrap onto more lines, `nav_overflow="wrap"`.
 - **Sidebar as a rail:** an original whose sidebar opens collapsed keeps it so with `AppInfo(..., nav_collapsed=True)`
   (until the person expands it); the original's own font on buttons and fields is kept (no `!important` needed).
 - **Users and roles:** the hub sends the user's login (text) in `x-hub-user` and its roles: store the login as

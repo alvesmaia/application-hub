@@ -8,6 +8,7 @@ import httpx
 import pytest
 
 from hub_cli import auth, mcp
+from hub_cli.dev import free_port
 from hub_cli.errors import AUTH, VALIDATION, CliError
 from hub_cli.main import main, version
 from hub_cli.pack import PackError, pack
@@ -204,7 +205,8 @@ def test_dev_without_platform_package(
 ):
     (tmp_path / "manifest.json").write_text("{}")
     monkeypatch.setitem(__import__("sys").modules, "hub", None)  # import fails, as without the platform
-    assert main(["dev", "--dir", str(tmp_path), "--upstream", "http://localhost:5000"]) == 2
+    port = str(free_port())  # the default one may be held by a `hub dev` running on this machine
+    assert main(["dev", "--dir", str(tmp_path), "--upstream", "http://localhost:5000", "--port", port]) == 2
     assert "pacote da plataforma" in capsys.readouterr().err
 
 

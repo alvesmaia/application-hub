@@ -1162,6 +1162,10 @@ title of the app's own, a label loose in an item) sticks out of it, cut. `hub ch
 lateral fora do contrato"); the shell still hides such text in the collapsed sidebar and never scrolls it sideways.
 An adapted app's original sidebar inside `data-hub-original` (§29) is not checked.
 
+Names that do not fit stay on one line, cut with "…", and slide to their end and back on hover. On the `<aside class="app-sidebar">`,
+`style="--app-nav-w:300px"` sets the desktop width (204 to 320 px) and `data-hub-nav-overflow="popup"` or `"wrap"`
+changes that behavior (SDK: `AppInfo.nav_width`, `nav_overflow`).
+
 The collapse control is `<button class="app-nav-toggle" data-hub-menu="collapse">` inside the sidebar (the SDK writes
 it; the shell adds it when missing). On the desktop the hub draws it as a round button on the sidebar's right edge,
 shown while the sidebar is pointed at; Ctrl+B does the same. Inside an app the hub shows no rail of its own: the

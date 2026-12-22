@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -123,8 +124,6 @@ def test_sidebar_icons_cover_common_domains_and_accept_the_apps_own_svg() -> Non
 
 
 def test_sidebar_has_no_help_card_and_the_user_note_can_be_left_out(tmp_path: Path) -> None:
-    from dataclasses import replace
-
     (tmp_path / "page.html").write_text(
         '{% extends "workspace.html" %}{% block content %}x{% endblock %}', "utf-8"
     )
@@ -316,3 +315,31 @@ def test_flat_nav_keeps_its_markup(tmp_path: Path) -> None:
     side = _sidebar(APP, tmp_path, "dashboard")
     assert '<div class="sidebar-caption">Navegação</div><nav class="sidebar-nav"' in side
     assert "<details" not in side
+
+
+def test_nav_width_and_overflow_reach_the_sidebar_only_when_set(tmp_path: Path) -> None:
+    plain = _sidebar(APP, tmp_path, "dashboard")
+    assert "--app-nav-w" not in plain and "data-hub-nav-overflow" not in plain
+    side = _sidebar(replace(APP, nav_width=300, nav_overflow="popup"), tmp_path, "dashboard")
+    assert 'style="--app-nav-w:300px" data-hub-nav-overflow="popup"' in side
+
+
+@pytest.mark.parametrize("bad", [-1, 203, 321])
+def test_nav_width_outside_the_range_is_refused(bad: int) -> None:
+    with pytest.raises(ValueError, match=rf"nav_width={bad}.*204 to 320"):
+        AppInfo(id="x", name="X", nav_width=bad)
+
+
+def test_unknown_nav_overflow_is_refused() -> None:
+    bad: Any = "scroll"
+    with pytest.raises(ValueError, match=r"nav_overflow='scroll'.*marquee, wrap, popup"):
+        AppInfo(id="x", name="X", nav_overflow=bad)
+
+
+def test_nested_page_shows_an_icon_only_when_given_one(tmp_path: Path) -> None:
+    kids = (NavItem("rules", "Regras", "settings"), NavItem("projects", "Projetos"))
+    app = AppInfo(id="demo", name="Demo", nav=(NavItem("_c", "Cadastros", children=kids), NavItem("x", "X")))
+    side = _sidebar(app, tmp_path, "rules")
+    assert 'title="Regras" aria-current="page"><svg' in side
+    assert 'title="Projetos"><span>' in side
+    assert 'title="X"><svg' in side  # a first-level item always has one (default: file)
