@@ -252,7 +252,7 @@ Injected by the platform into each app container (or by `hub dev`); read by `hub
 
 | Parameter | Default | What it does |
 |---|---|---|
-| `HUB_URL` | saved login | Hub address for `hub login`, `deploy`, `mcp`. |
+| `HUB_URL` | saved login | Hub address for `hub login`, `deploy`, `mcp` and the appearance shown by `hub dev`. |
 | `HUB_TOKEN` | (none) | Personal token (CI); secret - never commit. |
 | `HUB_TOKEN_FILE` | (none) | File with the personal token (`hub mcp`). |
 | `HUB_MCP_PATH` | `/mcp` | MCP path for `hub mcp`. |

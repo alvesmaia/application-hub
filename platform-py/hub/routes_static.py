@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 from hub import __version__, devmode
-from hub.ux.look import brand_path, sniff
+from hub.ux.look import brand_path, look_fields, sniff
 from hub.ux.texts import default_lang, js_catalog, resolve, t
 from hub.ux.theme_css import theme_css as make_theme_css
 from hub.webctx import ENV_BADGE_CSS, THEME, WebCtx, find_asset, web
@@ -59,6 +59,13 @@ async def theme_css(w: WebCtx = Depends(web)) -> Response:
         "/* Tema da instalação (Plataforma › Configurações). */\n" + ENV_BADGE_CSS + make_theme_css(w.look())
     )
     return Response(out, media_type="text/css", headers={"cache-control": "no-cache"})
+
+
+@router.get("/assets/look.json")
+async def look_json(w: WebCtx = Depends(web)) -> JSONResponse:
+    """The same look as data, for `hub dev` (public like theme.css: the login page already shows all of it)."""
+    out = {"version": __version__, **look_fields(w.look())}
+    return JSONResponse(out, headers={"cache-control": "no-cache"})
 
 
 # An uploaded SVG opened directly must not run script: sandboxed, no sniffing.

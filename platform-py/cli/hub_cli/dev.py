@@ -18,6 +18,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import IO
 
+from . import dev_look
 from .errors import CliError
 from .icon_check import warn_unknown_icons
 
@@ -144,6 +145,12 @@ def app_command(directory: Path, pkg: str, port: int, reload: bool = True) -> li
     return cmd
 
 
+def local_look(directory: Path) -> list[str]:
+    """Data folder of the local hub, with the connected hub's appearance; the lines for the terminal."""
+    data = os.environ.setdefault("HUB_DATA_DIR", str(directory.resolve() / ".hub" / "hubdata"))
+    return dev_look.sync(Path(data))
+
+
 def run(
     directory: Path,
     upstream: str,
@@ -159,14 +166,17 @@ def run(
     devapp = devapp_module()
     import uvicorn
 
-    os.environ.setdefault("HUB_DATA_DIR", str(directory.resolve() / ".hub" / "hubdata"))
+    look = local_look(directory)  # before the local hub reads its settings
     asgi, entry = devapp.dev_asgi(directory, upstream, role)
     if env and env.get("HUB_INTERNAL_TOKEN"):  # local hub: the app's token (no 401 on /_hub/*)
         os.environ["HUB_INTERNAL_TOKEN_" + entry.id.upper().replace("-", "_")] = env["HUB_INTERNAL_TOKEN"]
     _, _, keys, ignored = devapp.load_app(directory, upstream)
     if limits:
         print("hub dev: --limits não é suportado na CLI Python; seguindo sem limites.", file=sys.stderr)
-    print(banner(devapp, entry, keys, ignored, port, role, upstream), flush=True)
+    print(
+        banner(devapp, entry, keys, ignored, port, role, upstream) + "".join(f"  {x}\n" for x in look),
+        flush=True,
+    )
     child = spawn(command, directory, env) if command else None
     try:
         # an unknown icon name on a page: a line in the terminal (§31)

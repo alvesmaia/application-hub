@@ -109,6 +109,12 @@ Full list and rules: Contract §25 and §30 ([Contract](/developers/contrato)).
   `hub check` / `hub dev` point it out (Contract §31).
 - Any other icon font or image is yours: put it in `assets/files/` (Contract §3).
 
+## See it with the company's look
+
+`hub dev` copies Settings › Appearance (colors, font, logo, favicon, name) from the hub of `hub login` or `HUB_URL` when it
+starts, so the screen looks as it will in staging and production. The `Aparência:` line in the terminal says where the
+look came from; without the hub it uses the last copy, and without a login the default look.
+
 ## Test without a browser
 
 The right way is to open the screen in the hub (`hub dev` and then `/apps/<id>`). For a quick test from the command line,

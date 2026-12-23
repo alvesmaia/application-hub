@@ -17,7 +17,16 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 
 from hub.admin.adminctx import AdminCtx, actor_of, ctx
 from hub.admin.config import AdminError
-from hub.ux.look import ASSETS, COLOR, TOGGLE_ICONS, brand_path, check_asset, font_families, look_of
+from hub.ux.look import (
+    ASSETS,
+    COLOR,
+    TOGGLE_ICONS,
+    brand_path,
+    check_asset,
+    font_families,
+    look_fields,
+    look_of,
+)
 
 api = APIRouter()
 
@@ -79,17 +88,10 @@ def appearance_in(body: Any) -> dict[str, Any]:
 
 def appearance_view(s: dict[str, Any]) -> dict[str, Any]:
     """The appearance part of GET /settings (from the checked look: never a value the CSS would refuse)."""
-    lk = look_of(s)
+    fields = look_fields(look_of(s))
     return {
-        "brand_subtitle": lk.subtitle,
-        "chrome_color": lk.chrome,
-        "sidebar_color": lk.sidebar,
-        "sidebar_accent": lk.selected,
-        "toggle_color": lk.toggle,
-        "toggle_icon": lk.toggle_icon,
-        "font": ", ".join(lk.fonts),
-        "brand_assets": {"logo": lk.logo, "favicon": lk.favicon, "font": lk.font_file},
-    }
+        k: v for k, v in fields.items() if k not in ("platform_name", "brand_color")
+    }  # its own fields there
 
 
 # ---- brand files ---------------------------------------------------------------------------------------

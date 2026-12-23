@@ -62,6 +62,7 @@ In CI there is nobody to approve: create a personal token with the deploy action
 - **Formatting**: `uv run ruff format . && uv run ruff check --fix .` fixes what `hub check` reports.
 - **No app JavaScript of your own**: screen behavior comes from `data-hub-*` attributes
   ([Screen patterns](/developers/guias/telas)); real-time in [Real-time](/developers/guias/tempo-real).
+- `hub dev` uses the appearance (colors, font, logo, name) of the hub you signed in to with `hub login`; restart it to pick up a change.
 - `hub dev` reloads when you change `src/`; changed `pyproject.toml` or `manifest.json`? Run `uv sync` and start `hub dev` again.
 
 ## Next steps

@@ -163,3 +163,18 @@ def test_settings_tabs_have_english_keys_and_accept_the_old_ones(hub: TestClient
         if old:
             assert f'data-ptab-alias="{old}"' in tabs, old
     assert "admin-look.js" in page
+
+
+def test_look_json_is_public_and_carries_only_the_appearance(hub: TestClient) -> None:
+    """`hub dev` copies it: no login (the login page already shows all of it), no other setting."""
+    hub.put("/api/admin/settings", json=BASE | {"platform_name": "Acme", "chrome_color": "#ffcc00"})
+    digest = hub.put("/api/admin/brand/logo", json=_b64(PNG)).json()["hash"]
+    hub.cookies.clear()
+    r = hub.get("/assets/look.json")
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
+    got = r.json()
+    assert got["platform_name"] == "Acme" and got["chrome_color"] == "#ffcc00"
+    assert got["brand_assets"] == {"logo": digest, "favicon": "", "font": ""}
+    assert set(got) == {"version", "platform_name", "brand_color", "brand_subtitle", "chrome_color",
+                        "sidebar_color", "sidebar_accent", "toggle_color", "toggle_icon", "font",
+                        "brand_assets"}  # fmt: skip

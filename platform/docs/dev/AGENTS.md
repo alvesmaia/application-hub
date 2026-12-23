@@ -108,6 +108,14 @@ hub check   # lint, types, tests, manifest, openapi.json and conformance
 hub dev     # local hub with the app in the shell: http://localhost:4173/apps/<id-do-app>
 ```
 
+`hub dev` shows the app with the **appearance of the connected hub** (Settings › Appearance: colors, font, logo,
+favicon, name), read when it starts from the hub of `hub login` (or `HUB_URL`). So run `hub login --hub @HUB@`
+before judging a screen, and read the `Aparência:` line it prints: it says whose look is on screen (the hub's, the
+last copy when the hub is out of reach, or the default). After a change in Settings › Appearance, restart `hub dev`.
+Check with that look, in light and dark: names still fit (the font may be wider) and the app's own `--app-*` colors
+read well beside the company's. Only the look is copied: data, users and connections stay local. If it warns that the
+CLI and the hub have different versions, reinstall the CLI (step 1).
+
 Repeat until `hub check` is green.
 
 ## 6. Publish

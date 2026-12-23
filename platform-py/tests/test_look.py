@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
+from hub.admin.store import AdminStore
 from hub.ux.look import TOGGLE_ICONS, Look, check_asset, font_families, look_of, sniff
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 32
@@ -95,3 +98,10 @@ def test_toggle_icon_paths_match_the_javascript_maps() -> None:
         src = (assets / js).read_text(encoding="utf-8")
         for name, d in TOGGLE_ICONS.items():
             assert f"{name}: '{d}'" in src, (js, name)
+
+
+def test_admin_store_completes_a_partial_file(tmp_path: Path) -> None:
+    """`hub dev` writes only the look on its first run; the hub used to stop with KeyError: 'env'."""
+    (tmp_path / "admin.json").write_text('{"settings": {"font": "Arial"}}', encoding="utf-8")
+    d = AdminStore(tmp_path)._read()
+    assert d["settings"] == {"font": "Arial"} and d["env"] == [] and d["audit"] == [] and d["roles"]

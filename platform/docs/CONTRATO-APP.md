@@ -1104,6 +1104,8 @@ identity**. The app's CSS (`/{id}/assets/app.css`) enters confined by `@scope (#
 [data-hub-layer])` (hub-safe.js): none of it reaches the hub's header, rail or `body` - and, within it,
 `:root`/`html`/`body` refer to the root of the app's area.
 
+- **Under `hub dev`:** the local hub shows the look of the connected hub (`hub login`/`HUB_URL`), copied at start from
+  its public `GET /assets/look.json` (only what Settings › Appearance defines, plus the hub's version).
 - **App tokens:** declare `--app-<papel>` on the `:root` of the app's CSS. Roles (the same as the
   hub's palette, `scripts/brand-palette.json`): `page`, `surface`, `raised`, `alt`, `hover`,
   `border`, `border-strong`, `control`, `tint`, `tint-border`, `title`, `body`, `secondary`,

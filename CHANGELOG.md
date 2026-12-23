@@ -7,6 +7,18 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+
+- `hub dev` shows the app with the appearance of the connected hub (Settings › Appearance: colors, font, logo, favicon,
+  name, subtitle, collapse icon), read at start from the hub of `hub login` or `HUB_URL`. Out of reach: the last copy;
+  signed out: the default look. It warns when the CLI and the hub have different versions.
+- Hub: public `GET /assets/look.json` with the appearance fields and the hub's version (no other setting).
+- Developer guide for agents: check the screens with the company's look, in light and dark.
+
+### Fixed
+
+- A partial `admin.json` (missing sections) no longer stops the hub from starting.
+
 ## [0.43.0] - 2026-12-22
 
 ### Added

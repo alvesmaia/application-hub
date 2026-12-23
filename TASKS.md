@@ -454,3 +454,8 @@
 
 - ✅ 254 · SDK: `AppInfo(nav_width, nav_overflow)` (letreiro, popup ou quebra de linha) e ícone nos subitens; letreiro no hub vale também para apps já publicados
 - ✅ 255 · Documentação: o guia dos agentes orienta a oferecer as opções ao desenvolvedor; referência do SDK, guia Telas, contrato §30 e AGENTS.md do projeto gerado
+
+## Aparência do hub no `hub dev` (2026-12-23)
+
+- ✅ 256 · Hub: rota pública de leitura da Appearance (`/assets/look.json`); CLI: `hub dev` copia o estilo do hub conectado, com última cópia sem rede e aviso de versão
+- ✅ 257 · Documentação dos agentes, contrato e guias; validação ao vivo e release v0.44.0

@@ -12,7 +12,7 @@ Quality: ruff (includes the `S` rules), ty, pytest + pytest-cov (80% floor).
 
 | Command | What it does |
 |---|---|
-| `hub dev` | Lightweight local hub (shell, gateway, simulated identity) + app with reload at `http://localhost:4173/apps/__APP_ID__` - no Docker, no Postgres |
+| `hub dev` | Lightweight local hub (shell, gateway, simulated identity) + app with reload at `http://localhost:4173/apps/__APP_ID__`, with the appearance of the hub of `hub login` - no Docker, no Postgres |
 | `hub check` | ruff, formatting, ty, pytest + coverage, manifest, local conformance and `openapi.json` |
 | `hub deploy --env staging` | Packs and sends to the hub (production: `--env production`, stays pending approval) |
 | `hub pack` | Builds the `.hubapp` for the manual import on the Deployments screen (Import package: preview, variables/secrets, environment) |

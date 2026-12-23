@@ -108,6 +108,22 @@ def look_of(s: dict[str, Any]) -> Look:
     )
 
 
+def look_fields(lk: Look) -> dict[str, Any]:
+    """The look as settings fields: GET /settings and the public `/assets/look.json` that `hub dev` copies."""
+    return {
+        "platform_name": lk.name,
+        "brand_color": lk.brand,
+        "brand_subtitle": lk.subtitle,
+        "chrome_color": lk.chrome,
+        "sidebar_color": lk.sidebar,
+        "sidebar_accent": lk.selected,
+        "toggle_color": lk.toggle,
+        "toggle_icon": lk.toggle_icon,
+        "font": ", ".join(lk.fonts),
+        "brand_assets": {"logo": lk.logo, "favicon": lk.favicon, "font": lk.font_file},
+    }
+
+
 def brand_path(data_dir: Path, kind: str) -> Path:
     """Where an uploaded brand file lives (outside admin.json; only its hash is a setting)."""
     return data_dir / "brand" / kind

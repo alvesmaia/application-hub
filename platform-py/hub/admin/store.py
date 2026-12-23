@@ -23,6 +23,10 @@ from hub.vault import Vault, is_sealed
 _NAME = re.compile(r"^[A-Z_][A-Z0-9_]{0,127}$")
 
 
+def _empty() -> dict[str, Any]:
+    return {"settings": {}, "env": [], "roles": [], "health": [], "audit": [], "next_audit_id": 0}
+
+
 class AdminStore:
     def __init__(
         self,
@@ -72,17 +76,8 @@ class AdminStore:
             self._write(data)
 
     def _read(self) -> dict[str, Any]:
-        if not self.path.exists():
-            data: dict[str, Any] = {
-                "settings": {},
-                "env": [],
-                "roles": [],
-                "health": [],
-                "audit": [],
-                "next_audit_id": 0,
-            }
-        else:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
+        # a partial file is fine (`hub dev` writes only the look on its first run)
+        data = _empty() | (json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {})
         AdminDocument.model_validate(data)
         seed(data, self.apps, with_env=self.vault is not None)
         for item in data.get("env", []):
