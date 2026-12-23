@@ -1,5 +1,37 @@
 [
  {
+  "version": "0.45.0",
+  "date": "2026-12-23",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Hub menu and app sidebars: collapsed, they open while the mouse is on their left or right edge and close when it leaves; the right edge glows softly in the sidebar's color. The round button and Ctrl+B still keep them open or collapsed.",
+      "commit": "521922b23ba39fb6739c26a83f80293836d0df0b"
+     },
+     {
+      "text": "SDK: `AppInfo(nav_reveal=…)` chooses how the app's collapsed sidebar opens: `\"edge\"` (default, as the hub's menu), `\"overlay\"` (over the page), `\"hidden\"` (no icons, over the page from the window's edge) or `\"click\"` (only the button).",
+      "commit": "521922b23ba39fb6739c26a83f80293836d0df0b"
+     },
+     {
+      "text": "Developer guide for agents: the options above, to offer when the developer wants another behavior.",
+      "commit": "521922b23ba39fb6739c26a83f80293836d0df0b"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Collapsed hub menu and app sidebars: the mouse on an icon shows the option's name beside it. Apps built with an older SDK get this and the opening on the edge too.",
+      "commit": "521922b23ba39fb6739c26a83f80293836d0df0b"
+     }
+    ]
+   }
+  ]
+ },
+ {
   "version": "0.44.0",
   "date": "2026-12-23",
   "groups": [

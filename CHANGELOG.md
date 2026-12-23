@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-23
+
 ### Added
 
 - Hub menu and app sidebars: collapsed, they open while the mouse is on their left or right edge and close when it leaves;
