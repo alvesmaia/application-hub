@@ -1,5 +1,37 @@
 [
  {
+  "version": "0.44.0",
+  "date": "2026-12-23",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "`hub dev` shows the app with the appearance of the connected hub (Settings › Appearance: colors, font, logo, favicon, name, subtitle, collapse icon), read at start from the hub of `hub login` or `HUB_URL`. Out of reach: the last copy; signed out: the default look. It warns when the CLI and the hub have different versions.",
+      "commit": "bf2e728e6ba8cffc2d10505f7bb8e2306dad0c88"
+     },
+     {
+      "text": "Hub: public `GET /assets/look.json` with the appearance fields and the hub's version (no other setting).",
+      "commit": "bf2e728e6ba8cffc2d10505f7bb8e2306dad0c88"
+     },
+     {
+      "text": "Developer guide for agents: check the screens with the company's look, in light and dark.",
+      "commit": "bf2e728e6ba8cffc2d10505f7bb8e2306dad0c88"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "A partial `admin.json` (missing sections) no longer stops the hub from starting.",
+      "commit": "bf2e728e6ba8cffc2d10505f7bb8e2306dad0c88"
+     }
+    ]
+   }
+  ]
+ },
+ {
   "version": "0.43.0",
   "date": "2026-12-22",
   "groups": [

@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-23
+
 ### Added
 
 - `hub dev` shows the app with the appearance of the connected hub (Settings › Appearance: colors, font, logo, favicon,
