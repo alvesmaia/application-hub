@@ -676,7 +676,7 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
 #workspace .app-sidebar[data-hub-nav-overflow="wrap"] .nav-item>span:not(.nav-chevron){overflow:visible;white-space:normal;overflow-wrap:anywhere}
 #workspace .app-sidebar .nav-item.nav-marquee>span:not(.nav-chevron){text-overflow:clip}
 .nav-move{display:inline-block;vertical-align:top;will-change:transform}
-.nav-tip{position:fixed;z-index:61;max-width:min(360px,calc(100vw - var(--tip-x,0px) - 8px));padding:7px 10px;border-radius:8px;background:var(--color-brand);color:var(--color-chrome-text);font-size:13px;line-height:1.35;overflow-wrap:anywhere;filter:drop-shadow(0 8px 12px rgba(0,0,0,.28));pointer-events:none;left:var(--tip-x,0);top:var(--tip-y,0);transform:translateY(-50%)}
+.nav-tip{font-style:normal;position:fixed;z-index:61;max-width:min(360px,calc(100vw - var(--tip-x,0px) - 8px));padding:7px 10px;border-radius:8px;background:var(--color-brand);color:var(--color-chrome-text);font-size:13px;line-height:1.35;overflow-wrap:anywhere;filter:drop-shadow(0 8px 12px rgba(0,0,0,.28));pointer-events:none;left:var(--tip-x,0);top:var(--tip-y,0);transform:translateY(-50%)}
 .nav-tip.above{transform:translateY(-100%)}
 /* `max_visible` (SDK): that many rows, the rest scrolls; an item's subpages are shorter rows. The icon of a section
    with one only shows in the collapsed rail. */
@@ -749,7 +749,23 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
   .app-nav-collapsed #workspace .app-sidebar .nav-item{font-size:0!important}
   .app-nav-collapsed #workspace .app-sidebar :is(div,p,span,small,strong,em,b,label,h1,h2,h3,h4,h5,h6):not(:has(svg,img,a,button,.nav-item)):not(.nav-item *,.back-link *,.app-nav-toggle *,.sidebar-app *,.nav-children *,.sidebar-caption *){display:none!important}
   .app-nav-collapsed #workspace details.has-active>summary{background:var(--color-chrome-active-bg);box-shadow:inset 3px 0 0 var(--color-chrome-active-bar)}
+  /* Opened by the mouse on its edge (hub-edge.js). `overlay` and `hidden` (data-hub-nav-reveal) lie over the page, which
+     keeps the room of the collapsed sidebar (--nav-rest); the default opens beside it, like the hub's rail. */
+  .app-nav-over body.in-app .workspace>.app-sidebar{position:absolute!important;inset:0 auto 0 0!important;z-index:calc(var(--z-popover) - 2);box-shadow:14px 0 34px rgba(6,21,40,.28)}
+  .app-nav-over body.in-app .workspace>.app-sidebar~.workspace-content{margin-left:64px}
+  .app-nav-over body.in-app .workspace>.app-sidebar[data-hub-nav-reveal="hidden"]~.workspace-content{margin-left:0}
+  /* `hidden`: collapsed, only a line on the window's edge and the round button, half out of it */
+  .app-nav-collapsed body.in-app .app-sidebar[data-hub-nav-reveal="hidden"]{width:0!important;padding-left:0!important;padding-right:0!important;border:0;visibility:hidden}
+  .app-nav-collapsed body.in-app .workspace:has(>.app-sidebar[data-hub-nav-reveal="hidden"])::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;z-index:1;background:var(--color-chrome);pointer-events:none}
+  .app-nav-collapsed body.in-app #workspace .app-sidebar[data-hub-nav-reveal="hidden"] .app-nav-toggle{visibility:visible;opacity:1;left:-7px}
+  .app-nav-collapsed body.in-app #workspace .app-sidebar[data-hub-nav-reveal="hidden"] .app-nav-toggle svg{transform:translateX(3px)}
 }
+@media(min-width:1024px) and (prefers-reduced-motion:no-preference){body.in-app .workspace>.app-sidebar{transition:width .22s var(--ease-emphasized)}}
+/* The seam with the page glows, soft, around the mouse while it opens the sidebar: the sidebar's own color, a step
+   towards its text (lighter on a dark sidebar, darker on a light one). */
+.hub-edge-glow{--glow:color-mix(in srgb,var(--color-chrome) 72%,var(--color-chrome-text));position:fixed;z-index:59;width:42px;margin-left:-20px;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--glow) 45%,transparent) 28%,var(--glow) 47.6%,color-mix(in srgb,var(--glow) 38%,transparent) 66%,color-mix(in srgb,var(--glow) 10%,transparent) 84%,transparent);-webkit-mask:radial-gradient(60px 190px at 50% var(--glow-y,50%),#000 15%,#000a 50%,transparent);mask:radial-gradient(60px 190px at 50% var(--glow-y,50%),#000 15%,#000a 50%,transparent)}
+.hub-edge-glow.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.hub-edge-glow{transition:none}}
 #workspace .app-sidebar .sidebar-app strong{color:var(--color-chrome-text);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;font-size:13px;line-height:1.25;white-space:normal;overflow:hidden;overflow-wrap:break-word}
 /* Dark: saturated indigo primary button with white text (the light lavender weighed next to
    the graphite cards). White on the default fill (#3B55E6) = 5.8:1; the brand color replaces it (theme.css). Links and highlights follow the accent.
@@ -789,10 +805,12 @@ body.in-app.rail-collapsed .workspace{left:56px}
 .rail-collapsed .rail-group:hover>.rail-group-items,.rail-collapsed .rail-group:focus-within>.rail-group-items{display:grid!important;gap:2px;overflow:visible}
 /* Dialog look: a tip pointing at the hovered option (the section icon / the item). */
 .rail-collapsed .rail-group-items::after{content:"";position:absolute;top:0;left:-9px;width:0;height:0;border-top:10px solid var(--color-chrome-raised);border-left:9px solid transparent;pointer-events:none}
-/* a single page (top items, a section with one page) shows no menu nor hint beside its icon; the section's icon
+/* a single page (top items, a section with one page) shows no menu beside its icon; the section's icon
    opens its page (hub-ux-rail.js) */
 .rail-collapsed .rail-group.rail-group-single:is(:hover,:focus-within)>.rail-group-items,.rail-collapsed .rail-group-single>.rail-group-items{display:none!important}
-.rail-collapsed :is(.rail-item,.rail-group-single) .rail-tooltip{display:none!important}
+/* ...but its name shows beside the icon, as in the apps' sidebar, clear of the round button on the edge */
+.rail-collapsed .platform-rail :is(.rail-item,.rail-group-single>.rail-group-label) .rail-tooltip{left:62px}
+.rail-collapsed .rail-group-single>.rail-group-label .rail-tooltip{display:block!important}
 .rail-collapsed .rail-group-items::before{content:attr(data-rail-title);display:block;padding:4px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--color-chrome-text-2);border-bottom:1px solid color-mix(in srgb,var(--color-chrome-text-2) 30%,transparent);margin:-6px -6px 4px;padding-top:10px;justify-self:stretch;text-align:center}
 .rail-collapsed .rail-group-items .rail-subitem{width:100%;height:32px;display:flex;justify-content:flex-start;gap:var(--space-10);padding:0 var(--space-10)}
 .rail-collapsed .rail-group-items .rail-name{position:static;display:inline;max-width:none;opacity:1;transform:none;font-size:var(--font-size-sm)}

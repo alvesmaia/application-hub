@@ -343,3 +343,16 @@ def test_nested_page_shows_an_icon_only_when_given_one(tmp_path: Path) -> None:
     assert 'title="Regras" aria-current="page"><svg' in side
     assert 'title="Projetos"><span>' in side
     assert 'title="X"><svg' in side  # a first-level item always has one (default: file)
+
+
+def test_nav_reveal_reaches_the_sidebar_only_when_it_is_not_the_hubs_own(tmp_path: Path) -> None:
+    assert "data-hub-nav-reveal" not in _sidebar(APP, tmp_path, "dashboard")
+    for mode in ("overlay", "hidden", "click"):
+        side = _sidebar(replace(APP, nav_reveal=mode), tmp_path, "dashboard")
+        assert f'data-hub-nav-reveal="{mode}"' in side
+
+
+def test_unknown_nav_reveal_is_refused() -> None:
+    bad: Any = "hover"
+    with pytest.raises(ValueError, match=r"nav_reveal='hover'.*edge, overlay, hidden, click"):
+        AppInfo(id="x", name="X", nav_reveal=bad)

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const platform = path.resolve(here, '..');
 const assets = path.join(platform, 'assets/shell');
-const KIT = ['hub-safe.js', 'hub-kit.js', 'hub-kit-menu-drag.js', 'hub-kit-sidebar.js', 'hub-kit-mount.js'];
+const KIT = ['hub-safe.js', 'hub-kit.js', 'hub-kit-menu-drag.js', 'hub-edge.js', 'hub-kit-sidebar.js', 'hub-kit-mount.js'];
 
 async function browser() {
   try {

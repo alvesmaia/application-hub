@@ -7,6 +7,19 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+
+- Hub menu and app sidebars: collapsed, they open while the mouse is on their left or right edge and close when it leaves;
+  the right edge glows softly in the sidebar's color. The round button and Ctrl+B still keep them open or collapsed.
+- SDK: `AppInfo(nav_reveal=…)` chooses how the app's collapsed sidebar opens: `"edge"` (default, as the hub's menu),
+  `"overlay"` (over the page), `"hidden"` (no icons, over the page from the window's edge) or `"click"` (only the button).
+- Developer guide for agents: the options above, to offer when the developer wants another behavior.
+
+### Changed
+
+- Collapsed hub menu and app sidebars: the mouse on an icon shows the option's name beside it. Apps built with an older
+  SDK get this and the opening on the edge too.
+
 ## [0.44.0] - 2026-12-23
 
 ### Added

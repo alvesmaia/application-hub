@@ -723,7 +723,10 @@ the person decides, asked for or decided. A hub page, so the link is the hub's o
 The app's identity and sidebar: ``id``, ``name``, ``icon``, ``color``, ``ink``, ``nav``, ``tagline``,
 ``help_card``, ``nav_collapsed`` and, for names wider than the sidebar, ``nav_width`` (204 to 320 px on the
 desktop; 0 = 204) and ``nav_overflow``: ``"marquee"`` (default: one line, slides on hover), ``"popup"``
-(one line, the full name in a box beside it on hover) or ``"wrap"`` (more lines).
+(one line, the full name in a box beside it on hover) or ``"wrap"`` (more lines). ``nav_reveal``: how the
+collapsed sidebar opens: ``"edge"`` (default: the mouse on its left or right edge, the page moves aside, as the
+hub's menu), ``"overlay"`` (same edges, over the page), ``"hidden"`` (no icons; the mouse on the window's left
+edge opens it over the page) or ``"click"`` (only the round button and Ctrl+B).
 
 - `sections() -> bool`
 - `has_section(s: str) -> bool`

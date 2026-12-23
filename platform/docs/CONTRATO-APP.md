@@ -1168,6 +1168,11 @@ Names that do not fit stay on one line, cut with "…", and slide to their end a
 `style="--app-nav-w:300px"` sets the desktop width (204 to 320 px) and `data-hub-nav-overflow="popup"` or `"wrap"`
 changes that behavior (SDK: `AppInfo.nav_width`, `nav_overflow`).
 
+Collapsed, it opens while the mouse is on its left or right edge and closes when it leaves; on an icon only the option's
+name shows. `data-hub-nav-reveal` on the same `<aside>` changes it (SDK: `AppInfo.nav_reveal`): `"overlay"` opens over the
+page, `"hidden"` shows no icons and opens over the page from the window's left edge, `"click"` opens only with the button.
+Without the attribute it behaves as the hub's own menu.
+
 The collapse control is `<button class="app-nav-toggle" data-hub-menu="collapse">` inside the sidebar (the SDK writes
 it; the shell adds it when missing). On the desktop the hub draws it as a round button on the sidebar's right edge,
 shown while the sidebar is pointed at; Ctrl+B does the same. Inside an app the hub shows no rail of its own: the

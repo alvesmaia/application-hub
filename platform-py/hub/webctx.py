@@ -36,7 +36,14 @@ ENV_BADGE_CSS = (
     "\n"
 )
 # hub-ux.js and the files split from it, in load order.
-UX_SCRIPTS = ("hub-ux.js", "hub-ux-tour.js", "hub-ux-rail.js", "hub-ux-colfilter.js", "hub-ux-pages.js")
+UX_SCRIPTS = (
+    "hub-edge.js",
+    "hub-ux.js",
+    "hub-ux-tour.js",
+    "hub-ux-rail.js",
+    "hub-ux-colfilter.js",
+    "hub-ux-pages.js",
+)
 WEB_SCRIPTS = (
     "hub-i18n.js",
     "logshare.js",

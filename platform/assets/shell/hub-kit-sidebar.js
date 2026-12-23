@@ -5,12 +5,16 @@
  *   collapse      data-hub-menu="collapse": icons only on the desktop, one choice for every app (localStorage,
  *                 applied on <html> before the fragment arrives); data-hub-menu-default="collapsed" = the app's
  *                 default until the person chooses.
+ *   reveal        collapsed, it opens while the mouse is on its edge (hub-edge.js); data-hub-nav-reveal on the <aside>:
+ *                 none = beside the page, as the hub's rail; "overlay" = over the page; "hidden" = no icons, only a line on
+ *                 the window's edge, over the page; "click" = only with the button.
  *   sections      details[data-hub-nav-group]: the person's folding is kept per app and section; the one holding
  *                 the current page stays open.
  *   menus beside  a `popup` item, every item with subpages in the collapsed sidebar and a section with an icon
  *                 there: shown by hub.css on hover/focus, placed here with position:fixed (--pop-x/--pop-y), so the
  *                 sidebar keeps its own scroll and the menu never leaves the window. A click on their title folds
  *                 nothing.
+ *   icon names    collapsed, an icon shows its option's name beside it on hover/keyboard focus.
  *   long labels   one that does not fit slides to its end and back only while the mouse is over it or, with
  *                 data-hub-nav-overflow="popup", shows its full name beside it on hover/keyboard focus ("wrap" is only CSS). */
 (function () {
@@ -129,7 +133,7 @@
     const side = item.closest('.app-sidebar');
     const row = item.getBoundingClientRect();
     const above = !!popOf(item.parentElement); // its menu opens on the same spot
-    const tip = document.createElement('div');
+    const tip = document.createElement('i'); // not a <div>: the collapsed sidebar hides text blocks (hub.css)
     tip.className = above ? 'nav-tip above' : 'nav-tip';
     tip.setAttribute('aria-hidden', 'true'); // the item already carries the full name
     tip.textContent = text;
@@ -154,12 +158,20 @@
     return move;
   }
 
+  function nameIcon(item, text) {
+    if (popOf(item.parentElement)) return; // the menu beside it opens with the name
+    shown = { item, title: item.title, tip: tipOf(item, text) };
+    item.removeAttribute('title');
+  }
+
   function showLabel(item, byKeyboard) {
     if (shown && shown.item === item) return;
     hideLabel();
     const label = item && item.querySelector(':scope>span:not(.nav-chevron)');
-    const over = label ? label.scrollWidth - label.clientWidth : 0;
-    if (over < 2 || label.clientWidth < 2) return; // it fits, or the collapsed rail (icons only)
+    if (!label) return;
+    if (collapsed() && desktop() && label.clientWidth < 2) { nameIcon(item, label.textContent); return; }
+    const over = label.scrollWidth - label.clientWidth;
+    if (over < 2 || label.clientWidth < 2) return; // it fits
     const side = item.closest('.app-sidebar');
     const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
     const popup = side.getAttribute('data-hub-nav-overflow') === 'popup' || still;
@@ -182,7 +194,7 @@
     // No choice of the person's yet: the app's default (e.g. an adapted app whose original opens as a rail).
     let saved = null;
     try { saved = localStorage.getItem(NAV_KEY); } catch (_) { /* no storage */ }
-    if (!saved) setNav(side.getAttribute('data-hub-menu-default') === 'collapsed', false);
+    if (!saved && !edge?.peeking()) setNav(side.getAttribute('data-hub-menu-default') === 'collapsed', false);
     side.querySelectorAll('.nav-item').forEach((it) => { if (!it.title) it.title = (it.textContent || '').trim(); });
     keepGroups(side);
     bindPops(side);
@@ -211,7 +223,27 @@
     widthWatch.observe(side);
   }
 
-  const toggle = () => setNav(!collapsed(), true);
+  const sideNow = () => document.querySelector('#workspace .app-sidebar');
+  const reveal = () => sideNow()?.getAttribute('data-hub-nav-reveal') || 'edge';
+  function peek(on) {
+    document.documentElement.classList.toggle('app-nav-over', on && ['overlay', 'hidden'].includes(reveal()));
+    hideLabel();
+    setNav(!on, false);
+  }
+  const edge = window.HubEdge?.watch({
+    side: sideNow,
+    ready: () => collapsed() && desktop() && reveal() !== 'click',
+    leftOnly: () => reveal() === 'hidden',
+    open: () => peek(true),
+    close: () => peek(false),
+  });
+  function toggle() {
+    const pin = edge?.peeking() || collapsed(); // open by the mouse: the button keeps it open
+    edge?.drop();
+    document.documentElement.classList.remove('app-nav-over');
+    hideLabel();
+    setNav(!pin, true);
+  }
   // Ctrl+B (outside text fields): the app's sidebar is the only one on an app page.
   document.addEventListener('keydown', (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key || '').toLowerCase() !== 'b') return;

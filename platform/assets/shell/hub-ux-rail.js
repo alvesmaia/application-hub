@@ -47,6 +47,7 @@
     if (!btn) return;
     const ctx = 'hub';
     const MODES = ['expanded', 'collapsed'];
+    let edge = null; // hub-edge.js: collapsed, it opens while the mouse is on its edge
     const key = `hub-rail-mode:${ctx}`;
     const current = () => (body.classList.contains('rail-expanded') ? 'expanded' : 'collapsed');
     const nextOf = (m) => (m === 'expanded' ? 'collapsed' : 'expanded');
@@ -70,11 +71,19 @@
     if (MODES.includes(saved) && saved !== current()) apply(saved, true);
     else apply(current(), false);
     function cycle() {
-      const m = nextOf(current());
+      const m = edge?.peeking() ? 'expanded' : nextOf(current()); // open by the mouse: the button keeps it open
+      edge?.drop();
       apply(m, true);
       announce(`${t('js.rail_menu')}: ${t(`js.rail_${m}`)}`);
     }
     btn.addEventListener('click', cycle);
+    edge = window.HubEdge?.watch({
+      side: () => rail,
+      ready: () => current() === 'collapsed' && !window.matchMedia(NARROW_Q).matches,
+      leftOnly: () => false,
+      open: () => apply('expanded', false),
+      close: () => apply('collapsed', false),
+    });
     document.addEventListener('keydown', (e) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key || '').toLowerCase() !== 'b') return;
       if (window.matchMedia(NARROW_Q).matches) return; // no rail on a narrow screen

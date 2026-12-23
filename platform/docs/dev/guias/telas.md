@@ -93,6 +93,27 @@ AppInfo(id="contracts", name="Contratos", nav=nav, nav_width=300, nav_overflow="
 For people who ask the system for less motion, the marquee becomes the box. On a touch screen there is no hover: a cut
 name stays cut, unless the app uses `"wrap"`.
 
+### How the collapsed sidebar opens
+
+The person collapses and expands the sidebar with the round button on its edge or Ctrl+B, and the hub remembers it.
+While it is collapsed, the app chooses how it opens for a moment:
+
+```python
+AppInfo(id="contracts", name="Contratos", nav=nav, nav_reveal="overlay", nav_collapsed=True)
+```
+
+| `nav_reveal` | Collapsed | Opens | Choose it when |
+|---|---|---|---|
+| `"edge"` (default) | icons | the mouse on its left or right edge; the page moves aside | the same behavior as the hub's menu |
+| `"overlay"` | icons | same edges, over the page, which does not move | wide tables or boards that should not change width |
+| `"hidden"` | a line on the window's edge and the button | the mouse on the window's left edge, over the page | the page needs the whole width |
+| `"click"` | icons | only the button or Ctrl+B | the sidebar must never open by itself |
+
+- The mouse on an icon does not open it: the option's name shows beside the icon.
+- The right edge glows softly while the mouse is on it, in the sidebar's own color.
+- Away from it, or with Esc, it closes; the button (or Ctrl+B) keeps it open.
+- `nav_collapsed=True` starts it collapsed until the person chooses. Phones and touch keep the menu button.
+
 **Never write the sidebar's HTML yourself** (`{% block sidebar %}` or your own markup): the collapsed sidebar shows
 icons only and hides just what the SDK draws (the section titles, the `<span>` of each item). A title of your own or
 a label outside a `<span>` sticks out of it, cut. `hub check` refuses it (Contract §30). An adapted app's original

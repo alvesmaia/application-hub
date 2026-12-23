@@ -139,6 +139,9 @@ def approvals_nav(app_id: str, label: str = "Aprovações", icon: str | Markup =
 #: wrapped onto more lines ("wrap"), or cut with the full name in a box beside it on hover ("popup").
 NavOverflow = Literal["marquee", "wrap", "popup"]
 NAV_WIDTH = (204, 320)
+#: How a collapsed sidebar opens: on its edge, beside the page, like the hub's own ("edge"); on its edge, over the page
+#: ("overlay"); no icons at all, over the page from the window's edge ("hidden"); or only with the button ("click").
+NavReveal = Literal["edge", "overlay", "hidden", "click"]
 
 
 @dataclass(frozen=True)
@@ -146,7 +149,10 @@ class AppInfo:
     """The app's identity and sidebar: ``id``, ``name``, ``icon``, ``color``, ``ink``, ``nav``, ``tagline``,
     ``help_card``, ``nav_collapsed`` and, for names wider than the sidebar, ``nav_width`` (204 to 320 px on the
     desktop; 0 = 204) and ``nav_overflow``: ``"marquee"`` (default: one line, slides on hover), ``"popup"``
-    (one line, the full name in a box beside it on hover) or ``"wrap"`` (more lines)."""
+    (one line, the full name in a box beside it on hover) or ``"wrap"`` (more lines). ``nav_reveal``: how the
+    collapsed sidebar opens: ``"edge"`` (default: the mouse on its left or right edge, the page moves aside, as the
+    hub's menu), ``"overlay"`` (same edges, over the page), ``"hidden"`` (no icons; the mouse on the window's left
+    edge opens it over the page) or ``"click"`` (only the round button and Ctrl+B)."""
 
     id: str
     name: str
@@ -165,6 +171,7 @@ class AppInfo:
     #: Sidebar width in px on the desktop, 204 to 320 (for long labels); 0 = the hub's own (204).
     nav_width: int = 0
     nav_overflow: NavOverflow = "marquee"
+    nav_reveal: NavReveal = "edge"
 
     def __post_init__(self) -> None:
         low, high = NAV_WIDTH
@@ -172,9 +179,9 @@ class AppInfo:
             raise ValueError(
                 f"app {self.id!r}: nav_width={self.nav_width}; expected 0 (default) or {low} to {high}"
             )
-        if self.nav_overflow not in get_args(NavOverflow):
-            modes = ", ".join(get_args(NavOverflow))
-            raise ValueError(f"app {self.id!r}: nav_overflow={self.nav_overflow!r}; expected {modes}")
+        for name, kind in (("nav_overflow", NavOverflow), ("nav_reveal", NavReveal)):
+            if (value := getattr(self, name)) not in get_args(kind):
+                raise ValueError(f"app {self.id!r}: {name}={value!r}; expected {', '.join(get_args(kind))}")
         kinds = {type(n) for n in self.nav}
         if len(kinds) > 1:
             raise ValueError(f"app {self.id!r}: nav mixes NavItem and NavSection; expected only one of them")

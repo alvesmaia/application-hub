@@ -108,16 +108,16 @@ test('rail do hub: botão redondo na borda alterna 2 modos, lembrados entre pág
   await expect.poll(async () => (await rail.boundingBox())?.width ?? 999).toBeLessThanOrEqual(60);
   await expect.poll(edge).toBe(0);
   await expect(toggle.locator('svg')).toHaveCSS('transform', 'none'); // chevron points outwards
-  // A section with a single page opens it directly (no menu nor hint beside it).
+  // A section with a single page opens it directly: no menu beside it, only its name.
   const single = rail.locator('.rail-group-single').first();
   if (await single.count()) {
     await single.locator('.rail-group-label').hover();
     await expect(single.locator('.rail-group-items')).toBeHidden();
-    await expect(single.locator('.rail-group-label .rail-tooltip')).toBeHidden();
+    await expect(single.locator('.rail-group-label .rail-tooltip')).toBeVisible();
   }
   const home = rail.locator('.rail-item').first();
   await home.hover();
-  await expect(home.locator('.rail-tooltip')).toBeHidden(); // a single page: no hint beside it
+  await expect(home.locator('.rail-tooltip')).toBeVisible(); // its name, beside the icon
   await page.reload();
   expect(await mode(page)).toBe('collapsed');
   await page.locator('body').press('Control+b');

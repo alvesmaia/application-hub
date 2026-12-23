@@ -79,6 +79,11 @@ cd <id-do-app> && uv sync
     `"popup"` (one line, the full name in a box beside it on hover) or `"wrap"` (more lines).
 
   No answer: keep the default and say so. Never cut or abbreviate the names, or style the sidebar in `app.css`.
+- **How the collapsed sidebar opens:** by default like the hub's own menu, with nothing to declare: the mouse on its left or
+  right edge opens it and the page moves aside. When the developer wants another behavior, offer the options of
+  `AppInfo(nav_reveal=…)` (hub 0.45+; guide: [Screens](/developers/guias/telas#how-the-collapsed-sidebar-opens)):
+  `"overlay"` (opens over the page), `"hidden"` (no icons, the page gets the whole width) or `"click"` (only the round
+  button and Ctrl+B). `nav_collapsed=True` starts it collapsed. Never write JavaScript or CSS of your own for this.
 - E-mail: `await hub_sdk.mail.send(to, subject, html=..., attachments=[mail.Attachment(...)])` sends from the
   hub's single service mailbox (Microsoft 365); the app must be bound to the hub's e-mail connection
   ([Contract §22.2](@HUB@/dev/docs/contrato.md)). Never bring your own SMTP/Graph credentials.

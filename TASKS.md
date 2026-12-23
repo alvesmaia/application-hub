@@ -459,3 +459,9 @@
 
 - ✅ 256 · Hub: rota pública de leitura da Appearance (`/assets/look.json`); CLI: `hub dev` copia o estilo do hub conectado, com última cópia sem rede e aviso de versão
 - ✅ 257 · Documentação dos agentes, contrato e guias; validação ao vivo e release v0.44.0
+
+## Auto-hide da sidebar (2026-12-23)
+
+- ✅ 258 · Menu do hub e sidebar das apps: recolhida, expande pela borda esquerda ou direita, com realce esfumaçado na junção; sobre o ícone, só o nome
+- ✅ 259 · SDK: `AppInfo(nav_reveal)` com `edge` (padrão, igual ao hub), `overlay`, `hidden` e `click`; documentação para agentes
+- ✅ 260 · Validação (hub-check, E2E, ui-sweep) e release v0.45.0
