@@ -1,5 +1,20 @@
 [
  {
+  "version": "0.46.1",
+  "date": "2026-12-24",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Approvals guide: how to test a request in `hub dev`, and that staging does not generate requests.",
+      "commit": "12bc1ecf5b507e30513cba94359c366cecc10478"
+     }
+    ]
+   }
+  ]
+ },
+ {
   "version": "0.46.0",
   "date": "2026-12-24",
   "groups": [
