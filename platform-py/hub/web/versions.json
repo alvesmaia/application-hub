@@ -1,5 +1,50 @@
 [
  {
+  "version": "0.46.0",
+  "date": "2026-12-24",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Connections: a click on a row opens a side panel with the whole connection (last test step by step, links, target, credential without the secret, limits) and its actions. A failed test keeps its steps there.",
+      "commit": "c2428d5980b211153dc0c1acef4e3d8a32e812c5"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Connections: the table shows only name, description, type and links; the actions moved to the row's \"⋯\" menu.",
+      "commit": "c2428d5980b211153dc0c1acef4e3d8a32e812c5"
+     },
+     {
+      "text": "Connections: storage provisioned by the hub is listed with the others, as \"Hub storage\", and created from \"New connection\"; the separate section is gone. Editing it changes the description and limits only.",
+      "commit": "c2428d5980b211153dc0c1acef4e3d8a32e812c5"
+     },
+     {
+      "text": "Connection forms: links, anonymous links and allowed operations are lists in a box that scrolls (a column per environment, the chosen ones first, a search when there are many applications).",
+      "commit": "c2428d5980b211153dc0c1acef4e3d8a32e812c5"
+     },
+     {
+      "text": "API: deleting or rotating a connection that belongs to a provisioned storage answers 409 (use deprovision).",
+      "commit": "c2428d5980b211153dc0c1acef4e3d8a32e812c5"
+     }
+    ]
+   },
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Connections: with connections registered, the action buttons piled up and were cut.",
+      "commit": "c2428d5980b211153dc0c1acef4e3d8a32e812c5"
+     }
+    ]
+   }
+  ]
+ },
+ {
   "version": "0.45.0",
   "date": "2026-12-23",
   "groups": [

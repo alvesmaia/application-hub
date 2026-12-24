@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-24
+
 ### Added
 
 - Connections: a click on a row opens a side panel with the whole connection (last test step by step, links, target,
