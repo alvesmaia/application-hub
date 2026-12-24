@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, NoReturn, override
 
-from . import auth, project
+from . import auth, project, project_update, update_cmd
 from . import check as check_mod
 from . import compare as compare_mod
 from . import deploy as deploy_mod
@@ -94,6 +94,7 @@ def parser() -> argparse.ArgumentParser:
         add_docs,
         add_deploy,
         add_mcp,
+        add_update,
     ):
         add(sub)
     return p
@@ -273,6 +274,16 @@ def add_mcp(sub: Subparsers) -> None:
     m.add_argument("--path", default=os.environ.get("HUB_MCP_PATH", "/mcp"))
 
 
+def add_update(sub: Subparsers) -> None:
+    up = sub.add_parser(
+        "update",
+        help="Bring the CLI to the connected hub's version now; update the project's SDK and AGENTS.md",
+        epilog=f"{EXIT_CODES}\n\n{update_cmd.EPILOG}",
+        formatter_class=FMT,
+    )
+    update_cmd.add_options(up)
+
+
 def interactive_tty(a: argparse.Namespace) -> bool:
     return interactive(a)
 
@@ -328,13 +339,16 @@ def cmd_check(a: argparse.Namespace) -> int:
         raise CliError(f"--only: unknown steps {', '.join(sorted(set(only) - known))}", VALIDATION)
     results = check_mod.run(a.dir, only, a.full or bool(only and check_mod.FULL[0] in only))
     ok = all(r["ok"] for r in results)
+    notices = project_update.notices(a.dir)
     if a.json:
-        print(json.dumps({"ok": ok, "steps": results}, ensure_ascii=False))
+        print(json.dumps({"ok": ok, "steps": results, "notices": notices}, ensure_ascii=False))
     else:
         for r in results:
             print(f"{'ok ' if r['ok'] else 'FAILED'} {r['step']:<13} {r['seconds']:>6.1f}s")
             if not r["ok"]:
                 print("    " + r["detail"].replace("\n", "\n    ")[-4000:])
+        for n in notices:
+            print(f"aviso: {n}")
         print("hub check: green" if ok else "hub check: failed")
     return 0 if ok else FAIL
 
@@ -444,6 +458,7 @@ COMMANDS = {
     "port": cmd_port,
     "mcp": cmd_mcp,
     "docs": cmd_docs,
+    "update": update_cmd.cmd_update,
 }
 
 
@@ -463,11 +478,3 @@ def main(argv: list[str] | None = None) -> int:
     except (PackError, ValueError, OSError, KeyError) as e:
         print(f"erro: {e}", file=sys.stderr)
         return FAIL
-
-
-def run() -> None:
-    for s in (sys.stdout, sys.stderr):  # redirected output on Windows (cp1252) must not break on → · …
-        reconfigure = getattr(s, "reconfigure", None)
-        if reconfigure:
-            reconfigure(encoding="utf-8", errors="replace")
-    sys.exit(main())

@@ -258,8 +258,11 @@ Injected by the platform into each app container (or by `hub dev`); read by `hub
 | `HUB_MCP_PATH` | `/mcp` | MCP path for `hub mcp`. |
 | `HUB_COMPARE_USER` | (none) | Login user for `hub compare --login`. |
 | `HUB_COMPARE_PASSWORD` | (none) | Login password for `hub compare --login`; secret - never commit. |
-| `APPDATA` | (system) | Windows: base folder of `hub-cli/credentials.json`. |
-| `XDG_CONFIG_HOME` | `~/.config` | Linux/macOS: base folder of `hub-cli/credentials.json`. |
+| `APPDATA` | (system) | Windows: base folder of `hub-cli/credentials.json` and `hub-cli/update.json`. |
+| `XDG_CONFIG_HOME` | `~/.config` | Linux/macOS: base folder of `hub-cli/credentials.json` and `hub-cli/update.json`. |
+| `LOCALAPPDATA` | (system) | Windows: base folder of `hub-cli/versions/`, the versions the CLI installs when it follows the hub. |
+| `XDG_DATA_HOME` | `~/.local/share` | Linux/macOS: base folder of `hub-cli/versions/`. |
+| `CI` | (none) | Any value turns the automatic update of the CLI off. |
 
 `hub dev` and `hub check` set `HUB_DATA_DIR`, `HUB_ASSET_DIRS` and `HUB_INTERNAL_TOKEN_<APP>` for the local hub and
 the SDK variables above for the app.

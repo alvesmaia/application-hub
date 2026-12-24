@@ -18,6 +18,12 @@ uv tool install --reinstall hub-cli --index @HUB@/dev/cli/simple/
 hub --version   # hub-cli … (hub X, hub-sdk …): X must be the hub's version (@HUB@/healthz)
 ```
 
+From 0.47.0 on, the CLI then follows the hub of `hub login` by itself, and so does a `hub dev` left open (it restarts
+in an idle moment). Before each commit and when resuming work, run `hub update --check`. If it (or `hub check`) says the
+**project's SDK** differs from the hub's, propose the update to the user and run `hub update --sdk` only after they
+accept: the SDK goes to production with the app. If it says `AGENTS.md` has no update instructions, suggest
+`hub update --setup` in the same way.
+
 **How to use something of the hub: ask the CLI.** `hub docs` reads the documentation of the hub in use (the same
 text as @HUB@/developers, always current), so prefer it to memory:
 
@@ -119,7 +125,7 @@ before judging a screen, and read the `Aparência:` line it prints: it says whos
 last copy when the hub is out of reach, or the default). After a change in Settings › Appearance, restart `hub dev`.
 Check with that look, in light and dark: names still fit (the font may be wider) and the app's own `--app-*` colors
 read well beside the company's. Only the look is copied: data, users and connections stay local. If it warns that the
-CLI and the hub have different versions, reinstall the CLI (step 1).
+CLI and the hub have different versions, run `hub update`.
 
 Repeat until `hub check` is green.
 

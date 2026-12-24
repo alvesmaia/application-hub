@@ -48,7 +48,7 @@ def _version_warning(theirs: str) -> list[str]:
     if theirs == __version__:
         return []
     return [f"Aviso:       CLI do hub {__version__}, hub conectado {theirs or '?'}: a tela pode diferir; "
-            "reinstale o CLI a partir do hub"]  # fmt: skip
+            "rode `hub update`"]  # fmt: skip
 
 
 def _copy(hub: str, data_dir: Path) -> str:

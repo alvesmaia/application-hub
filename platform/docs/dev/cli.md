@@ -205,3 +205,20 @@ hub mcp [-h] [--hub HUB] [--token TOKEN] [--token-file TOKEN_FILE] [--path PATH]
 | `--token` | AVOID: use `hub login`, HUB_TOKEN or --token-file |  |
 | `--token-file` |  |  |
 | `--path` |  | `/mcp` |
+
+## `hub update`
+
+Bring the CLI to the connected hub's version now; update the project's SDK and AGENTS.md.
+
+```
+hub update [-h] [--check | --sdk | --setup | --auto {on,off}] [--dir DIR] [--json]
+```
+
+| Argument | Description | Default |
+|---|---|---|
+| `--check` | only show what is out of date (CLI, SDK, AGENTS.md) |  |
+| `--sdk` | replace the project's SDK with the hub's and run its tests |  |
+| `--setup` | add the update instructions to the project's AGENTS.md |  |
+| `--auto` (on \| off) | automatic updates of the CLI (default: on) |  |
+| `--dir` |  | `.` |
+| `--json` |  |  |

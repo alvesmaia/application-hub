@@ -23,6 +23,14 @@ First time: `uv sync`. Run `hub check` before every commit.
 which reads the documentation of the hub in use - the same text as its /developers page, always current. Prefer it
 to memory: `hub docs --search "texto"` finds the topic, `hub docs <id>` prints it, `hub docs` lists every topic.
 
+<!-- app-hub:updates -->
+## App Hub updates
+
+The `hub` CLI updates itself to the version of the connected hub. Before each commit and when resuming work, run
+`hub update --check`. If the project's SDK is out of date, propose the update to the person and run
+`hub update --sdk` only after they accept: the SDK goes to production with the app.
+<!-- /app-hub:updates -->
+
 ## Conventions
 
 - Routes under `/__APP_ID__/…`; the browser sees `/apps/__APP_ID__/…`. **Every link/`action`** uses `{{ base }}` (comes from the `x-hub-base` header) - never a bare `/__APP_ID__/…`.

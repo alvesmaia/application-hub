@@ -475,3 +475,10 @@
 ## Guia de aprovações (2026-12-24)
 
 - ✅ 264 · Guia: seção "Test in `hub dev`" e aviso sobre staging; release v0.46.1
+
+## Atualização automática da CLI (2026-12-24)
+
+- ✅ 265 · CLI acompanha a versão do hub conectado (instalação lado a lado, `hub update`, ligar/desligar)
+- ✅ 266 · `hub dev` aberto se reinicia na versão nova em momento parado e volta se ela não subir
+- ✅ 267 · SDK do projeto só com aceite (`hub update --sdk`), instrução no `AGENTS.md` e aviso no `hub check`
+- ✅ 268 · Testes reais em Windows e Linux, documentação e release v0.47.0

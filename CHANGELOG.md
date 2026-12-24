@@ -7,6 +7,15 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+
+- CLI: follows the version of the connected hub (`hub login`) by itself. It checks at most once an hour, installs the
+  new version beside the one in use and never stops a command; off in CI and with `hub update --auto off`.
+- `hub dev` left open restarts itself on the new version in an idle moment, and goes back if it does not start.
+- `hub update` (CLI now), `--check` (what is out of date), `--sdk` (the project's SDK, then its tests) and `--setup`
+  (update instructions in the project's `AGENTS.md`; new projects already have them).
+- `hub check` warns when the project's SDK differs from the hub's.
+
 ## [0.46.1] - 2026-12-24
 
 ### Added

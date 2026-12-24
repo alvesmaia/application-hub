@@ -13,14 +13,32 @@ uv tool install hub-cli --index @HUB@/dev/cli/simple/
 hub --help
 ```
 
-The index `@HUB@/dev/cli/simple/` is public and read-only (wheels of `hub-cli` and `hub-sdk`). Already installed?
-Update with `uv tool install --reinstall hub-cli --index @HUB@/dev/cli/simple/`. Today there is one stack:
-`python-fastapi` (`hub project stacks`).
+The index `@HUB@/dev/cli/simple/` is public and read-only (wheels of `hub-cli` and `hub-sdk`). Today there is one
+stack: `python-fastapi` (`hub project stacks`).
 
 Behind a corporate proxy that inspects TLS (the hub's certificate comes from a company CA): install with
 `uv tool install --native-tls …` (uv then uses the system's certificate store). The CLI trusts the system store and
 the public CAs; if the company CA is not in the system store, point `SSL_CERT_FILE` to a `.pem` file with it. Never
 turn certificate checks off. A refused certificate shows "certificado TLS do hub não confiável" with the reason.
+
+## Updates
+
+After `hub login`, the CLI follows the version of that hub on its own: it checks at most once an hour, installs the new
+version beside the one in use and runs the command in it (`CLI atualizada: 0.47.0 → 0.47.1`). If the hub is out of
+reach or the download fails, it goes on with the version it has.
+
+- **`hub dev` left open** restarts itself on the new version, on the same port, after 5 minutes with no page used and no
+  file saved. `.hub/` (database, files, settings) is kept; what is only in memory is lost (a running task, an approval
+  request not collected yet). A version that does not start is given up and the previous one returns.
+- **The project's SDK never changes by itself**, because it goes to production with the app. `hub check` warns when it
+  differs from the hub's; `hub update --sdk` replaces it and runs the tests.
+- **`hub update --check`** shows what is out of date; `hub update` brings the CLI to the hub's version now;
+  `hub update --auto off` turns the automatic update off (`on` brings it back). In CI it is always off.
+- **Existing projects:** `hub update --setup` adds the update instructions for agents to `AGENTS.md` (new projects
+  already have them).
+
+A CLI older than 0.47.0 does not have this: update it once with
+`uv tool install --reinstall hub-cli --index @HUB@/dev/cli/simple/` (close every `hub dev` first).
 
 ## First app in 5 commands
 
