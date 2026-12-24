@@ -1,5 +1,32 @@
 [
  {
+  "version": "0.47.0",
+  "date": "2026-12-24",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "CLI: follows the version of the connected hub (`hub login`) by itself. It checks at most once an hour, installs the new version beside the one in use and never stops a command; off in CI and with `hub update --auto off`.",
+      "commit": "63b69704cca6d6f50af8977c35a614beaf6edb11"
+     },
+     {
+      "text": "`hub dev` left open restarts itself on the new version in an idle moment, and goes back if it does not start.",
+      "commit": "63b69704cca6d6f50af8977c35a614beaf6edb11"
+     },
+     {
+      "text": "`hub update` (CLI now), `--check` (what is out of date), `--sdk` (the project's SDK, then its tests) and `--setup` (update instructions in the project's `AGENTS.md`; new projects already have them).",
+      "commit": "63b69704cca6d6f50af8977c35a614beaf6edb11"
+     },
+     {
+      "text": "`hub check` warns when the project's SDK differs from the hub's.",
+      "commit": "63b69704cca6d6f50af8977c35a614beaf6edb11"
+     }
+    ]
+   }
+  ]
+ },
+ {
   "version": "0.46.1",
   "date": "2026-12-24",
   "groups": [

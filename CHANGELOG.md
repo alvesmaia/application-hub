@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-24
+
 ### Added
 
 - CLI: follows the version of the connected hub (`hub login`) by itself. It checks at most once an hour, installs the
