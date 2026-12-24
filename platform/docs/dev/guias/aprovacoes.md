@@ -154,6 +154,26 @@ ev = outbox.approval_request(
 Placeholders: `{{link}}`, `{{title}}`, `{{body}}`, `{{requester}}`, `{{app}}`, `{{stage}}`, `{{stage_count}}`.
 Without `{{link}}` the hub adds its button. Recipients and the final-result e-mails stay the hub's.
 
+## Test in `hub dev`
+
+The whole flow runs in `hub dev`: the request appears at `/approvals` within a few seconds, you decide it there and
+the app's handler gets the result. There is a single simulated user, `dev.user`, so:
+
+- **Let the requester decide.** Without this switch, deciding your own request answers 403:
+
+  ```bash
+  HUB_APPROVALS_ALLOW_SELF=1 hub dev                       # bash
+  $env:HUB_APPROVALS_ALLOW_SELF="1"; hub dev               # PowerShell
+  ```
+
+- **Address the request to that user:** `to_users=["dev.user"]` or `approvals.stage(users=["dev.user"])`. A request
+  only for `Administrador` is dropped (the app sees no error) unless `notify_roles` in the manifest lists that role.
+- **Not available:** attachments and `approvals.status()` need the hub's broker and raise `StorageError` (503).
+
+**Staging does not generate requests:** the hub collects them from production only, so a request made in staging never
+reaches `/approvals`. To test with several people, attachments or e-mail, use a separate test hub and deploy the app to
+its production environment.
+
 ## Where people decide
 
 - **Sidebar:** `hub_sdk.render.approvals_nav(app_id)` in `AppInfo.nav` opens `/approvals?app=<id>`.

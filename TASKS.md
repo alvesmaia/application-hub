@@ -471,3 +471,7 @@
 - ✅ 261 · Connections: tabela enxuta (Conexão, Descrição, Tipo, Vínculos, ⋯), painel lateral com detalhes, ações e teste; armazenamento do hub na mesma tabela e no menu "Nova conexão"
 - ✅ 262 · Formulários: vínculos, links anônimos e operações em áreas com scroll e busca
 - ✅ 263 · Documentação, validação (hub-check, E2E, ui-sweep) e release v0.46.0
+
+## Guia de aprovações (2026-12-24)
+
+- ✅ 264 · Guia: seção "Test in `hub dev`" e aviso sobre staging; release v0.46.1

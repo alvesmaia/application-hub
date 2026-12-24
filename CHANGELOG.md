@@ -7,6 +7,10 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+
+- Approvals guide: how to test a request in `hub dev`, and that staging does not generate requests.
+
 ## [0.46.0] - 2026-12-24
 
 ### Added
