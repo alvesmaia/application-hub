@@ -40,20 +40,22 @@ test.describe('Onda 12 - Provisionar armazenamento (2.7)', () => {
     const page = await ctx.newPage();
     autoConfirm(page);
     await gotoSafe(page, '/admin/connections');
-    const form = page.locator('[data-conn-storage-form]');
-    await form.locator('[data-conn-storage-app]').selectOption('servicedesk');
-    await form.locator('[data-conn-storage-env]').selectOption('producao');
-    await form.getByRole('button', { name: 'Provisionar armazenamento' }).click();
-    const row = page.locator('tr[data-conn-storage-row="servicedesk|producao"]');
-    await expect(row).toBeVisible({ timeout: 90_000 });
-    await expect(row).toContainText('app-servicedesk');
-    // S3 connection created and linked to the app (no credential on the page).
+    await page.locator('[data-conn-new-menu] > summary').click();
+    await page.getByRole('menuitem', { name: 'Armazenamento do hub' }).click();
+    const form = page.getByRole('dialog');
+    await form.getByLabel('Aplicação').selectOption('servicedesk');
+    await form.getByLabel('Ambiente').selectOption('producao');
+    await form.getByRole('button', { name: 'Criar' }).click();
+    // S3 connection created and linked to the app, listed as the hub's own storage.
     const conn = page.locator('tr[data-conn-row="app-servicedesk"]');
-    await expect(conn).toBeVisible();
-    await expect(conn).toContainText('S3 / MinIO');
-    await expect(conn).toContainText('app-servicedesk · ••••••••');
-    // "Test connection": the hub reaches the bucket with the restricted key.
-    await conn.getByRole('button', { name: 'Testar conexão' }).click();
+    await expect(conn).toBeVisible({ timeout: 90_000 });
+    await expect(conn).toContainText('Armazenamento do hub');
+    // "Test connection" in the side panel: the hub reaches the bucket with the restricted key (never on the page).
+    await conn.locator('td').first().click();
+    const drawer = page.locator('[data-ops-drawer]');
+    await expect(drawer).toContainText('Access keyapp-servicedesk');
+    await expect(drawer).toContainText('••••••••');
+    await drawer.getByRole('button', { name: 'Testar conexão' }).click();
     await expect(page.locator('[data-conn-result="app-servicedesk"]')).toContainText('Conexão OK', { timeout: 60_000 });
 
     // In MinIO: bucket exists and the user has only its own bucket's policy.
@@ -86,14 +88,14 @@ test.describe('Onda 12 - Provisionar armazenamento (2.7)', () => {
 
     // On screen, with force (no password field): removes the connection, users and bucket.
     await gotoSafe(page, '/admin/connections');
-    await page.locator('tr[data-conn-storage-row="servicedesk|producao"]').getByRole('button', { name: 'Desprovisionar' }).click();
+    await conn.locator('summary').click();
+    await conn.getByRole('menuitem', { name: 'Desprovisionar' }).click();
     const dlg = page.getByRole('dialog');
     await dlg.getByLabel('Digite o nome do bucket para confirmar').fill('app-servicedesk');
     await dlg.getByLabel('Apagar também os objetos do bucket (irreversível)').check();
     await expect(dlg.locator('input[type="password"]')).toHaveCount(0);
     await dlg.getByRole('button', { name: 'Desprovisionar' }).click();
-    await expect(page.locator('tr[data-conn-storage-row="servicedesk|producao"]')).toHaveCount(0, { timeout: 90_000 });
-    await expect(page.locator('tr[data-conn-row="app-servicedesk"]')).toHaveCount(0);
+    await expect(conn).toHaveCount(0, { timeout: 90_000 });
     expect(mcRoot('mc stat r/app-servicedesk >/dev/null 2>&1 && echo EXISTS || echo GONE')).toContain('GONE');
     expect(mcRoot('mc admin user info r app-servicedesk >/dev/null 2>&1 && echo USER || echo NOUSER')).toContain('NOUSER');
     const audit2 = JSON.stringify(await json(await api.get('/api/admin/audit?scope=servicedesk')));

@@ -53,7 +53,8 @@ async function createViaUi(page: Page, name: string, base: string) {
 
 async function testViaUi(page: Page, name: string) {
   const row = page.locator(`tr[data-conn-row="${name}"]`);
-  await row.getByRole('button', { name: 'Testar conexão' }).click();
+  await row.locator('summary').click();
+  await row.getByRole('menuitem', { name: 'Testar conexão' }).click(); // opens the side panel with the result
   const result = page.locator(`[data-conn-result="${name}"]`);
   await expect(result).toContainText('Conexão OK', { timeout: 60_000 });
   for (const step of ['token', 'site', 'drive', 'folder', 'write', 'read', 'delete']) {
@@ -63,7 +64,9 @@ async function testViaUi(page: Page, name: string) {
 
 async function bindViaUi(page: Page, name: string, label: string) {
   await gotoSafe(page, '/admin/connections');
-  await page.locator(`tr[data-conn-row="${name}"]`).getByRole('button', { name: 'Vínculos' }).click();
+  const row = page.locator(`tr[data-conn-row="${name}"]`);
+  await row.locator('summary').click();
+  await row.getByRole('menuitem', { name: 'Vínculos' }).click();
   const dlg = page.getByRole('dialog');
   await dlg.getByLabel(label).check();
   await dlg.getByRole('button', { name: 'Salvar' }).click();

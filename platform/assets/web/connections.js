@@ -1,7 +1,7 @@
 /* connections.js - Applications › Connections (wave 10).
  *
  * The page arrives ready from the server (without any credential); this script opens the
- * create/edit/links/rotate modals, reads the chosen certificate (PEM or PFX) as
+ * create/edit/links/rotate modals (checkbox lists: connections-fields.js), reads the chosen certificate (PEM or PFX) as
  * base64, triggers "Test connection" and shows each step, and talks to
  * /api/admin/connections (JSON). Texts in the user's language (data-hub-i18n of the body).
  * Values coming from the user/server enter the DOM only through textContent/value/esc(). */
@@ -18,7 +18,7 @@
   const t = (k) => dict['js.conn_' + k] || k;
   const metaEl = $('[data-conn-meta]');
   const meta = metaEl ? JSON.parse(metaEl.dataset.connMeta) : { apps: [] };
-  const OPS = ['upload', 'download', 'list', 'delete', 'move', 'share_link'];
+  const fields = window.ConnFields({ t, esc, apps: meta.apps });
 
   function toast(message, kind) {
     const el = document.getElementById('toast');
@@ -56,7 +56,7 @@
 
   function itemOf(name) {
     const row = $(`tr[data-conn-row="${CSS.escape(name)}"]`);
-    return row ? JSON.parse(row.dataset.item) : null;
+    return row ? { ...JSON.parse(row.dataset.item), managed: !!row.dataset.connManaged } : null;
   }
 
   // ---- accessible modal ----------------------------------------------------------
@@ -121,31 +121,13 @@
     const id = `conn-f-${++fid}`;
     return `<div class="form-field" data-wrap="${key}"><label for="${id}">${esc(label)}</label><input id="${id}" type="file" data-field="${key}" accept=".pem,.pfx,.p12,.crt,.key"/></div>`;
   }
-  function opsField(selected) {
-    return `<fieldset class="form-field conn-fieldset"><legend>${esc(t('ops'))}</legend><div class="modal-app-picker">${OPS.map(
-      (o) => `<label><input type="checkbox" data-op value="${o}" ${selected.includes(o) ? 'checked' : ''}/> ${esc(t('op_' + o))}</label>`,
-    ).join('')}</div></fieldset>`;
-  }
-  function bindingsField(value) {
-    const has = (app, env) => value.some((b) => b.app === app && b.env === env);
-    return `<fieldset class="form-field conn-fieldset"><legend>${esc(dict['js.conn_bindings_title'] || '')}</legend><div class="modal-app-picker">${meta.apps
-      .map((a) => [['staging', t('staging')], ['producao', t('prod')]]
-        .map(([e, l]) => `<label><input type="checkbox" data-binding data-app="${esc(a.id)}" data-env="${e}" ${has(a.id, e) ? 'checked' : ''}/> ${esc(a.short)} · ${esc(l)}</label>`)
-        .join(''))
-      .join('')}</div></fieldset>`;
-  }
-  function anonAppsField(value) {
-    return `<fieldset class="form-field conn-fieldset" data-wrap="anonymous_link_apps"><legend>${esc(t('anon_apps'))}</legend><p class="form-hint">${esc(t('anon_apps_hint'))}</p><div class="modal-app-picker">${meta.apps
-      .map((a) => `<label><input type="checkbox" data-anon-app value="${esc(a.id)}" ${(value || []).includes(a.id) ? 'checked' : ''}/> ${esc(a.short)}</label>`)
-      .join('')}</div></fieldset>`;
-  }
   function linkPolicyFields(v, kind) {
     const id = `conn-f-${++fid}`;
     let html = `<div class="form-field" data-wrap="max_link_hours"><label for="${id}">${esc(t('link_hours'))}</label><input id="${id}" type="number" min="1" max="720" data-field="max_link_hours" value="${esc(String(v.max_link_hours || 168))}"/></div>`;
     if (kind === 'sharepoint') {
       html += `<div class="form-field"><label><input type="checkbox" data-field-check="allow_edit_links" ${v.allow_edit_links ? 'checked' : ''}/> ${esc(t('allow_edit'))}</label></div>`;
     }
-    return html + anonAppsField(v.anonymous_link_apps);
+    return html + fields.anon(v.anonymous_link_apps);
   }
   function num(key, label, value, min, max) {
     const id = `conn-f-${++fid}`;
@@ -208,7 +190,7 @@
       `<div class="form-field"><label><input type="checkbox" data-field-check="readonly" ${v.readonly !== false ? 'checked' : ''}/> ${esc(t('sql_readonly'))}</label></div>` +
       num('max_rows', t('sql_max_rows'), v.max_rows || 5000, 1, 50000) +
       num('timeout_s', t('sql_timeout'), v.timeout_s || 30, 1, 300);
-    if (!editing) html += bindingsField(v.bindings);
+    if (!editing) html += fields.bindings(v.bindings);
     const title = editing ? t('edit') : t('new_' + kind);
     modal(title, html, async (h) => {
       const body = {
@@ -240,7 +222,7 @@
       field('description', t('description'), v.description) + entraFields(v, editing) +
       field('sender', t('mail_sender'), v.sender, { required: true, placeholder: 'avisos@contoso.com' }) +
       num('max_per_hour', t('mail_per_hour'), v.max_per_hour || 200, 1, 10000);
-    if (!editing) html += bindingsField(v.bindings);
+    if (!editing) html += fields.bindings(v.bindings);
     const host = modal(editing ? t('edit') : t('new_mail'), html, async (h) => {
       const body = Object.assign({ kind: 'mail', name: val(h, 'name'), description: val(h, 'description') }, await entraBody(h),
         { sender: val(h, 'sender'), max_per_hour: Number(val(h, 'max_per_hour') || 200) });
@@ -253,6 +235,7 @@
     syncAuth(host);
   }
 
+  const S3_FIELDS = ({ endpoint, bucket, region, access_key, public_url }) => ({ endpoint, bucket, region, access_key, public_url });
   function openEditor(kind, item) {
     if (SQL_PORTS[kind]) return openSqlEditor(kind, item);
     if (kind === 'mail') return openMailEditor(item);
@@ -266,7 +249,7 @@
         field('drive', t('drive'), v.drive, { placeholder: 'Documentos' }) +
         field('base_folder', t('base'), v.base_folder, { placeholder: 'Hub/Contratos' }) +
         select('share_scope', t('scope'), v.share_scope || 'organization', [['organization', t('scope_org')], ['users', t('scope_users')], ['anonymous', t('scope_anon')]]);
-    } else {
+    } else if (!v.managed) { // a storage of the hub: its address and key are the hub's
       html +=
         field('endpoint', t('endpoint'), v.endpoint, { required: true, placeholder: 'https://s3.exemplo.com' }) +
         field('bucket', t('bucket'), v.bucket, { required: true }) +
@@ -277,8 +260,8 @@
         field('public_url', t('public_url'), v.public_url);
     }
     html += linkPolicyFields(v, kind);
-    html += opsField(v.allowed_ops) + field('max_upload_mb', t('max_mb'), String(v.max_upload_mb), { type: 'number' });
-    if (!editing) html += bindingsField(v.bindings);
+    html += fields.ops(v.allowed_ops) + field('max_upload_mb', t('max_mb'), String(v.max_upload_mb), { type: 'number' });
+    if (!editing) html += fields.bindings(v.bindings);
     const title = editing ? t('edit') : kind === 'sharepoint' ? t('new_sp') : t('new_s3');
     const host = modal(title, html, async (h) => {
       const body = {
@@ -298,7 +281,7 @@
           allow_edit_links: !!$('[data-field-check="allow_edit_links"]', h)?.checked,
         });
       } else {
-        Object.assign(body, { endpoint: val(h, 'endpoint'), bucket: val(h, 'bucket'), region: val(h, 'region'), access_key: val(h, 'access_key'), public_url: val(h, 'public_url') });
+        Object.assign(body, v.managed ? { ...S3_FIELDS(v), base_folder: v.base_folder } : { endpoint: val(h, 'endpoint'), bucket: val(h, 'bucket'), region: val(h, 'region'), access_key: val(h, 'access_key'), public_url: val(h, 'public_url') });
       }
       if (!editing) body.bindings = $$('[data-binding]:checked', h).map((c) => ({ app: c.dataset.app, env: c.dataset.env }));
       if (editing) await api('PUT', `/${enc(item.name)}`, body);
@@ -316,11 +299,11 @@
     // receives the new one after Apply/restart).
     const short = (id) => (meta.apps.find((a) => a.id === id) || { short: id }).short;
     const tokens = (item.bindings || []).length
-      ? `<fieldset class="form-field conn-fieldset"><legend>${esc(t('tokens_title'))}</legend><p class="form-hint">${esc(t('tokens_hint'))}</p><div class="conn-token-list">${item.bindings
-        .map((b) => `<button type="button" class="secondary-button" data-rotate-token data-app="${esc(b.app)}" data-env="${esc(b.env)}">${esc(t('rotate_token'))} · ${esc(short(b.app))} · ${esc(b.env === 'producao' ? t('prod') : t('staging'))}</button>`)
+      ? `<fieldset class="form-field conn-fieldset"><legend>${esc(t('tokens_title'))}</legend><p class="form-hint">${esc(t('tokens_hint'))}</p><div class="conn-pick conn-tokens">${item.bindings
+        .map((b) => `<div><span>${esc(short(b.app))} · ${esc(b.env === 'producao' ? t('prod') : t('staging'))}</span><button type="button" class="conn-link" data-rotate-token data-app="${esc(b.app)}" data-env="${esc(b.env)}">${esc(t('rotate_token'))}</button></div>`)
         .join('')}</div></fieldset>`
       : '';
-    const host = modal(t('bindings_title'), bindingsField(item.bindings) + tokens, async (h) => {
+    const host = modal(`${t('bindings_title')} · ${item.name}`, fields.bindings(item.bindings, true) + tokens, async (h) => {
       const bindings = $$('[data-binding]:checked', h).map((c) => ({ app: c.dataset.app, env: c.dataset.env }));
       await api('PUT', `/${enc(item.name)}/bindings`, { bindings });
       reloadWithToast(t('bindings_saved'));
@@ -355,7 +338,7 @@
     });
   }
 
-  function renderSteps(box, result, kind) {
+  function stepsList(result) {
     const steps = result.steps || [];
     const list = document.createElement('ol');
     list.className = 'ops-steps conn-steps';
@@ -370,31 +353,26 @@
       $('small', li).textContent = s.ok === null ? t('skipped') : `${s.detail}${s.ms ? ` (${s.ms} ms)` : ''}`;
       list.append(li);
     }
+    return list;
+  }
+  function renderSteps(box, result) {
     box.textContent = '';
     const head = document.createElement('p');
     head.className = result.ok ? 'conn-test-head ok' : 'conn-test-head fail';
     head.textContent = result.ok ? t('test_ok') : t('test_fail');
-    box.append(head, list);
-    void kind;
+    box.append(head, stepsList(result));
   }
 
   async function runTest(name, btn) {
-    const row = $(`tr[data-conn-test-row="${CSS.escape(name)}"]`);
     const box = $(`[data-conn-result="${CSS.escape(name)}"]`);
-    const pill = $(`[data-conn-status="${CSS.escape(name)}"]`);
-    if (row) row.hidden = false;
-    if (box) box.textContent = t('testing');
+    box.textContent = t('testing');
     btn.disabled = true;
     btn.setAttribute('aria-busy', 'true');
     try {
       const r = await api('POST', `/${enc(name)}/test`);
-      if (box) renderSteps(box, r);
-      if (pill) {
-        pill.className = r.ok ? 'status-pill status-active' : 'status-pill status-maintenance';
-        pill.textContent = r.ok ? 'OK' : '✗';
-      }
+      renderSteps(box, r);
     } catch (e) {
-      if (box) box.textContent = e.message;
+      box.textContent = e.message;
     } finally {
       btn.disabled = false;
       btn.removeAttribute('aria-busy');
@@ -402,24 +380,13 @@
   }
 
   // ---- Wave 12 (2.7): provision / deprovision storage ------------------
-  const storageForm = $('[data-conn-storage-form]');
-  if (storageForm) {
-    storageForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = $('[data-conn-storage-provision]', storageForm);
-      const app = $('[data-conn-storage-app]', storageForm).value;
-      const env = $('[data-conn-storage-env]', storageForm).value;
-      btn.disabled = true;
-      btn.setAttribute('aria-busy', 'true');
-      try {
-        const r = await api('POST', `/storage/${enc(app)}?env=${enc(env)}`);
-        reloadWithToast(r && r.changed === false ? t('storage_same') : t('storage_done'));
-      } catch (err) {
-        toast(err.message, 'error');
-        btn.disabled = false;
-        btn.removeAttribute('aria-busy');
-      }
-    });
+  function openProvision() {
+    const html = select('app', t('app'), '', meta.apps.map((a) => [a.id, a.short])) +
+      select('env', t('env'), 'producao', [['producao', t('prod')], ['staging', t('staging')]]);
+    modal(t('storage_new'), html, async (h) => {
+      const r = await api('POST', `/storage/${enc(val(h, 'app'))}?env=${enc(val(h, 'env'))}`);
+      reloadWithToast(r && r.changed === false ? t('storage_same') : t('storage_done'));
+    }, t('storage_create'));
   }
   function openDeprovision(key, bucket) {
     const [app, env] = key.split('|');
@@ -435,10 +402,21 @@
     }, t('deprov_submit'));
   }
   document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-conn-storage-new]')) return openProvision();
     const b = e.target.closest('[data-conn-storage-deprovision]');
     if (!b) return;
     e.preventDefault();
     openDeprovision(b.dataset.connStorageDeprovision, b.dataset.bucket);
+  });
+
+  // The windows open under the side panel: close it first (the focus goes back to its row).
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.conn-drawer :is([data-conn-edit],[data-conn-bindings],[data-conn-rotate],[data-conn-delete],[data-conn-storage-deprovision])')) $('[data-ops-drawer-close]').click();
+  }, true);
+  // A failed last test shows its steps in the panel (they come with the row).
+  $$('tr[data-conn-row]').forEach((row) => {
+    const last = JSON.parse(row.dataset.item).last_test;
+    if (last && !last.ok) $(`[data-conn-result="${CSS.escape(row.dataset.connRow)}"]`).append(stepsList(last));
   });
 
   document.addEventListener('click', async (e) => {

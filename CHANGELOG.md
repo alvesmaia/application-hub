@@ -7,6 +7,24 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+
+- Connections: a click on a row opens a side panel with the whole connection (last test step by step, links, target,
+  credential without the secret, limits) and its actions. A failed test keeps its steps there.
+
+### Changed
+
+- Connections: the table shows only name, description, type and links; the actions moved to the row's "⋯" menu.
+- Connections: storage provisioned by the hub is listed with the others, as "Hub storage", and created from
+  "New connection"; the separate section is gone. Editing it changes the description and limits only.
+- Connection forms: links, anonymous links and allowed operations are lists in a box that scrolls (a column per
+  environment, the chosen ones first, a search when there are many applications).
+- API: deleting or rotating a connection that belongs to a provisioned storage answers 409 (use deprovision).
+
+### Fixed
+
+- Connections: with connections registered, the action buttons piled up and were cut.
+
 ## [0.45.0] - 2026-12-23
 
 ### Added

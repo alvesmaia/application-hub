@@ -58,9 +58,16 @@ async def update(request: Request, name: str, c: ConnCtx = Depends(ctx)) -> Any:
     return view(x)
 
 
+def _refuse_managed(c: ConnCtx, name: str) -> None:
+    """The hub owns the credential of a storage it provisioned: deleting or rotating it here would break it."""
+    if any(p["connection"] == name for p in c.store.storage):
+        raise ConnError(f"{name} é um armazenamento do hub: use Desprovisionar.", 409)
+
+
 @router.delete("/{name}", status_code=204)
 async def remove(request: Request, name: str, c: ConnCtx = Depends(ctx)) -> Response:
     who = actor_of(request)
+    _refuse_managed(c, name)
     x = await c.store.delete(name)
     await c.audit(
         who, "trash", "Conexão excluída", f"{x['name']} · {target(x)} · {bindings_text(x['bindings'])}"
@@ -89,6 +96,7 @@ async def put_bindings(request: Request, name: str, c: ConnCtx = Depends(ctx)) -
 @router.post("/{name}/rotate")
 async def rotate(request: Request, name: str, c: ConnCtx = Depends(ctx)) -> Any:
     who = actor_of(request)
+    _refuse_managed(c, name)
     x = await c.store.rotate(name, await c.body(request))
     await c.audit(
         who,

@@ -6,12 +6,13 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-JS = ROOT / "platform" / "assets" / "web" / "connections.js"
+WEB = ROOT / "platform" / "assets" / "web"
+JS = (WEB / "connections.js", WEB / "connections-fields.js")
 SHELL = ROOT / "platform-py" / "hub" / "web" / "shell_i18n.json"
 
 
 def test_every_text_of_the_connections_screen_reaches_the_browser() -> None:
-    used = set(re.findall(r"\bt\('([a-z0-9_]+)'\)", JS.read_text(encoding="utf-8")))
+    used = {k for js in JS for k in re.findall(r"\bt\('([a-z0-9_]+)'\)", js.read_text(encoding="utf-8"))}
     shipped = json.loads(SHELL.read_text(encoding="utf-8"))
     missing = sorted(k for k in used if f"js.conn_{k}" not in shipped)
     assert used, "no t('…') call found in connections.js"

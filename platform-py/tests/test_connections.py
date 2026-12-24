@@ -213,8 +213,8 @@ def test_connection_crud_masks_secret_everywhere(hub: TestClient, tmp_path: Path
     assert listed["graph"]["default"] is True and SECRET not in json.dumps(listed)
     assert hub.post("/api/admin/connections", json=S3).status_code == 400  # nome repetido
     html = hub.get("/admin/connections").text
-    assert SECRET not in html and 'data-conn-row="docs-s3"' in html and "AKEY · ••••••••" in html
-    assert "Nunca testada" in html and "Inventory · Produção" in html and "Armazenamento provisionado" in html
+    assert SECRET not in html and 'data-conn-row="docs-s3"' in html and "<dd>AKEY</dd>" in html
+    assert "Nunca testada" in html and "<dt>App Inventory</dt><dd>Produção</dd>" in html
     # nothing in clear text on disk or in the trail; the S3 key is encrypted in the vault
     disk = (tmp_path / "connections.json").read_text(encoding="utf-8")
     assert SECRET not in disk and '"secret": "' in disk
@@ -401,11 +401,11 @@ def test_connections_page_markup(hub: TestClient) -> None:
         and 'data-conn-new="sharepoint"' in html
         and 'data-conn-new="s3"' in html
     )
-    assert "data-conn-provision-jump" in html and "Nenhuma conexão cadastrada." in html
-    assert 'data-conn-storage-form=""' in html and "/assets/connections.js" in html
+    assert 'data-conn-storage-new=""' in html and "Nenhuma conexão cadastrada." in html
+    assert "/assets/connections-fields.js" in html and "/assets/connections.js" in html
     assert "O serviço de armazenamento do hub está desligado" in html  # broker without HUB_BROKER_ADDR
     en = hub.get("/admin/connections", headers={"accept-language": "en"}).text
-    assert "New connection" in en and "Never tested" not in en and "Provision storage" in en
+    assert "New connection" in en and "Never tested" not in en and "Hub storage" in en
 
 
 # ---- broker -----------------------------------------------------------------------------------------
@@ -712,7 +712,13 @@ def test_provision_idempotent_with_undo_and_deprovision(hub: TestClient) -> None
     assert status == 200 and again["changed"] is False and len(conns.all()) == 1
     # the connection appears on the page and the app receives the broker variables
     html = hub.get("/admin/connections").text
-    assert 'data-conn-storage-row="inventory|producao"' in html and "app-inventory" in html
+    assert 'data-conn-managed="inventory|producao"' in html and "Armazenamento do hub" in html
+    assert 'data-conn-storage-deprovision="inventory|producao" data-bucket="app-inventory"' in html
+    assert 'data-conn-rotate="app-inventory"' not in html and 'data-conn-delete="app-inventory"' not in html
+    # the hub owns its credential: neither the API deletes nor rotates it on its own
+    assert hub.delete("/api/admin/connections/app-inventory").status_code == 409
+    r = hub.post("/api/admin/connections/app-inventory/rotate", json={"secret": "outra-chave-qualquer"})
+    assert r.status_code == 409 and "Desprovisionar" in r.json()["error"]
     assert "HUB_CONNECTIONS_INVENTORY_PRODUCAO" in {v["name"] for v in hub.get("/api/admin/env").json()}
     # deprovisioning requires the bucket name; with objects, also force (no password: Entra users have none)
     fake_be = FakeBackend()

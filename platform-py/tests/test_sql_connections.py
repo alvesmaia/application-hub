@@ -156,7 +156,7 @@ def test_sql_connection_crud_masks_password(hub: TestClient, tmp_path: Path) -> 
     )
     assert v["allowed_ops"] == ["query"] and v["max_rows"] == 5000
     page = hub.get("/admin/connections").text
-    assert "PostgreSQL" in page and "db.empresa.local:5432 · vendas" in page and PASSWORD not in page
+    assert "PostgreSQL" in page and "<dd>db.empresa.local</dd>" in page and PASSWORD not in page
     assert 'data-conn-new="sqlserver"' in page
     on_disk = (tmp_path / "connections.json").read_text(encoding="utf-8")
     assert PASSWORD not in on_disk

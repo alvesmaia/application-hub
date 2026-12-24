@@ -40,7 +40,7 @@ test('conexão de e-mail: criar pela tela, única e testar o token @core', async
     await dlg.getByRole('button', { name: 'Salvar' }).click();
     const row = page.locator(`tr[data-conn-row="${NAME}"]`);
     await expect(row).toBeVisible();
-    await expect(row).toContainText('avisos@contoso.com');
+    await expect(row).toContainText('E-mail (Microsoft 365)');
     expect(await page.content()).not.toContain(SIM.secret);
 
     // At most one mail connection.
@@ -51,7 +51,8 @@ test('conexão de e-mail: criar pela tela, única e testar o token @core', async
     expect((await json(again)).error).toContain('uma única caixa');
 
     test.skip(!listed.graph || listed.graph.default !== false, 'sem o simulador do Graph');
-    await row.getByRole('button', { name: 'Testar conexão' }).click();
+    await row.locator('summary').click();
+    await row.getByRole('menuitem', { name: 'Testar conexão' }).click();
     const result = page.locator(`[data-conn-result="${NAME}"]`);
     await expect(result).toContainText('Conexão OK', { timeout: 60_000 });
     await expect(result.locator('li[data-step="token"]')).toHaveClass(/done/);

@@ -84,7 +84,7 @@ test('conexões: um botão "Nova conexão" com menu acessível @core', async ({ 
   await expect(menu.getByRole('menuitem', { name: 'SharePoint' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('menuitem', { name: 'Armazenamento S3' })).toBeFocused();
-  await expect(menu.getByRole('menuitem', { name: 'Provisionar armazenamento' })).toBeVisible();
+  await expect(menu.getByRole('menuitem', { name: 'Armazenamento do hub' })).toBeVisible();
   await page.screenshot({ path: path.join(DIST, 'connections-dropdown.png') });
   await page.keyboard.press('Enter');
   await expect(page.locator('dialog[open], .modal:visible').first()).toBeVisible();

@@ -643,11 +643,13 @@ source names `…_<APP>[_<AMB>]`) are **reserved to the platform**: creating or 
 with them (directly or through the "nome no container" (name in the container)) is refused in Applications › App settings.
 
 **Storage provisioned by the hub (wave 12, item 2.7)** - Applications › App settings › Connections →
-"Provisionar armazenamento" (Provision storage) creates the bucket `app-<id>` (staging: `stg-<id>`, a prefix that does not collide with another app's production) in the platform's
+"Nova conexão" › "Armazenamento do hub" (New connection › Hub storage) creates the bucket `app-<id>` (staging: `stg-<id>`, a prefix that does not collide with another app's production) in the platform's
 object store, a MinIO user with a policy restricted to that bucket, and an S3 connection with the
 same name bound to the app × environment. For the app it is a connection like any other: it appears in
 `HUB_CONNECTIONS` (`app-<id>=s3`) after "Aplicar (reiniciar)" (Apply (restart)) and is used by the broker - the app
 **never** receives the key. The bucket goes into the app's backup (read-only backup key).
+It is listed with the other connections (type "Armazenamento do hub"); its address and key belong to the hub, so it is
+removed with "Desprovisionar" (Deprovision) - deleting it or rotating its key answers `409`.
 
 **Broker** - the hub listens on its own port (`HUB_BROKER_ADDR`), reached by the apps on the
 `hub-app-<id>` network (not published), and serves only `/_hub/storage/*` (nothing from the control plane):

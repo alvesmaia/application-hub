@@ -465,3 +465,9 @@
 - ✅ 258 · Menu do hub e sidebar das apps: recolhida, expande pela borda esquerda ou direita, com realce esfumaçado na junção; sobre o ícone, só o nome
 - ✅ 259 · SDK: `AppInfo(nav_reveal)` com `edge` (padrão, igual ao hub), `overlay`, `hidden` e `click`; documentação para agentes
 - ✅ 260 · Validação (hub-check, E2E, ui-sweep) e release v0.45.0
+
+## Página Connections (2026-12-23)
+
+- ✅ 261 · Connections: tabela enxuta (Conexão, Descrição, Tipo, Vínculos, ⋯), painel lateral com detalhes, ações e teste; armazenamento do hub na mesma tabela e no menu "Nova conexão"
+- ✅ 262 · Formulários: vínculos, links anônimos e operações em áreas com scroll e busca
+- ✅ 263 · Documentação, validação (hub-check, E2E, ui-sweep) e release v0.46.0
