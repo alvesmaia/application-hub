@@ -7,6 +7,15 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Fixed
+
+- Users: the buttons of the Actions column are centered in the row and aligned with the column's title, and the line
+  between rows no longer has a step there.
+- `hub pack` and `hub deploy` leave out what the project's `.dockerignore` excludes: local spreadsheets, notes and data
+  no longer travel in the package.
+- Installer on Windows (Git Bash): the diagnosis no longer reports network failures that do not exist.
+- Service Desk: the notice of a decision reads "aprovou/recusou o seu pedido".
+
 ## [0.48.0] - 2026-12-28
 
 ### Added

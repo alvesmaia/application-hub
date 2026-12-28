@@ -64,6 +64,15 @@ ca_bundle() { # ca_bundle <out>: system bundle + the corporate CA (curl --cacert
   cat "$2" >> "$1"
 }
 
+# Git Bash on Windows: with MSYS_NO_PATHCONV (set for the docker commands) the native curl gets /dev/null and /tmp/…
+# as they are and cannot open them (exit 23); only curl needs the conversion back. Git's own curl also fails on some networks (exit 43 or 100) where the one of
+# Windows works, so that one goes first. Elsewhere it changes nothing.
+hcurl() {
+  local bin=curl win=/c/Windows/System32/curl.exe
+  if [ "$(command -v curl)" = /mingw64/bin/curl ] && [ -x "$win" ]; then bin=$win; fi
+  env -u MSYS_NO_PATHCONV "$bin" "$@"
+}
+
 host_curl_args() { # the install's own downloads (compose binary): the same proxy and CA as the builds
   HOST_CURL=()
   if [ -n "$NET_PROXY" ]; then HOST_CURL+=(--proxy "$NET_PROXY"); fi

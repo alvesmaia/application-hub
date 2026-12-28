@@ -37,7 +37,7 @@ curl_args() { # the path the build will use: the proxy (except --no-proxy destin
 probe() { # probe <url>: PROBE_RC (curl exit code) and PROBE_CODE (HTTP status)
   curl_args
   PROBE_RC=0
-  PROBE_CODE=$(curl -sS -o /dev/null -w '%{http_code}' "${D_ARGS[@]}" "$1" 2>/dev/null) || PROBE_RC=$?
+  PROBE_CODE=$(hcurl -sS -o /dev/null -w '%{http_code}' "${D_ARGS[@]}" "$1" 2>/dev/null) || PROBE_RC=$?
 }
 
 explain_failure() { # explain_failure <name> <url>: cause + option, from the curl exit code / HTTP status
@@ -45,7 +45,7 @@ explain_failure() { # explain_failure <name> <url>: cause + option, from the cur
   case "$PROBE_RC" in
     35 | 51 | 58 | 60)
       # -k only to read who signed the certificate (curl hides it when the verification fails); nothing is sent
-      issuer=$(curl -k -sv -o /dev/null "${D_ARGS[@]}" "$2" 2>&1 | sed -n 's/.*issuer: //p' | head -1)
+      issuer=$(hcurl -k -sv -o /dev/null "${D_ARGS[@]}" "$2" 2>&1 | sed -n 's/.*issuer: //p' | head -1)
       if [ -n "$HUB_CA_FILE" ]; then
         d_fail "$1: certificado não confiável (emissor: ${issuer:-?})" "a CA de --ca-file ($HUB_CA_FILE) não valida este certificado: confira o arquivo com a TI"
       else
@@ -86,7 +86,8 @@ check_url() { # check_url <name> <url> [mirror]: 2xx, 3xx and 401 (a registry as
 
 check_network() {
   command -v curl >/dev/null || { d_fail "curl não encontrado" "instale o curl"; return 0; }
-  check_url "PyPI" "${HUB_PYPI_INDEX:-https://pypi.org/simple/}" "$HUB_PYPI_INDEX"
+  local index=${HUB_PYPI_INDEX:-https://pypi.org/simple/}
+  check_url "PyPI" "${index%/}/pip/" "$HUB_PYPI_INDEX"  # one package: the index itself is a 50 MB page
   local reg=${HUB_IMAGE_PREFIX%%/*}
   [ "$reg" != docker.io ] || reg=""
   check_url "imagens" "https://${reg:-registry-1.docker.io}/v2/" "$reg"

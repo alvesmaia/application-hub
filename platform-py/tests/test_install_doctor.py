@@ -16,6 +16,7 @@ PROXY = "http://proxy.empresa.local:8080"
 # (proxy that inspects TLS: without the corporate CA every https certificate fails, exit 60). Mirrors on
 # repo.empresa.local always answer; $FAKE_404 makes the URLs containing it answer 404. Each call goes to $FAKE_LOG.
 FAKE_CURL = r"""
+[ -z "${MSYS_NO_PATHCONV:-}" ] || exit 23  # Git Bash: a native curl cannot open an unconverted /dev/null
 url="" proxy="" cacert="" verbose=0 insecure=0
 while [ $# -gt 0 ]; do
   case "$1" in

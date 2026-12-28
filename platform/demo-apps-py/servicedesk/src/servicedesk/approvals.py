@@ -154,7 +154,7 @@ async def _announce(c: Any, row: Any, d: ap.ApprovalDecision) -> None:
             f"Chamado {proto} {verb}",
             f"O seu pedido expirou sem decisão: {title}"
             if d.status == "expired"
-            else f"{who} {verb} o seu pedido: {title}",
+            else f"{who} {'aprovou' if d.status == 'approved' else 'recusou'} o seu pedido: {title}",
             f"{base('servicedesk')}/requests?protocolo={url_enc(proto)}",
             to_users=[row["requested_by"]],
             level="success" if d.status == "approved" else "warning",

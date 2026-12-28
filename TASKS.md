@@ -489,3 +489,9 @@
 - ✅ 270 · Aplicações: página própria de aprovações com o formato do hub (`Renderer.install_approvals`), painel sobre a tela no lugar do modal; página do hub continua como opção
 - ✅ 271 · Service Desk com página própria; documentação para agentes, contrato e guias
 - ✅ 272 · Validação (hub-check, E2E, ui-sweep) e release v0.48.0
+
+## Correções da v0.48.1 (2026-12-28)
+
+- ✅ 273 · Users: botões da coluna Ações centralizados e sob o título da coluna
+- ✅ 274 · `hub pack` respeita o `.dockerignore`; diagnóstico do instalador no Git Bash; texto do aviso da Central de Serviços
+- ✅ 275 · Validação e release v0.48.1

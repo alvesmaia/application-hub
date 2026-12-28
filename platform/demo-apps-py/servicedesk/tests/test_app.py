@@ -209,6 +209,9 @@ async def test_approval_flow_through_the_inbox(db_url: str, running: Running) ->
     got = (await c.get(f"/servicedesk/api/v1/tickets/{item['ticket_id']}")).json()
     assert got["status"] == "Em atendimento" and got["version"] == 2
     assert (await c.get("/servicedesk/api/v1/approvals")).json()["total"] == 0
+    out = (await c.get("/servicedesk/_hub/outbox?limit=500", headers=HUB)).json()["events"]
+    (note,) = [e for e in out if e["kind"] == "notification"]
+    assert "aprovou o seu pedido: Comprar monitor" in note["meta"]["body"]
     # recusa → Fechado
     ok2 = await open_ticket(c, title="Comprar cadeira", approval="1")
     assert ok2.status_code == 201

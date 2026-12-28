@@ -133,6 +133,17 @@ test('versão do hub visível no rodapé do menu lateral para quem está logado 
   await expect(page.locator('.rail-footer [data-hub-version]')).toHaveText(/^v\d+\.\d+\.\d+/);
 });
 
+test('/admin/users: botões da coluna Ações no centro da linha e sob o título da coluna', async ({ page }) => {
+  await page.goto('/admin/users');
+  const d = await page.locator('tbody tr').first().evaluate((tr) => {
+    const r = tr.getBoundingClientRect(), cell = (tr as HTMLTableRowElement).cells[4], c = cell.getBoundingClientRect();
+    const b = cell.querySelector('button')!.getBoundingClientRect();
+    const th = document.querySelectorAll('thead th')[4], pad = parseFloat(getComputedStyle(th).paddingLeft);
+    return { off: Math.abs(b.top + b.height / 2 - (r.top + r.height / 2)), height: Math.abs(c.height - r.height), left: Math.abs(b.left - (th.getBoundingClientRect().left + pad)) };
+  });
+  for (const [k, v] of Object.entries(d)) expect(v, k).toBeLessThanOrEqual(1);
+});
+
 test('hover da linha de /admin/users pinta também a faixa sob a coluna Ações', async ({ page }) => {
   await page.goto('/admin/users');
   const row = page.locator('tbody tr').nth(1);

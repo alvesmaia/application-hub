@@ -1105,6 +1105,9 @@ body.in-app.rail-collapsed .workspace{left:56px}
 .app-card{position:relative}
 .app-card[data-app]:not(.hub-locked){cursor:pointer}
 .hub-card-actions{display:inline-flex;align-items:center;gap:6px;position:relative}
+/* in a table it stays a cell (a flex cell shrinks to its content: buttons off centre, a step in the row's line) */
+td.hub-card-actions,td.user-actions{display:table-cell}
+td.user-actions{text-align:left}td.user-actions>:first-child{margin-left:0}
 .app-card .app-card-open{all:unset;cursor:pointer}
 .app-card .app-card-open:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px;border-radius:4px}
 .app-info-panel .ops-drawer-body > p{margin:0 0 var(--space-16);color:var(--color-text-secondary)}

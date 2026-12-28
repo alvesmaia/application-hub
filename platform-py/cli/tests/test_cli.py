@@ -224,6 +224,14 @@ def test_pack_build_dir(tmp_path: Path):
     names = z.namelist()
     assert "build/Dockerfile" in names and "build/pkg/m.py" in names and not any("pyc" in n for n in names)
     assert b"build/pkg/m.py" in z.read("checksums.txt")
+    (ctx / ".dockerignore").write_text("# local\nplanilhas\n*.xlsx\nDockerfile\n")
+    (ctx / "planilhas").mkdir()
+    for f in ("planilhas/a.csv", "dados.xlsx"):
+        (ctx / f).write_bytes(b"x")
+    pack(d, None, out, ctx)
+    names = zipfile.ZipFile(out).namelist()
+    assert not any("planilhas" in n or "xlsx" in n for n in names)  # local data never travels
+    assert {"build/Dockerfile", "build/.dockerignore", "build/pkg/m.py"} <= set(names)
     with pytest.raises(PackError, match="Outro"):
         pack(d, None, out, ctx, "Outro")
     with pytest.raises(PackError, match="build-dir"):

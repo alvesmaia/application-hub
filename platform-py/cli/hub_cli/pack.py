@@ -39,13 +39,16 @@ def _secretish(p: Path) -> bool:
     )
 
 
-def _context(root: Path) -> list[tuple[str, bytes]]:
+def _context(root: Path, dockerfile: str) -> list[tuple[str, bytes]]:
     files = sorted(
         p for p in root.rglob("*")
         if p.is_file() and not p.is_symlink() and not (SKIP_DIRS & set(p.relative_to(root).parts))
         and p.suffix != ".pyc" and not _secretish(p)
     )  # fmt: skip
-    return [("build/" + p.relative_to(root).as_posix(), p.read_bytes()) for p in files]
+    from hub.ops.pipeline import build_context  # the hub's own reading of `.dockerignore`, so both agree
+
+    found = {"build/" + p.relative_to(root).as_posix(): p.read_bytes() for p in files}
+    return list(build_context(found, dockerfile).items())
 
 
 MAX_PACKAGE_BYTES = 20 * 1024 * 1024  # = hub/ops/pipeline.py (a test requires equality)
@@ -132,7 +135,7 @@ def pack(dir_: Path, image: str | None, out: Path, build_dir: Path | None = None
     entries += _openapi(dir_, m)
     entries += _ui(dir_)
     if build_dir is not None:
-        entries += _context(build_dir)
+        entries += _context(build_dir, dockerfile)
     entries.append(("checksums.txt", "".join(f"{_sha(b)}  {n}\n" for n, b in entries).encode()))
     data = _zip(entries)
     _check_size(data, entries)
