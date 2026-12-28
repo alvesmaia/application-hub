@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-12-28
+
 ### Added
 
 - Apps: an approvals page of their own in the hub's format, with only their requests. `Renderer.install_approvals(app)`

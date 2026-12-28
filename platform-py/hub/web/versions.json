@@ -1,5 +1,41 @@
 [
  {
+  "version": "0.48.0",
+  "date": "2026-12-28",
+  "groups": [
+   {
+    "label": "Feature",
+    "items": [
+     {
+      "text": "Apps: an approvals page of their own in the hub's format, with only their requests. `Renderer.install_approvals(app)` in the SDK, or `<div data-hub-approvals></div>` in any template. The hub's page filtered by the app (`approvals_nav`) stays as an option.",
+      "commit": "d100378a0763c12ec6f18bc7f15d9d071c6ac61d"
+     },
+     {
+      "text": "Inbox and Approvals: a click on any item opens a side panel with the description, status, files, stages, history and, for whoever may decide, the comment and Approve/Reject. The list shows how many files a request has.",
+      "commit": "d100378a0763c12ec6f18bc7f15d9d071c6ac61d"
+     }
+    ]
+   },
+   {
+    "label": "Change",
+    "items": [
+     {
+      "text": "Inbox and Approvals: cleaner rows in two lines. \"Mark as read\" and \"Archive\" are icons shown with the mouse on the row; the unread bar no longer joins one row to the next; \"Awaiting decision\" is now \"Pending\".",
+      "commit": "d100378a0763c12ec6f18bc7f15d9d071c6ac61d"
+     },
+     {
+      "text": "`?hub-approval=<id>` on an app page opens the side panel instead of a modal.",
+      "commit": "d100378a0763c12ec6f18bc7f15d9d071c6ac61d"
+     },
+     {
+      "text": "Service Desk: \"Approvals\" is the app's own page, with real requests instead of the made-up ones.",
+      "commit": "d100378a0763c12ec6f18bc7f15d9d071c6ac61d"
+     }
+    ]
+   }
+  ]
+ },
+ {
   "version": "0.47.0",
   "date": "2026-12-24",
   "groups": [
