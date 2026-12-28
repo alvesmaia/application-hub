@@ -51,6 +51,12 @@ def test_panel_facts_of_each_kind() -> None:
     assert en["Bucket"] == "b" and "Upload" in en["Operations"] and "Link reach" not in en
 
 
+def test_only_a_failed_last_test_marks_the_row() -> None:
+    assert row()["failed"] is False  # never tested
+    assert row(last_test={"ok": True, "at": 0, "steps": []})["failed"] is False
+    assert row(last_test={"ok": False, "at": 0, "steps": []})["failed"] is True
+
+
 def test_provisioned_storage_is_a_type_of_its_own() -> None:
     names = managed_names(STORAGE)
     assert names == {"app-inventory": "inventory|producao"}

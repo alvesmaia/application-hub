@@ -25,6 +25,8 @@ test.describe('Connections: painel lateral @core', () => {
     await expect(row(page).locator('td')).toHaveCount(5);
     await expect(row(page)).toContainText('+1'); // two applications: the first one and a counter
     await expect(row(page)).not.toContainText('E2E');
+    const dot = row(page).locator('[data-conn-failed]');
+    await expect(dot).toBeHidden(); // never tested
     await row(page).locator('td').first().click();
     await expect(drawer(page)).toBeVisible();
     await expect(drawer(page)).toContainText('Produção, Staging');
@@ -33,7 +35,10 @@ test.describe('Connections: painel lateral @core', () => {
     // a failed test shows its steps, now and after a reload
     await drawer(page).getByRole('button', { name: 'Testar conexão' }).click();
     await expect(page.locator(`[data-conn-result="${NAME}"]`)).toContainText('O teste falhou', { timeout: 60_000 });
+    await expect(dot).toBeVisible(); // the row shows it at once, and after a reload
     await gotoSafe(page, '/admin/connections');
+    await expect(dot).toBeVisible();
+    await expect(dot).toHaveAttribute('title', 'O último teste falhou');
     await row(page).focus();
     await page.keyboard.press('Enter');
     await expect(drawer(page).locator('li.failed').first()).toBeVisible();

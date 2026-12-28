@@ -371,6 +371,8 @@
     try {
       const r = await api('POST', `/${enc(name)}/test`);
       renderSteps(box, r);
+      const dot = $(`tr[data-conn-row="${CSS.escape(name)}"] [data-conn-failed]`);
+      if (dot) dot.hidden = r.ok;
     } catch (e) {
       box.textContent = e.message;
     } finally {

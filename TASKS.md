@@ -496,3 +496,7 @@
 - ✅ 274 · `hub pack` respeita o `.dockerignore`; diagnóstico do instalador no Git Bash; texto do aviso da Central de Serviços
 - ✅ 275 · Validação e release v0.48.1
 - ✅ 276 · Conferência do bug da página Users na versão implantada (concluída pelo dono)
+
+## Ponto vermelho em Connections (2026-12-28)
+
+- ✅ 277 · Connections: ponto vermelho ao lado da conexão cujo último teste falhou; release v0.49.0

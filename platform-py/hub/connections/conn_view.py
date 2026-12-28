@@ -37,6 +37,7 @@ def connection_row(
             (tr_("conn.sec_credential"), _credential(c, tr_, lang)),
             (tr_("conn.sec_limits"), _limits(c, tr_)),
         ],
+        "failed": bool(c["last_test"]) and not c["last_test"]["ok"],
         "test_label": label,
         "test_class": cls,
         "item": json.dumps(view(c), ensure_ascii=False, separators=(",", ":")),

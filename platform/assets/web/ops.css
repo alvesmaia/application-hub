@@ -134,6 +134,8 @@
 @media(min-width:768px){.conn-table{table-layout:fixed;width:100%}.conn-table th:first-child{width:22%}.conn-table th:nth-child(2){width:30%}.conn-table th:nth-child(3){width:19%}.conn-table th:last-child{width:60px}}
 @media(max-width:767px){.conn-table td{white-space:normal}}
 .ops-section[aria-labelledby=apply-h]{margin-bottom:var(--space-16)}
+.conn-title{display:flex;align-items:center;gap:var(--space-8);min-width:0}.conn-title .table-primary{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conn-failed{flex:none;width:8px;height:8px;border-radius:50%;background:var(--color-danger-shape)}.conn-failed[hidden]{display:none}
 .conn-more{margin-left:var(--space-4);padding:1px 6px;border-radius:999px;background:var(--color-surface-hover);color:var(--color-text-strong);font-size:var(--font-size-2xs);font-weight:600}
 .conn-drawer section{margin:0 0 var(--space-20)}.conn-drawer section p{margin:0}
 .conn-drawer h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 var(--space-6);font-size:var(--font-size-sm);color:var(--color-text-strong)}
