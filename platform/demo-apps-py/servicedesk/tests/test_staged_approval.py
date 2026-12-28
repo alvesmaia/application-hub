@@ -1,6 +1,6 @@
 """Two-stage approval with an attachment ("Pedir aprovação em 2 etapas" on an open ticket): the ticket summary is
 uploaded to the hub (broker), then the request is published in the same transaction as the status change; the
-hub calls back once with the final result and its history. The approvals item of the sidebar opens the hub page."""
+hub calls back once with the final result and its history. The approvals item of the sidebar opens the app's own page, filled by the hub."""
 
 from __future__ import annotations
 
@@ -51,11 +51,12 @@ def test_open_tickets_offer_the_two_stage_request_only() -> None:
     assert action not in views.row_html({**TICKET, "status": "Aguardando"}, "/apps/servicedesk")
 
 
-async def test_sidebar_approvals_opens_the_hub_page(running: Running) -> None:
-    for s in SECTIONS:
-        page = (await running.client.get(f"/servicedesk/{s}")).text
-        assert 'href="/approvals?app=servicedesk"' in page, s
-        assert 'href="/apps/servicedesk/approvals"' not in page and "app3-nav-count" not in page, s
+async def test_the_apps_own_approvals_page_is_filled_by_the_hub(running: Running) -> None:
+    for sec in SECTIONS:
+        page = (await running.client.get(f"/servicedesk/{sec}")).text
+        assert 'href="/apps/servicedesk/approvals"' in page and "app3-nav-count" not in page, sec
+    page = (await running.client.get("/servicedesk/approvals")).text
+    assert "<div data-hub-approvals></div>" in page and "APR-2026" not in page  # no made-up request
 
 
 async def test_without_db_or_bad_id(running: Running) -> None:

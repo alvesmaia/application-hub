@@ -2,7 +2,7 @@ import { test, expect, type APIRequestContext } from '@playwright/test';
 import { apiAs, json, newRoleContext, openApp, stateFile, uniq } from './helpers';
 
 // Approvals pages (/approvals, /approvals/{id}): a Service Desk request (outbox → hub) is listed under
-// "Para decidir", opened and approved from its page; the Inbox item links to that page and the requester
+// "Para decidir", opened in the side panel and approved from its page; the Inbox item links to that page and the requester
 // follows it under "Solicitadas por mim". Two stages with an attachment: 44-approvals-stages; the e-mails:
 // integration tests (tests/test_approval_pages.py).
 test.use({ storageState: stateFile('admin') });
@@ -48,8 +48,17 @@ test('aprovações: lista, detalhe e aprovação pela página do pedido', async 
   await expect(page.locator('h1.page-title')).toContainText('Central de Serviços');
   await expect(page.locator(`[data-approval="${id}"]`)).toBeVisible();
 
-  // Detail: approve with a comment from the page.
+  // The row opens the side panel; Esc closes it and gives the focus back to the row.
   await page.locator(`[data-approval="${id}"] .hub-inbox-title a`).click();
+  const panel = page.locator('.hub-req-panel');
+  await expect(panel).toContainText(title);
+  await expect(panel.locator('button[data-decide]')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(page.locator(`[data-approval="${id}"] .hub-inbox-title a`)).toBeFocused();
+
+  // The request's own page (the e-mails' link): approve with a comment.
+  await page.goto(`/approvals/${id}`);
   await expect(page).toHaveURL(new RegExp(`/approvals/${id}$`));
   await expect(page.locator('h1.page-title')).toContainText(proto!);
   await expect(page.getByRole('link', { name: 'Abrir na aplicação' })).toHaveAttribute('href', /\/apps\/servicedesk\/requests/);

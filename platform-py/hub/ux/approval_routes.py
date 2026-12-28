@@ -15,7 +15,7 @@ from hub.ux import approval_flow as flow
 from hub.ux import approval_view as view
 from hub.ux.approval_files import ApprovalFiles
 from hub.ux.inbox import InboxStore, Who, can_decide, now_ms, targets
-from hub.ux.inbox_routes import DecideIn, InboxCtx, body_of, ctx, decide_item, err, who_of
+from hub.ux.inbox_routes import DecideIn, InboxCtx, body_of, ctx, decide_item, entries_of, err, who_of
 from hub.ux.pager import paginate
 
 AUDITOR = "ver_auditoria"  # sees every request's detail
@@ -49,12 +49,16 @@ def approval_row(item_id: int, it: dict[str, Any], who: Who, app_name: str) -> d
     staged = flow.is_staged(ap)
     return {
         "id": f"i:{item_id}",
+        "ext_id": ap["ext_id"],
         "app": it["app"],
         "app_name": app_name,
         "title": it["title"],
+        "body": it["body"],
         "at": it["at"],
         "by": it["by"],
         "status": ap["status"],
+        "decided_by": ap["decided_by"],
+        "files": len(ap.get("attachments", [])),
         "stage": ap["stage"] if staged else 0,
         "stage_count": len(ap["stages"]) if staged else 0,
         "can_decide": _decides(it, who),
@@ -66,9 +70,7 @@ def approval_detail(item_id: int, it: dict[str, Any], who: Who, app_name: str) -
     ap = it["approval"]
     staged = flow.is_staged(ap)
     return approval_row(item_id, it, who, app_name) | {
-        "body": it["body"],
         "link": it["link"],
-        "decided_by": ap["decided_by"],
         "comment": ap["comment"],
         "error": ap["error"],
         "stages": flow.stage_rows(ap) if staged else [],
@@ -131,22 +133,33 @@ async def approval_get(request: Request, item_id: str) -> Response:
     return JSONResponse(d) if d else err(404, "Pedido não encontrado.")
 
 
+def _list_ctx(request: Request, f: str, app: str, embedded: bool = False) -> dict[str, Any]:
+    f = f if f in view.FILTERS else "decide"
+    rows = view.list_rows(_rows(request), f, app, request.state.lang, now_ms(), embedded)
+    items, pager = paginate(request, rows)
+    filters = [(x, f"approvals.f_{x}") for x in view.FILTERS]
+    return {
+        "items": items,
+        "pager": pager,
+        "filter": f,
+        "filters": filters,
+        "app_id": app,
+        "embedded": embedded,
+    }
+
+
 @router.get("/approvals", response_class=HTMLResponse)
 async def approvals_page(
     request: Request, filter: str = "decide", app: str = "", c: InboxCtx = Depends(ctx)
 ) -> Response:
-    f = filter if filter in view.FILTERS else "decide"
-    rows = view.list_rows(_rows(request), f, app, request.state.lang, now_ms())
-    items, pager = paginate(request, rows)
-    page = c.page_ctx(request) | {
-        "items": items,
-        "pager": pager,
-        "filter": f,
-        "filters": [(x, f"approvals.f_{x}") for x in view.FILTERS],
-        "app_id": app,
-        "app_name": _app_name(request, app) if app else "",
-        "tabs": view.inbox_tabs(True),
-    }
+    page = (
+        c.page_ctx(request)
+        | _list_ctx(request, filter, app)
+        | {
+            "app_name": _app_name(request, app) if app else "",
+            "tabs": view.inbox_tabs(True),
+        }
+    )
     return c.templates.TemplateResponse(request, "approvals.html", page)
 
 
@@ -167,22 +180,61 @@ def _by_app_id(request: Request, app_id: str, ext_id: str) -> int | None:
     return n if n is not None and _visible(request, f"i:{n}") else None
 
 
-@router.get("/approvals/app/{app_id}/{ext_id}/card", response_class=HTMLResponse)
-async def approval_card(request: Request, app_id: str, ext_id: str, c: InboxCtx = Depends(ctx)) -> Response:
-    """The request as a modal over the app's screen (`?hub-approval=<id>` on an app page, `hub-approval.js`)."""
-    n = _by_app_id(request, app_id, ext_id)
-    d = _detail(request, f"i:{n}") if n is not None else None
-    if d is None:
+def _panel(request: Request, c: InboxCtx, a: dict[str, Any] | None, decide_url: str) -> Response:
+    if a is None:
         return err(404, "Pedido não encontrado.")
-    a = view.detail_view(d, request.state.lang, now_ms())
-    return c.templates.TemplateResponse(request, "approval_card.html", c.page_ctx(request) | {"a": a})
+    page = c.page_ctx(request) | {"a": a, "decide_url": decide_url}
+    return c.templates.TemplateResponse(request, "_approval_panel.html", page)
+
+
+def _panel_of(request: Request, item_id: str) -> dict[str, Any] | None:
+    d = _detail(request, item_id)
+    return view.detail_view(d, request.state.lang, now_ms()) if d else None
+
+
+@router.get("/approvals/{item_id}/panel", response_class=HTMLResponse)
+async def approval_panel(request: Request, item_id: str, c: InboxCtx = Depends(ctx)) -> Response:
+    """The request as the side panel of the Approvals list (`hub-approval.js`)."""
+    return _panel(request, c, _panel_of(request, item_id), f"/api/me/inbox/{item_id}/decide")
+
+
+@router.get("/inbox/{item_id}/panel", response_class=HTMLResponse)
+async def inbox_panel(request: Request, item_id: str, c: InboxCtx = Depends(ctx)) -> Response:
+    """Any Inbox item as the side panel: an app's request with its detail, the others from the entry itself."""
+    e = next((x for x in entries_of(request) if x["id"] == item_id), None)
+    a = _panel_of(request, item_id) if e and e["kind"] == "approval" else None
+    if e and a is None:
+        a = view.entry_panel(e, request.state.lang)
+    return _panel(request, c, a, f"/api/me/inbox/{item_id}/decide")
+
+
+@router.get("/approvals/app/{app_id}/", response_class=HTMLResponse)
+async def app_approvals(
+    request: Request, app_id: str, filter: str = "decide", env: str = "", c: InboxCtx = Depends(ctx)
+) -> Response:
+    """The list the shell puts in an app's own approvals page (`data-hub-approvals`): the person's requests of
+    this app. A staging page gets none: the requests are production's, never to be decided from there."""
+    page = c.page_ctx(request) | _list_ctx(request, filter, app_id, embedded=True)
+    if env == "staging":
+        page |= {"items": [], "pager": None, "staging": True}
+    return c.templates.TemplateResponse(request, "_approvals_list.html", page)
+
+
+@router.get("/approvals/app/{app_id}/{ext_id}/panel", response_class=HTMLResponse)
+async def app_approval_panel(
+    request: Request, app_id: str, ext_id: str, c: InboxCtx = Depends(ctx)
+) -> Response:
+    """The request as the side panel over the app's screen: from its approvals page or `?hub-approval=<id>`."""
+    n = _by_app_id(request, app_id, ext_id)
+    a = _panel_of(request, f"i:{n}") if n is not None else None
+    return _panel(request, c, a, f"/approvals/app/{quote(app_id)}/{quote(ext_id)}/decide")
 
 
 @router.post("/approvals/app/{app_id}/{ext_id}/decide")
 async def approval_card_decide(
     request: Request, app_id: str, ext_id: str, background: BackgroundTasks, c: InboxCtx = Depends(ctx)
 ) -> Response:
-    """The modal's decision (the app page may only reach `/approvals/app/{its id}/`, not `/api/me/inbox`)."""
+    """The panel's decision (the app page may only reach `/approvals/app/{its id}/`, not `/api/me/inbox`)."""
     b = await body_of(request, DecideIn)
     n = _by_app_id(request, app_id, ext_id)
     if n is None:

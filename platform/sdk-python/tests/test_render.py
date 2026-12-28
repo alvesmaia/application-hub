@@ -193,6 +193,25 @@ def test_sidebar_item_to_the_hub_approvals_page(tmp_path: Path) -> None:
         approvals_nav("x y")
 
 
+def test_the_apps_own_approvals_page(tmp_path: Path) -> None:
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    api = FastAPI()
+
+    @api.get("/demo/{section}")
+    def catch_all(section: str) -> str:
+        return section
+
+    info = replace(APP, nav=(*APP.nav, NavItem("approvals", "Aprovações", "check")))
+    Renderer(info, tmp_path).install_approvals(api)
+    body = TestClient(api).get("/demo/approvals").text  # ahead of the catch-all declared before it
+    assert "data-hub-approvals" in body and '<h1 class="page-title">Aprovações</h1>' in body
+    assert 'class="nav-item active" href="/apps/demo/approvals"' in body
+    assert 'href="/approvals?app=demo"' in body  # what an older hub shows
+    assert "/demo/approvals" not in api.openapi()["paths"]
+
+
 def _sidebar(app: AppInfo, tmp_path: Path, active: str) -> str:
     (tmp_path / "page.html").write_text(
         '{% extends "workspace.html" %}{% block content %}x{% endblock %}', "utf-8"

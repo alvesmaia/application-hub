@@ -164,6 +164,6 @@ def test_the_app_reads_the_deadline_and_the_expiry(hub: TestClient) -> None:
 def test_the_request_page_shows_the_deadline(hub: TestClient) -> None:
     n = request_item(hub, 1_798_000_000_000)  # 2026-12-23 04:26 UTC
     page = hub.get(f"/approvals/i:{n}").text
-    assert "Prazo: 23/12/2026 01:26" in page  # Brasília time, like the rest of the hub
+    assert "<dt>Prazo</dt><dd>23/12/2026 01:26</dd>" in page  # Brasília time, like the rest of the hub
     plain = request_item(hub, 0, "sd-9")
-    assert "Prazo:" not in hub.get(f"/approvals/i:{plain}").text
+    assert "<dt>Prazo</dt>" not in hub.get(f"/approvals/i:{plain}").text

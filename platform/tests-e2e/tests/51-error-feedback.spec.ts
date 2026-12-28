@@ -78,5 +78,5 @@ test('decisão recusada pelo hub mostra a mensagem na página do pedido', async 
     route.fulfill({ status: 403, contentType: 'text/plain', body: 'Acesso negado: origem não permitida.' }));
   await page.goto(`/approvals/${encodeURIComponent(item)}`);
   await page.locator('button[data-decide="approve"]').click();
-  await expect(page.locator('#toast')).toContainText('origem não permitida', { timeout: 3_000 });
+  await expect(page.locator('.hub-approval-error')).toContainText('origem não permitida', { timeout: 3_000 });
 });

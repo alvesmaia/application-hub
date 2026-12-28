@@ -7,6 +7,21 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+### Added
+
+- Apps: an approvals page of their own in the hub's format, with only their requests. `Renderer.install_approvals(app)`
+  in the SDK, or `<div data-hub-approvals></div>` in any template. The hub's page filtered by the app
+  (`approvals_nav`) stays as an option.
+- Inbox and Approvals: a click on any item opens a side panel with the description, status, files, stages, history and,
+  for whoever may decide, the comment and Approve/Reject. The list shows how many files a request has.
+
+### Changed
+
+- Inbox and Approvals: cleaner rows in two lines. "Mark as read" and "Archive" are icons shown with the mouse on the row;
+  the unread bar no longer joins one row to the next; "Awaiting decision" is now "Pending".
+- `?hub-approval=<id>` on an app page opens the side panel instead of a modal.
+- Service Desk: "Approvals" is the app's own page, with real requests instead of the made-up ones.
+
 ## [0.47.0] - 2026-12-24
 
 ### Added

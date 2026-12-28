@@ -18,7 +18,8 @@ _PILL = {
     "expired": "status-pill status-draft",
     "error": "status-pill status-maintenance",
 }
-_STATUS_KEY = {"approved": "approved", "rejected": "rejected", "expired": "expired", "error": "error"}
+_STATUS_KEY = {"approved": "approved", "rejected": "rejected", "expired": "expired", "error": "error",
+               "revoked": "revoked"}  # fmt: skip
 
 
 def inbox_tabs(on_approvals: bool) -> list[tuple[str, str, bool]]:
@@ -47,18 +48,49 @@ def stage_text(row: dict[str, Any], lang: str) -> str:
     )
 
 
-def _shown(row: dict[str, Any], lang: str, now: int) -> dict[str, Any]:
+def _status(row: dict[str, Any], lang: str) -> dict[str, Any]:
     status = row["status"]
-    return row | {
-        "when": ago(row["at"], now, lang),
+    return {
         "stage_text": stage_text(row, lang),
         "pill": _PILL.get(status, "status-pill status-review"),
         "status_text": t("inbox." + _STATUS_KEY.get(status, "pending"), lang),
     }
 
 
-def list_rows(rows: list[dict[str, Any]], f: str, app: str, lang: str, now: int) -> list[dict[str, Any]]:
-    return [_shown(r, lang, now) for r in rows if keep(r, f, app)]
+def _shown(row: dict[str, Any], lang: str, now: int) -> dict[str, Any]:
+    return row | _status(row, lang) | {"when": ago(row["at"], now, lang)}
+
+
+def _with_urls(row: dict[str, Any], embedded: bool) -> dict[str, Any]:
+    """Where the row's panel is: an app's page may only reach `/approvals/app/{its id}/` (CSP)."""
+    base = f"/approvals/app/{row['app']}/{row['ext_id']}" if embedded else f"/approvals/{row['id']}"
+    return row | {"href": f"/approvals/{row['id']}", "panel": f"{base}/panel"}
+
+
+def inbox_row(e: dict[str, Any], lang: str) -> dict[str, Any]:
+    """An Inbox entry (`InboxStore.entries`) as a list row: a request, an access request or a notification."""
+    ap = e["approval"]
+    row = e | {
+        "href": f"/approvals/{e['id']}" if e["kind"] == "approval" and ap else e["link"],
+        "panel": f"/inbox/{e['id']}/panel",
+        "status": ap["status"] if ap else "",
+        "stage": ap.get("stage", 0) if ap else 0,
+        "stage_count": ap.get("stage_count", 0) if ap else 0,
+        "decided_by": ap["decided_by"] if ap else "",
+        "files": ap["files"] if ap else 0,
+    }
+    return row | (_status(row, lang) if ap else {})
+
+
+def entry_panel(e: dict[str, Any], lang: str) -> dict[str, Any]:
+    """The panel of an Inbox entry that is not an app's request (notification, alert, access request)."""
+    return inbox_row(e, lang) | (e["approval"] or {})
+
+
+def list_rows(
+    rows: list[dict[str, Any]], f: str, app: str, lang: str, now: int, embedded: bool = False
+) -> list[dict[str, Any]]:
+    return [_with_urls(_shown(r, lang, now), embedded) for r in rows if keep(r, f, app)]
 
 
 def rule_text(rule: str | dict[str, int], lang: str) -> str:

@@ -5,8 +5,8 @@
  *    "Restore default" and (for whoever edits settings) "Save as default for the role".
  *    The layout goes to the server (`PUT /api/me/home`). Changes announced in aria-live.
  *  - Applications: star (favorites) and "Request access" (becomes a request in the administrators' Inbox).
- *  - Inbox: approve/decline (the hub calls the app over the internal network), mark as read,
- *    archive, channel preferences and analytics opt-out.
+ *  - Inbox: mark as read, archive (the side panel and the decision are in hub-approval.js),
+ *    channel preferences and analytics opt-out.
  *  - Progress bars/charts: width from `data-pct`/`data-h`.
  */
 (function () {
@@ -206,17 +206,6 @@
       if (!b) return;
       b.disabled = true;
       try {
-        if (b.dataset.decide) {
-          const comment = $('[data-decide-comment]', li)?.value || '';
-          await api('POST', `/api/me/inbox/${encodeURIComponent(id)}/decide`, { decision: b.dataset.decide, comment });
-          location.reload();
-          return;
-        }
-        if (b.hasAttribute('data-revoke')) {
-          await api('POST', '/api/admin/grants/revoke', { item: id });
-          location.reload();
-          return;
-        }
         if (b.hasAttribute('data-read')) {
           await api('POST', '/api/me/inbox/read', { ids: [id] });
           li.classList.remove('unread');
@@ -236,7 +225,8 @@
     });
     // New items arriving through the live connection: reloads the list (outside a field).
     document.addEventListener('hub:inbox', (ev) => {
-      if (ev.detail.unread > ev.detail.prev && !inbox.contains(document.activeElement)) location.reload();
+      const reading = document.querySelector('.hub-req-overlay') || inbox.contains(document.activeElement);
+      if (ev.detail.unread > ev.detail.prev && !reading) location.reload();
     });
   }
   const chForm = $('[data-channel-form]');

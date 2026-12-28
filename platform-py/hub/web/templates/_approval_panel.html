@@ -1,0 +1,5 @@
+{# The side panel of a request or notification (hub-approval.js puts it over the hub's or the app's page). #}
+<div class="hub-req-panel" role="dialog" aria-modal="true" aria-labelledby="hub-req-title" tabindex="-1" data-item="{{ a.id }}" data-decide-url="{{ decide_url }}"><div class="hub-req-head"><div><h2 id="hub-req-title">{{ a.title }}</h2><small>{{ [a.app_name, a.when, a.stage_text|default('')]|select|join(' · ') }}</small></div><button type="button" class="hub-inbox-act" data-hub-close="" aria-label="{{ t('common.close') }}">✕</button></div>
+<div class="hub-req-content">{% include '_approval_body.html' %}
+{% if a.link %}<a class="open-link" href="{{ a.link }}">{{ t('approvals.open_app') if a.link.startswith('/apps/') else t('inbox.open') }}</a>{% endif %}</div>
+{% include '_approval_decide.html' %}</div>

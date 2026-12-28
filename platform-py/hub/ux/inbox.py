@@ -348,6 +348,7 @@ class InboxStore:
                         "decided_by": ap["decided_by"],
                         "comment": ap["comment"],
                         "error": ap["error"],
+                        "files": len(ap.get("attachments", [])),
                         "can_revoke": it["kind"] == "access"
                         and ap["status"] == "approved"
                         and "gerenciar_usuarios" in who.perms,

@@ -100,12 +100,15 @@ cd <id-do-app> && uv sync
     `"any"`, `"all"` or a number); the app is called once, with the final result and `d.history`;
   - attachments: `att = await approvals.upload_attachment(name, data, content_type)` before the transaction, then
     `approval_request(..., attachments=[att])` (25 MB each, up to 10; production only; every app has the broker);
-  - sidebar: `render.approvals_nav(app_id)` in `AppInfo.nav` opens the hub page `/approvals?app=<id>`; or a
-    screen of its own from its own records. No approve buttons of its own.
+  - page: by default the app has its own, in the hub's format: `render.install_approvals(app)` (route
+    `/<id>/approvals`) and `NavItem("approvals", "Aprovações", "check")` in `AppInfo.nav`. The hub draws the list
+    and the side panel (files, stages, comment, Approve/Reject) inside it. `<div data-hub-approvals></div>` puts the
+    same list in a template of yours. Only if the user prefers the hub's page: `approvals_nav(app_id)` in the
+    sidebar, which opens `/approvals?app=<id>`. Never write a list, a panel or approve buttons of your own;
   - deadline: `approval_request(..., expires_at=datetime(..., tzinfo=UTC))`; past it the request is `expired` and
     `decide` gets `d.status == "expired"` (`decision="expire"`): undo what waited for it, as on a rejection;
-  - modal: `approval_request(..., open_in_app=True)` makes the e-mail open the request as a modal over the app's
-    own screen (`?hub-approval=<approval_id>`), instead of the hub's request page;
+  - modal: `approval_request(..., open_in_app=True)` makes the e-mail open the request in a side panel over
+    the app's own screen (`?hub-approval=<approval_id>`), instead of the hub's request page;
   - Outlook card (Actionable Messages): optional, per app - `"approvals": {"outlook_card": true}` in the manifest.
     It shows only when the admin also turned it on in the hub (`HUB_AM_*`); otherwise the usual e-mail. The app's
     code is the same with or without it (the decision arrives through `sdk.approvals`); never build e-mails or

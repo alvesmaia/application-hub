@@ -18,7 +18,7 @@ from hub.gateway.identity import Identity
 from hub.ux import approval_flow as flow
 from hub.ux import approval_mail
 from hub.ux.applink import internal_token
-from hub.ux.approval_view import inbox_tabs
+from hub.ux.approval_view import inbox_row, inbox_tabs
 from hub.ux.inbox import InboxError, InboxStore, Who
 from hub.ux.pager import paginate
 from hub.ux.store import KINDS, UxStore
@@ -269,7 +269,7 @@ async def inbox_page(request: Request, filter: str = "all", c: InboxCtx = Depend
     prefs = c.store.prefs(request.state.user["id"])
     items, pager = paginate(request, filter_entries(entries, filter))
     page = c.page_ctx(request) | {
-        "items": items,
+        "items": [inbox_row(e, request.state.lang) for e in items],
         "pager": pager,
         "filter": filter,
         "filters": [(f, f"inbox.{f}") for f in FILTERS],

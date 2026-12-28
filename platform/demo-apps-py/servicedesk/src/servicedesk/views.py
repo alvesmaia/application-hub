@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi.responses import Response
-from hub_sdk.render import approvals_nav, html
+from hub_sdk.render import html
 
 from servicedesk.model import (
     CATEGORIES,
@@ -25,15 +25,11 @@ REPORTS_ICON = (
 )
 
 
-APPROVALS = approvals_nav("servicedesk")
-
-
 def inject_nav(body: str, section: str, base: str) -> str:
-    """\"Reports\" item in the Service Center sidebar (on all pages); \"Approvals\" opens the hub's page of the
-    app's requests (``approvals_nav``) instead of the mockup screen."""
+    """\"Reports\" item in the Service Center sidebar (on all pages)."""
     active = "active" if section == "reports" else ""
     item = f'<a class="nav-item {active}" href="{base}/reports">{REPORTS_ICON}<span>Relatórios</span></a>'
-    out = body.replace(f'href="{base}/approvals"', f'href="{APPROVALS.href}"')
+    out = body
     if section == "reports":
         out = out.replace('class="nav-item active"', 'class="nav-item "')
     for marker in (

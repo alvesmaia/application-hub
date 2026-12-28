@@ -269,7 +269,7 @@ def test_the_card_says_the_stage_and_who_decided_only_at_the_end() -> None:
     it = item_of("approval", "servicedesk", "Compra", by="req@fora.com", approval=ap)
     it["approval"] |= {"stage": 1, "decided_by": ME}  # stage 1 decided, stage 2 waiting
     text = json.dumps(am.card(it, "SD", "https://h/am/x", "https://h/p", "pt-BR"), ensure_ascii=False)
-    assert "Etapa 2 de 2 · Aguardando decisão" in text and "Decidido por" not in text
+    assert "Etapa 2 de 2 · Pendente" in text and "Decidido por" not in text
     it["approval"] |= {"status": "approved"}
     done = json.dumps(am.card(it, "SD", "https://h/am/x", "https://h/p", "pt-BR"), ensure_ascii=False)
     assert f"Aprovado · Decidido por {ME}" in done

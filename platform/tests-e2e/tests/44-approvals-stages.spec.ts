@@ -49,21 +49,21 @@ test('aprovação em 2 etapas com anexo: operador pede, admin e leitor aprovam, 
   await ticket.getByRole('button', { name: 'Pedir aprovação em 2 etapas' }).click();
   await expect(ticket).toContainText('Aprovação pedida', { timeout: 60_000 });
   await expect(ticket).toContainText('Aguardando');
-  // The sidebar's "Aprovações" opens the hub page of this app's requests.
-  await expect(op.locator('#app-root .app-sidebar a[href="/approvals?app=servicedesk"]')).toBeVisible();
+  // The sidebar's "Aprovações" opens the app's own page (50-approvals-panel).
+  await expect(op.locator('#app-root .app-sidebar a[href="/apps/servicedesk/approvals"]')).toBeVisible();
 
   // Stage 1 (role Administrador): listed with "Etapa 1 de 2".
   await expect.poll(async () => (await rowOf(admin, proto))?.can_decide, { timeout: 60_000 }).toBe(true);
   const id = (await rowOf(admin, proto))!.id;
   await gotoSafe(page, '/approvals');
   await expect(page.locator(`[data-approval="${id}"]`)).toContainText('Etapa 1 de 2');
-  await page.locator(`[data-approval="${id}"] .hub-inbox-title a`).click();
-  await expect(page).toHaveURL(new RegExp(`/approvals/${id}$`));
-  await expect(page.locator('tr[data-stage-state]')).toHaveCount(2);
+  await expect(page.locator(`[data-approval="${id}"] [data-files="1"]`)).toBeVisible();
+  await page.locator(`[data-approval="${id}"]`).click(); // the side panel, with the file and the stages
+  await expect(page.locator('.hub-req-panel [data-stage-state]')).toHaveCount(2);
 
   // The attachment: the ticket summary, always a download, never sniffed.
   const file = `Chamado ${proto}.txt`;
-  const link = page.locator('tr[data-attachment] a[download]').filter({ hasText: file });
+  const link = page.locator('[data-attachment] a[download]').filter({ hasText: file });
   await expect(link).toBeVisible();
   const res = await page.request.get((await link.getAttribute('href'))!);
   expect(res.status()).toBe(200);
@@ -80,8 +80,8 @@ test('aprovação em 2 etapas com anexo: operador pede, admin e leitor aprovam, 
   await page.locator('button[data-decide="approve"]').click();
   await expect.poll(async () => (await rowOf(admin, proto))?.stage, { timeout: 30_000 }).toBe(1);
   await gotoSafe(page, `/approvals/${id}`);
-  await expect(page.locator('tr[data-stage-state="done"]')).toHaveCount(1);
-  await expect(page.locator('tr[data-stage-state="current"]')).toHaveCount(1);
+  await expect(page.locator('[data-stage-state="done"]')).toHaveCount(1);
+  await expect(page.locator('[data-stage-state="current"]')).toHaveCount(1);
   await expect(page.locator('button[data-decide]')).toHaveCount(0); // stage 2 is someone else's
 
   // Stage 2 (leitor@demo.local, no approve permission needed): approves and closes the request.
@@ -97,7 +97,7 @@ test('aprovação em 2 etapas com anexo: operador pede, admin e leitor aprovam, 
   // Requester: final result with both decisions; the ticket reflects it.
   await gotoSafe(op, `/approvals/${id}`);
   await expect(op.locator('.hub-approval')).toHaveAttribute('data-status', 'approved');
-  await expect(op.locator('tr[data-stage-state="done"]')).toHaveCount(2);
+  await expect(op.locator('[data-stage-state="done"]')).toHaveCount(2);
   await expect(op.locator('button[data-decide]')).toHaveCount(0);
   await expect(async () => {
     await openApp(op, `/apps/servicedesk/requests?protocolo=${proto}`);

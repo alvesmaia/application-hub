@@ -482,3 +482,10 @@
 - ✅ 266 · `hub dev` aberto se reinicia na versão nova em momento parado e volta se ela não subir
 - ✅ 267 · SDK do projeto só com aceite (`hub update --sdk`), instrução no `AGENTS.md` e aviso no `hub check`
 - ✅ 268 · Testes reais em Windows e Linux, documentação e release v0.47.0
+
+## Inbox e aprovações (2026-12-28)
+
+- ✅ 269 · Hub: lista enxuta em Inbox e Approvals, painel lateral para todo item (anexos, etapas, histórico, decisão), badge "Pendente"
+- ✅ 270 · Aplicações: página própria de aprovações com o formato do hub (`Renderer.install_approvals`), painel sobre a tela no lugar do modal; página do hub continua como opção
+- ✅ 271 · Service Desk com página própria; documentação para agentes, contrato e guias
+- ✅ 272 · Validação (hub-check, E2E, ui-sweep) e release v0.48.0

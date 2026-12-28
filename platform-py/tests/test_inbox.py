@@ -242,7 +242,7 @@ def test_inbox_page_bell_and_prefs(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     item = approval(c)
     html = c.get("/inbox").text
     assert f'data-item="i:{item}"' in html and "Aprovar chamado SD-1" in html
-    assert 'data-decide="approve"' in html and "Não lidas · 1" in html
+    assert f'data-panel="/inbox/i:{item}/panel"' in html and "Não lidas · 1" in html
     assert 'data-hub-notifications="1"' in c.get("/").text  # sino
     assert "Aprovar chamado SD-1" in c.get("/").text  # Home widget
     r = c.post("/account/notifications/read?next=%2Finbox", headers=HDR)

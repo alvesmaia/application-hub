@@ -126,20 +126,62 @@ body.hub-modal-open{overflow:hidden}
 .hub-star.on svg{fill:currentColor}
 .app-card-top{gap:var(--space-8)}
 /* Inbox. */
+.hub-requests{padding:0;overflow:hidden}
+.hub-requests > .hub-pager{padding:0 var(--space-20) var(--space-16)}
 .hub-inbox-list{list-style:none;margin:0;padding:0}
-.hub-inbox-item{display:flex;gap:var(--space-16);justify-content:space-between;padding:var(--space-14) var(--space-4);border-bottom:1px solid var(--color-divider)}
-.hub-inbox-item.unread{border-left:3px solid var(--color-accent);padding-left:var(--space-10)}
-.hub-inbox-main{flex:1;min-width:0}
-.hub-inbox-meta{display:flex;gap:var(--space-8);align-items:center;color:var(--color-text-secondary)}
-.hub-inbox-title{font:700 15px var(--font-display);margin:var(--space-4) 0}
-.hub-inbox-title a{color:var(--color-text-strong);text-decoration:none}.hub-inbox-title a:hover,.hub-inbox-title a:focus-visible{text-decoration:underline}
-.hub-inbox-main p{margin:0 0 var(--space-6);color:var(--color-text)}
-.hub-inbox-actions{display:flex;flex-direction:column;gap:var(--space-6);align-items:flex-end}
+.hub-inbox-item{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-4) 24px;padding:14px 20px 14px 24px;cursor:pointer}
+.hub-inbox-item+.hub-inbox-item{border-top:1px solid var(--color-divider)}
+.hub-inbox-item:hover,.hub-inbox-item:focus-within{background:var(--color-surface-hover)}
+.hub-inbox-item.selected{background:var(--color-accent-soft)}
+/* unread: a short bar of its own row, never joined to the next one's */
+.hub-inbox-item.unread::before{content:"";position:absolute;left:10px;top:16px;bottom:16px;width:3px;border-radius:3px;background:var(--color-accent)}
+.hub-inbox-main{min-width:0}
+.hub-inbox-item .hub-inbox-title{font:600 15px/22px var(--font-display);margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}
+.hub-inbox-item.unread .hub-inbox-title{font-weight:800}
+.hub-inbox-title a,.hub-inbox-open{color:var(--color-text-strong);text-decoration:none}.hub-inbox-title a:hover,.hub-inbox-title a:focus-visible,.hub-inbox-open:hover{text-decoration:underline}
+.hub-inbox-open{padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
+.hub-inbox-main p{margin:2px 0 0;font-size:13px;line-height:20px;color:var(--color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hub-inbox-main p span+span::before{content:"·";margin:0 6px;color:var(--color-text-secondary)}
+.hub-inbox-app,.hub-inbox-by{color:var(--color-text-secondary)}
+.hub-inbox-side{display:flex;align-items:center;justify-content:flex-end;gap:12px;height:28px}
+.hub-inbox-files{display:inline-flex;align-items:center;gap:3px;color:var(--color-text-secondary);font-size:12px}
+.hub-inbox-files svg,.hub-inbox-act svg,.hub-req-list svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hub-inbox-end{display:grid;align-items:center;justify-items:end;min-width:68px}
+.hub-inbox-end > *{grid-area:1/1}.hub-inbox-end small{color:var(--color-text-secondary);font-size:12px;white-space:nowrap;pointer-events:none}
+.hub-inbox-actions{display:flex;gap:2px;opacity:0}
+.hub-inbox-act{display:grid;place-items:center;flex:none;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:none;color:var(--color-text-secondary);cursor:pointer}
+.hub-inbox-act:hover{background:var(--color-accent-soft);color:var(--color-accent)}
+/* with the mouse on the row (or the focus in it) its actions take the place of the time; touch shows both */
+@media(hover:hover){.hub-inbox-item:hover .hub-inbox-end:has(.hub-inbox-actions) small,.hub-inbox-item:focus-within .hub-inbox-end:has(.hub-inbox-actions) small{opacity:0}
+.hub-inbox-item:hover .hub-inbox-actions,.hub-inbox-item:focus-within .hub-inbox-actions{opacity:1}}
+@media(hover:none){.hub-inbox-end{display:flex;gap:var(--space-8)}.hub-inbox-actions{opacity:1}}
+@media(max-width:700px){.hub-inbox-item{grid-template-columns:minmax(0,1fr)}.hub-inbox-side{justify-content:flex-start}.hub-inbox-end{margin-left:auto}.hub-inbox-main p{white-space:normal}}
+/* A request: side panel (over the hub's or the app's page) and its own page. */
+.hub-req-overlay{position:fixed;inset:0;z-index:var(--z-menu);background:rgba(10,20,40,.35)}
+.hub-req-panel{position:absolute;top:0;right:0;bottom:0;width:min(460px,100vw);display:flex;flex-direction:column;background:var(--color-surface);color:var(--color-text);border-left:1px solid var(--color-border);box-shadow:-12px 0 32px rgba(0,0,0,.18);outline:0;animation:hub-req-in .18s ease-out}
+@keyframes hub-req-in{from{transform:translateX(24px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.hub-req-panel{animation:none}}
+.hub-req-panel.again{animation:none}
+.hub-req-head{display:flex;gap:12px;align-items:flex-start;padding:20px 24px 16px;border-bottom:1px solid var(--color-divider)}
+.hub-req-head > div{flex:1;min-width:0}.hub-req-head h2{font:700 18px/24px var(--font-display);margin:0;color:var(--color-text-strong);overflow-wrap:anywhere}
+.hub-req-head small{color:var(--color-text-secondary);font-size:13px}
+.hub-req-content{flex:1;overflow:auto;padding:20px 24px;font-size:13px}
+.hub-req-body{margin:0 0 20px;font-size:14px;line-height:21px;white-space:pre-line;overflow-wrap:anywhere}
+.hub-req-data{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px 16px;align-items:center;margin:0 0 20px;font-size:13px}
+.hub-req-data dt{color:var(--color-text-secondary)}.hub-req-data dd{margin:0;overflow-wrap:anywhere}
+.hub-req-content h3,.hub-req-page h3{font:700 13px/20px var(--font-display);margin:0 0 8px;color:var(--color-text-strong)}
+.hub-req-list{list-style:none;margin:0 0 20px;padding:0;border:1px solid var(--color-border);border-radius:8px;font-size:13px}
+.hub-req-list li+li{border-top:1px solid var(--color-divider)}
+.hub-req-list li:not([data-attachment]),.hub-req-list a{display:flex;align-items:center;gap:10px;padding:10px 12px;color:var(--color-text);text-decoration:none}
+.hub-req-list a:hover{background:var(--color-surface-hover)}.hub-req-list a svg,.hub-req-list small{color:var(--color-text-secondary)}
+.hub-req-list li > span:first-child,.hub-req-list a span{flex:1;min-width:0;overflow-wrap:anywhere}.hub-req-list span small{display:block}
+.hub-req-foot{padding:16px 24px 20px;border-top:1px solid var(--color-divider)}
+.hub-req-foot label{display:block;margin-bottom:6px;font-size:13px;color:var(--color-text-secondary)}
+.hub-req-foot textarea{display:block;box-sizing:border-box;width:100%;min-height:76px;resize:vertical}
+.hub-req-actions{display:flex;justify-content:flex-end;gap:var(--space-8)}.hub-req-foot textarea+.hub-req-actions{margin-top:12px}
+.hub-req-page .hub-req-foot{padding:16px 0 0}.hub-req-page > .ops-muted{margin:0 0 var(--space-12)}
+[data-hub-approvals][aria-busy=true]{min-height:160px}
 .hub-badge{display:inline-block;font-size:var(--font-size-xs);font-weight:700;padding:2px var(--space-8);border-radius:var(--radius-pill);background:var(--color-surface-sunken);color:var(--color-text-strong)}
-.hub-approval{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center;margin-top:var(--space-6)}
-.hub-decide{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center;width:100%}
-.hub-decide label{font-size:var(--font-size-sm);color:var(--color-text-secondary)}
-.hub-decide .hub-input{flex:1;min-width:180px}
 .hub-prefs{margin-top:var(--space-16)}
 .hub-prefs td small{margin-left:var(--space-4);color:var(--color-text-secondary)}
 .hub-check-label{display:inline-flex;gap:var(--space-8);align-items:center}
@@ -279,7 +321,7 @@ a.primary-button,a.secondary-button,a.filter-button,a.filter-chip{text-decoratio
 .nav-item.active{font-weight:600}
 .sidebar-caption{padding-top:var(--space-4)}
 /* Weights: tabs 500, active 600; panel header. */
-.hub-widget-head h2,.hub-inbox-title{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.hub-widget-head h2{font-size:15px;font-weight:800;letter-spacing:-.02em}
 /* An adapted app's original markup ([data-hub-original]) keeps its own heading weight. */
 h1:where(:not([data-hub-original] *)),h2:where(:not([data-hub-original] *)),h3:where(:not([data-hub-original] *)),h4:where(:not([data-hub-original] *)),h5:where(:not([data-hub-original] *)),h6:where(:not([data-hub-original] *)){font-weight:800;letter-spacing:-.02em}
 .hub-kpi-value,.stat-number,.metric-value,.data-table td.num,.hub-num{font-variant-numeric:tabular-nums}
@@ -509,7 +551,7 @@ pre,code,kbd,samp,.mono,.hub-mono,.log-terminal,.log-terminal *{font-family:var(
 .hub-user-popover .hub-env-row{padding:var(--space-8) var(--space-14) 0}
 .hub-user-popover > .hub-user-who{margin-bottom:0;padding-bottom:var(--space-4);border-top:0}
 .hub-denied .acct-empty h1{margin:0;font-size:var(--font-size-3xl);font-weight:800;color:var(--color-text-strong)}
-.hub-confirm-overlay,.hub-approval-overlay{z-index:var(--z-menu)}
+.hub-confirm-overlay{z-index:var(--z-menu)}
 .hub-confirm-msg{margin:var(--space-4) 0 var(--space-16);line-height:1.5;color:var(--color-text)}
 /* Hub file field (hub-ux.js): button + file name, in the user's language. */
 .hub-file{display:flex;align-items:center;gap:var(--space-10);position:relative;min-width:0}

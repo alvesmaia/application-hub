@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, get_args
 
+from fastapi import FastAPI, Request
 from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PackageLoader, select_autoescape
 from markupsafe import Markup
 from starlette.requests import HTTPConnection
@@ -128,8 +129,9 @@ class NavSection:
 
 
 def approvals_nav(app_id: str, label: str = "Aprovações", icon: str | Markup = "check") -> NavItem:
-    """Sidebar item to the hub's Approvals page filtered by this app (``/approvals?app={app_id}``): the requests
-    the person decides, asked for or decided. A hub page, so the link is the hub's own path, not ``{base}/…``."""
+    """Sidebar item to the hub's Approvals page filtered by this app (``/approvals?app={app_id}``), for an app
+    without an approvals page of its own. The default is the app's own page: ``Renderer.install_approvals`` and
+    ``NavItem("approvals", "Aprovações", "check")``."""
     if not app_id or not all(c.isalnum() or c in "-_" for c in app_id):
         raise ValueError(f"invalid app id {app_id!r}: expected letters, digits, '-' or '_'")
     return NavItem("_approvals", label, icon, href=f"/approvals?app={app_id}")
@@ -262,6 +264,20 @@ class Renderer:
 
     def notice(self, kind: str, title: str, text: str) -> Markup:
         return Markup(self.render("notice.html", kind=kind, title=title, text=text))  # noqa: S704
+
+    def install_approvals(self, api: FastAPI, section: str = "approvals") -> None:
+        """The app's own approvals page at ``/{id}/{section}``: the hub's list and side panel (files, stages, history,
+        decision), with only this app's requests, inside the app's layout. Put
+        ``NavItem("approvals", "Aprovações", "check")`` in ``AppInfo.nav``. For a page of your own around the list,
+        put ``<div data-hub-approvals></div>`` in any template instead (contract §20)."""
+
+        async def approvals_page(req: Request) -> HTMLResponse:
+            return self.page(req, "approvals.html", section)
+
+        api.add_api_route(
+            f"/{self.app.id}/{section}", approvals_page, methods=["GET"], include_in_schema=False
+        )
+        api.router.routes.insert(0, api.router.routes.pop())  # ahead of a catch-all `/{id}/{section}`
 
     def skeleton(self) -> HTMLResponse:
         return html(self.render("skeleton.html"))

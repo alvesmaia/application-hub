@@ -715,8 +715,9 @@ A titled group of sidebar items that the person folds and unfolds (``AppInfo.nav
 
 ### `approvals_nav(app_id: str, label: str='Aprovações', icon: str | Markup='check') -> NavItem`
 
-Sidebar item to the hub's Approvals page filtered by this app (``/approvals?app={app_id}``): the requests
-the person decides, asked for or decided. A hub page, so the link is the hub's own path, not ``{base}/…``.
+Sidebar item to the hub's Approvals page filtered by this app (``/approvals?app={app_id}``), for an app
+without an approvals page of its own. The default is the app's own page: ``Renderer.install_approvals`` and
+``NavItem("approvals", "Aprovações", "check")``.
 
 ### class `AppInfo`
 
@@ -748,6 +749,7 @@ The app's Jinja2 environment: the app's templates (``templates_dir``) + the SDK'
 - `page(conn: HTTPConnection, template: str, active: str, status: int=200, **ctx: Any) -> HTMLResponse` - App page (full workspace).
 - `fragment(template: str, status: int=200, **ctx: Any) -> HTMLResponse` - Page fragment (panel that replaces ``data-hub-target``).
 - `notice(kind: str, title: str, text: str) -> Markup`
+- `install_approvals(api: FastAPI, section: str='approvals') -> None` - The app's own approvals page at ``/{id}/{section}``: the hub's list and side panel (files, stages, history, decision), with only this app's requests, inside the app's layout. Put ``NavItem("approvals", "Aprovações", "check")`` in ``AppInfo.nav``. For a page of your own around the list, put ``<div data-hub-approvals></div>`` in any template instead (contract §20).
 - `skeleton() -> HTMLResponse`
 - `not_found() -> HTMLResponse`
 

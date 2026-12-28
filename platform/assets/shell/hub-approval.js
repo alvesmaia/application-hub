@@ -1,99 +1,169 @@
-/* hub-approval.js - `?hub-approval=<approval_id>` on an app page opens that request as a modal over the app's
- * screen: the card is the hub's own (`/approvals/app/{app}/{id}/card`, same as the request's page) and the
- * decision goes to the hub (`/approvals/app/{app}/{id}/decide`: the page's CSP reaches only that app's prefix),
- * never to the app. A request the user may not see (or an unknown id) opens nothing. Closing it (Esc, ×, click outside) drops the parameter from the address. */
+/* hub-approval.js - approval requests and Inbox items in a side panel, on the hub's pages and on the apps'.
+ *
+ *  - Rows with `data-panel="<url>"` (Inbox, Approvals): a click opens the item's panel, drawn by the hub.
+ *  - `[data-hub-approvals]` in an app's page: the shell puts there the person's requests of that app, with the
+ *    same list and panel (`/approvals/app/{app}/`: the page's CSP reaches only that prefix).
+ *  - `?hub-approval=<approval_id>` on an app page opens that request over the app's screen; closing it drops the
+ *    parameter. A request the person may not see opens nothing.
+ *  - The decision goes to the hub (`data-decide-url`), never to the app. */
 (function () {
   'use strict';
   if (typeof document === 'undefined') return;
-  const params = new URLSearchParams(location.search);
-  const id = params.get('hub-approval');
-  const app = document.querySelector('script[data-hub-app]')?.dataset.hubApp;
-  if (!id || !app) return;
-  const cardUrl = `/approvals/app/${encodeURIComponent(app)}/${encodeURIComponent(id)}/card`;
-  let host = null;
-  let prev = null;
-  let decided = false; // closing after a decision reloads the app's page: its own list shows the new state
+  const PARAM = 'hub-approval';
+  const shell = document.querySelector('script[data-hub-app]')?.dataset;
+  const app = shell?.hubApp || '';
+  const prefix = `/approvals/app/${encodeURIComponent(app)}/`;
+  let overlay = null;
+  let current = null; // { url, row, prev, decided, over }
 
-  function close() {
-    if (!host) return;
-    host.remove();
-    host = null;
-    document.removeEventListener('keydown', onKey, true);
-    params.delete('hub-approval');
-    const q = params.toString();
-    const url = location.pathname + (q ? `?${q}` : '') + location.hash;
-    if (decided) {
-      location.replace(url);
-      return;
+  async function getHtml(url) {
+    const r = await fetch(url, { credentials: 'same-origin', headers: { accept: 'text/html' } }).catch(() => null);
+    if (r && r.redirected && new URL(r.url).pathname === '/login') { location.reload(); return null; }
+    return r && r.ok ? r.text() : null;
+  }
+  const post = (url, body) => window.HubUx.api('POST', url, body);
+  const panel = () => overlay?.querySelector('.hub-req-panel');
+
+  // ---- panel ----
+  async function open(url, opts) {
+    const html = await getHtml(url);
+    if (html === null) return false;
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.className = 'hub-req-overlay';
+      document.body.append(overlay);
+      document.body.classList.add('hub-modal-open');
+      current = { prev: document.activeElement, ...opts, url };
     }
-    history.replaceState(history.state, '', url);
-    if (prev && prev.focus) prev.focus();
+    const again = !!panel();
+    overlay.innerHTML = html; // the hub's own template (same origin); Trusted Types' default policy cleans it on app pages
+    panel().classList.toggle('again', again);
+    panel().focus();
+    return true;
+  }
+  function close() {
+    if (!overlay) return;
+    const { row, prev, decided, over } = current;
+    overlay.remove();
+    overlay = current = null;
+    document.body.classList.remove('hub-modal-open');
+    row?.classList.remove('selected');
+    if (over) { leaveParam(decided); }
+    const back = row?.isConnected ? row.querySelector('.hub-inbox-title a, .hub-inbox-open') : prev?.isConnected ? prev : null;
+    (back || document.getElementById('app-root'))?.focus();
+  }
+  function leaveParam(decided) {
+    const u = new URL(location.href);
+    u.searchParams.delete(PARAM);
+    if (decided) location.replace(u); // the app's own screen shows the new state
+    else history.replaceState(history.state, '', u);
+  }
+  function openRow(row) {
+    row.classList.add('selected');
+    open(row.dataset.panel, { row }).then((ok) => {
+      if (!ok) { row.classList.remove('selected'); refresh(); return; }
+      if (row.classList.contains('unread')) row.querySelector('[data-read]')?.click(); // ux.js marks it on the server
+    });
   }
 
-  function onKey(e) {
-    if (e.key !== 'Escape') return;
-    e.preventDefault();
-    e.stopPropagation();
-    close();
-  }
-
-  function open() {
-    prev = document.activeElement;
-    host = document.createElement('div');
-    host.className = 'overlay hub-approval-overlay';
-    host.addEventListener('click', onClick);
-    document.addEventListener('keydown', onKey, true);
-    document.body.append(host);
-  }
-
-  async function load() {
-    const r = await fetch(cardUrl, { credentials: 'same-origin', headers: { accept: 'text/html' } });
-    if (!r.ok) return;
-    const html = await r.text();
-    if (!host) open();
-    host.innerHTML = html; // the hub's own template (same origin); Trusted Types' default policy still cleans it
-    const first = host.querySelector('[data-decide-comment]') || host.querySelector('[data-hub-close]');
-    if (first) first.focus();
-  }
-
-  function fail(b, msg) {
-    b.disabled = false;
-    const card = b.closest('[data-item]');
-    let p = card.querySelector('.hub-approval-error');
+  // ---- decision ----
+  function fail(box, msg) {
+    let p = box.querySelector('.hub-approval-error');
     if (!p) {
       p = document.createElement('p');
       p.className = 'modal-error hub-approval-error';
       p.setAttribute('role', 'alert');
-      card.append(p);
+      (box.querySelector('.hub-req-foot') || box).prepend(p);
     }
     p.textContent = msg;
   }
-
   async function decide(b) {
-    const comment = host.querySelector('[data-decide-comment]')?.value || '';
-    b.disabled = true;
-    const r = await fetch(`/approvals/app/${encodeURIComponent(app)}/${encodeURIComponent(id)}/decide`, {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ decision: b.dataset.decide, comment }),
-    }).catch(() => null);
-    if (r && r.ok) {
-      decided = true;
-      return load(); // the card again, with the new status
-    }
-    const j = r ? await r.json().catch(() => ({})) : {};
-    fail(b, j.error || (window.HubUx ? window.HubUx.t('js.error') : 'Erro'));
-  }
-
-  function onClick(e) {
-    if (e.target === host || e.target.closest('[data-hub-close]')) {
-      close();
+    const box = b.closest('[data-decide-url]');
+    const buttons = [...box.querySelectorAll('.hub-req-actions button')];
+    buttons.forEach((x) => { x.disabled = true; });
+    try {
+      if (b.hasAttribute('data-revoke')) await post('/api/admin/grants/revoke', { item: box.dataset.item });
+      else await post(box.dataset.decideUrl, { decision: b.dataset.decide, comment: box.querySelector('[data-decide-comment]')?.value || '' });
+    } catch (err) {
+      buttons.forEach((x) => { x.disabled = false; });
+      fail(box, err.message);
       return;
     }
-    const b = e.target.closest('button[data-decide]');
-    if (b) decide(b);
+    if (!overlay) { location.reload(); return; } // the request's own page
+    current.decided = true;
+    if (!await open(current.url)) close();
+    refresh();
   }
 
-  load();
+  // ---- lists ----
+  async function refreshPage() { // the hub's list again, without losing the panel
+    const html = await getHtml(location.href);
+    const cur = document.querySelector('.hub-requests');
+    const next = html && new DOMParser().parseFromString(html, 'text/html').querySelector('.hub-requests');
+    if (!cur || !next) return;
+    cur.replaceChildren(...[...next.childNodes].map((n) => document.importNode(n, true)));
+    reselect();
+  }
+  function reselect() {
+    if (!current?.row) return;
+    current.row = [...document.querySelectorAll('[data-panel]')].find((r) => r.dataset.panel === current.url) || null;
+    current.row?.classList.add('selected');
+  }
+  const mounts = () => (app ? [...document.querySelectorAll('[data-hub-approvals]')] : []);
+  async function load(el, query) {
+    const q = new URLSearchParams(query);
+    if ((shell.hubBase || '').startsWith('/staging/')) q.set('env', 'staging');
+    el.dataset.query = q.toString();
+    el.setAttribute('aria-busy', 'true');
+    const html = await getHtml(`${prefix}?${q}`);
+    el.removeAttribute('aria-busy');
+    if (html === null || el.dataset.query !== q.toString()) return; // an older hub keeps the page's own link
+    el.innerHTML = html;
+    reselect();
+  }
+  const refresh = () => (app ? mounts().forEach((el) => load(el, el.dataset.query)) : refreshPage());
+  function mount() {
+    mounts().filter((el) => el.dataset.query === undefined).forEach((el) => load(el, `filter=${el.dataset.hubApprovals || 'decide'}`));
+  }
+
+  // ---- events ----
+  function onListClick(e) {
+    const el = e.target.closest('[data-hub-approvals]');
+    const page = el && e.target.closest('.hub-pager a[href]');
+    if (page) { e.preventDefault(); e.stopPropagation(); load(el, new URL(page.href).search); return; }
+    const row = e.target.closest('[data-panel]');
+    if (!row || e.target.closest('.hub-inbox-act') || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (String(window.getSelection())) return; // selecting the row's text
+    e.preventDefault();
+    e.stopPropagation(); // on an app page the title's link is not the app's navigation
+    openRow(row);
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-decide-url] button[data-decide], [data-decide-url] button[data-revoke]');
+    if (b) { decide(b); return; }
+    if (!overlay) { onListClick(e); return; }
+    const typed = overlay.querySelector('[data-decide-comment]')?.value.trim();
+    if (e.target.closest('[data-hub-close]') || (e.target === overlay && !typed)) close(); // a typed comment is not lost
+  }, true);
+  document.addEventListener('change', (e) => {
+    const el = e.target.closest('[data-hub-approvals]');
+    const form = el && e.target.closest('form');
+    if (form) load(el, new URLSearchParams(new FormData(form)).toString());
+  });
+  document.addEventListener('submit', (e) => { if (e.target.closest('[data-hub-approvals]')) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('keydown', (e) => {
+    if (!overlay) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...panel().querySelectorAll('a[href], button:not(:disabled), textarea')];
+    const edge = e.shiftKey ? f[0] : f[f.length - 1];
+    if (document.activeElement !== edge && panel().contains(document.activeElement) && document.activeElement !== panel()) return;
+    e.preventDefault();
+    (e.shiftKey ? f[f.length - 1] : f[0])?.focus();
+  }, true);
+  document.addEventListener('hub:mount', mount);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !overlay) mounts().forEach((el) => load(el, el.dataset.query)); });
+  mount();
+  const asked = app && new URLSearchParams(location.search).get(PARAM);
+  if (asked) open(`${prefix}${encodeURIComponent(asked)}/panel`, { over: true });
 })();

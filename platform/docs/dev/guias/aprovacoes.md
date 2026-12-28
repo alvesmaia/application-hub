@@ -5,7 +5,8 @@ stages) and calls the app back **once** with the result. The app keeps the busin
 decide, the e-mails and the history.
 
 - The request goes in the outbox, in the same transaction as the action that needs it.
-- People decide at `/approvals/{id}` in the hub (from the e-mail, the Inbox or the app's sidebar).
+- People decide in the app's own approvals page, in the hub's Inbox and Approvals, or from the e-mail
+  ([Where people decide](#where-people-decide)).
 - The app receives the final decision at `POST /<id>/_hub/approvals/<approval_id>`.
 - The requester does not decide their own request. To test a flow with a single account, the hub may set
   `HUB_APPROVALS_ALLOW_SELF=1` (off by default): the requester then decides and receives the "pending" e-mail,
@@ -104,8 +105,8 @@ With a `mail` connection, the hub e-mails the approvers of each stage the reques
 and the requester at the final result. The e-mail links to the request page and has no approve/reject button:
 deciding requires signing in. People with an account can turn it off in their notification preferences.
 
-With `open_in_app=True` (and a `link`), the e-mail's button opens the app's page with the request as a modal over
-it (see below) instead of the hub's request page.
+With `open_in_app=True` (and a `link`), the e-mail's button opens the app's page with the request in a side panel
+over it (see below) instead of the hub's request page.
 
 **Outlook cards (optional).** Two switches, both needed: the admin turns Actionable Messages on in the hub
 (`HUB_AM_ORIGINATOR`, `HUB_AM_AUDIENCE`, `HUB_AM_TENANT`, setup below) and the app asks for it in its manifest,
@@ -176,11 +177,34 @@ its production environment.
 
 ## Where people decide
 
-- **Sidebar:** `hub_sdk.render.approvals_nav(app_id)` in `AppInfo.nav` opens `/approvals?app=<id>`.
+**Default: the app's own approvals page.** An app that asks for approvals has the page in its sidebar, with the hub's
+list and side panel (description, status, files, stages, history, comment, Approve/Reject), only with its own requests:
+
+```python
+INFO = AppInfo(..., nav=(..., NavItem("approvals", "Aprovações", "check")))
+render = Renderer(INFO, HERE / "templates")
+render.install_approvals(app)          # GET /<id>/approvals
+```
+
+Nothing else to write: the hub draws the list and the panel, checks who may see and decide, and calls
+`sdk.approvals` with the result. The app never lists requests, opens files or decides by itself.
+
+- **A page of your own around the list** (a title, a summary, another place): put `<div data-hub-approvals></div>`
+  in any template of the app. `data-hub-approvals="requested"` or `"decided"` opens on that filter instead of
+  "To decide".
+- **When the app does not want a page:** the hub's own, filtered by the app. Use `approvals_nav(app_id)` in
+  `AppInfo.nav` instead of the `NavItem` above; it opens `/approvals?app=<id>`.
+- **Everything in one place:** the hub's Inbox and Approvals always list the requests too, whatever the app chose.
+
+An older hub (before 0.48) shows a link to its own page in place of the list. In staging the list is empty: requests
+come from production only.
+
+Other ways in:
+
 - **Link from the app:** `approvals.approval_url(approval_id)` gives `/approvals/app/<id>/<approval_id>`, the stable
   page of that request.
-- **Modal over the app:** any app page with `?hub-approval=<approval_id>` opens that request as the hub's modal
-  (status, deadline, Approve/Reject); the decision goes to the hub. Someone who may not see it gets no modal.
+- **Panel over the app's screen:** any app page with `?hub-approval=<approval_id>` opens that request in the side
+  panel; the decision goes to the hub. Someone who may not see it gets no panel.
 - **JSON:** `GET /api/me/approvals` and `GET /api/me/approvals/{id}` for participants.
 
 Example: the Service Desk sample app (`platform/demo-apps-py/servicedesk`, `approvals.py`) asks a single-step

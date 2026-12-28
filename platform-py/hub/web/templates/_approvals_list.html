@@ -1,0 +1,5 @@
+{# Filter + rows + pager of the approval requests: the hub's page (`approvals.html`) and, `embedded`, the app's own
+   approvals page (`GET /approvals/app/{app}/`, put there by hub-approval.js). #}
+<form class="hub-pager-per hub-inbox-filter" method="get" action="/approvals" data-approvals-form="">{% if app_id %}<input type="hidden" name="app" value="{{ app_id }}"/>{% endif %}<label for="approvals-filter">{{ t('inbox.show') }}</label><select id="approvals-filter" name="filter"{% if not embedded %} data-hub-autosubmit=""{% endif %}>{% for f, key in filters %}<option value="{{ f }}"{% if f == filter %} selected{% endif %}>{{ t(key) }}</option>{% endfor %}</select>{% if not embedded %}<noscript><button class="secondary-button" type="submit">{{ t('inbox.apply') }}</button></noscript>{% endif %}</form>
+<section class="panel hub-requests" data-approvals="">{% if not items %}<div class="empty-state">{{ t('approvals.staging' if staging else 'approvals.empty') }}</div>{% endif %}<ul class="hub-inbox-list">
+{% for r in items %}{% include '_request_row.html' %}{% endfor %}</ul>{% include "_pager.html" %}</section>

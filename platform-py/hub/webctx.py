@@ -54,6 +54,7 @@ WEB_SCRIPTS = (
     "ops-remove.js",
     "insights.js",
     "ux.js",
+    "hub-approval.js",
 )
 SCRIPTS = (*UX_SCRIPTS, *WEB_SCRIPTS, "devdocs.js")
 

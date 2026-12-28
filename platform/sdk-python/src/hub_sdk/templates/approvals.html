@@ -1,0 +1,7 @@
+{#- The app's approvals page (`Renderer.install_approvals`): the shell fills `data-hub-approvals` with the hub's
+    list of this app's requests; an older hub leaves the link to its own page. -#}
+{% extends "workspace.html" %}
+{% block content %}
+<div class="app-page-header"><div><h1 class="page-title">{{ t('Aprovações') }}</h1></div></div>
+<div data-hub-approvals><a class="secondary-button" href="/approvals?app={{ app.id }}">{{ t('Aprovações') }}</a></div>
+{% endblock %}

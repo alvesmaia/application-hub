@@ -21,7 +21,7 @@ def _notices(client: TestClient, n: int) -> None:
 
 
 def _list(html: str) -> str:
-    return html.split('class="panel hub-inbox"')[1].split("</section>")[0]
+    return html.split('class="panel hub-inbox hub-requests"')[1].split("</section>")[0]
 
 
 def _selected(html: str) -> list[str]:

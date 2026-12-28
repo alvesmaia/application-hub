@@ -556,11 +556,11 @@ app answers like a decision (`{"status": "expired"}`; 409 if it was already clos
 is retried every minute for a day; 404/422 (an app or SDK that does not take `expire`) are not retried - that app
 reads the status with `approvals.status()`. A request already decided is never expired.
 
-**The request as a modal over the app's screen.** Any app page opened with `?hub-approval=<approval_id>` shows
-that request as the hub's modal (`hub-approval.js`, in the shell): the same card as its page (status, deadline,
-requester, Approve/Reject for whoever may decide, a link to the full page); the decision goes to the hub
+**The request in a side panel over the app's screen.** Any app page opened with `?hub-approval=<approval_id>` shows
+that request in the hub's side panel (`hub-approval.js`, in the shell): status, deadline, requester, files, stages,
+history and Approve/Reject for whoever may decide; the decision goes to the hub
 (`POST /approvals/app/{app}/{approval_id}/decide`), never to the app. The app page's CSP reaches only
-`/approvals/app/{its own id}/`; someone who may not see the request (or an unknown id) gets no modal. Closing it
+`/approvals/app/{its own id}/`; someone who may not see the request (or an unknown id) gets no panel. Closing it
 drops the parameter (after a decision the app's page reloads). With `approval_request(..., open_in_app=True)` (and a
 `link`), the e-mails' button opens `link` with that parameter instead of the request's page in the hub (the
 default). When the hub's admin turns on Outlook Actionable Messages, the pending e-mail also carries a card to decide
@@ -579,10 +579,15 @@ the hub's.
 own e-mails carry this link too (only a request without the app's id gets `/approvals/i:N`). The platform menu has
 no "Aprovações" item: people reach requests through the e-mail, the Inbox or the app's own sidebar item.
 
-**In the app's sidebar**, two options: (a) the hub page, with the SDK item
-`hub_sdk.render.approvals_nav(app_id)` (`NavItem` with `href="/approvals?app=<id>"`) in `AppInfo.nav`; or (b) its own
-screen from its own data - it already records each request and receives the final result (and `history`) in
-`POST /{id}/_hub/approvals/{approval_id}`; there is no extra server-to-server API for this.
+**The app's approvals page.** By default an app that asks for approvals has its own page, in the hub's format: any
+element with **`data-hub-approvals`** (value = the first filter: `decide`, default, `requested` or `decided`) is
+filled by the shell with the person's requests of that app - list, filter, pages and side panel - drawn by the hub
+(`GET /approvals/app/{app}/`). The app writes only the element; it never receives the list nor the decision there
+(the result arrives at `POST /{id}/_hub/approvals/{approval_id}`, as always). SDK: `Renderer.install_approvals(app)`
+(route `/{id}/approvals`) with `NavItem("approvals", "Aprovações", "check")`. An app without a page of its own links
+to the hub's, filtered: `hub_sdk.render.approvals_nav(app_id)` (`NavItem` with `href="/approvals?app=<id>"`). A
+hub before 0.48 ignores the attribute and keeps the element's content (the SDK puts the link to the hub's page).
+A staging page gets an empty list.
 
 **Roles the app can address (`notify_roles` in the manifest).** `to_users` matches by
 **login/e-mail or user id** (never by display name). `to_roles` goes through an
@@ -603,7 +608,8 @@ counted by the leader replica): 120 items/min per app (`HUB_INBOX_APP_RATE`), 30
 role) (`HUB_INBOX_RCPT_RATE`); global ceiling of 5 000 items that **never** removes pending requests.
 
 SDK: `hub_sdk.outbox.notification`/`approval_request` (`stages=`, `attachments=`), `hub_sdk.approvals` (`stage`,
-`upload_attachment`, `NotFound`, `AlreadyDecided`, `Forbidden`) and `hub_sdk.render.approvals_nav`. Example: the
+`upload_attachment`, `NotFound`, `AlreadyDecided`, `Forbidden`), `Renderer.install_approvals` and
+`hub_sdk.render.approvals_nav`. Example: the
 Central de Serviços (Service Desk) asks a single-step approval when opening a ticket and a two-stage one with the
 ticket summary attached from the ticket's menu.
 Tasks: `final_events` writes notifications into the
@@ -918,6 +924,7 @@ without reloading; `<form method="get">` becomes navigation (the query goes into
 | `data-hub-target="#id"` | same | where to insert (default: the element itself) |
 | `data-hub-swap` | same | `outerHTML` (default), `innerHTML`, `beforeend`, `afterbegin`, `none` |
 | `data-hub-trigger` | same | `click` (default for buttons/links), `submit` (forms), `change` (select/checkbox/file), `input` (text fields, with a 300 ms wait), `load` (when it appears), `every 5s` (repeats; minimum 1 s; stops when the element leaves the screen). Combinable: `load, every 10s` |
+| `data-hub-approvals` (`decide`, `requested` or `decided`) | element | the hub fills it with the person's approval requests of this app: list, filter and side panel (§20) |
 | `data-hub-poll="/{id}/…"` + `data-hub-interval` | element | reloads until the response no longer carries `data-hub-poll` (job progress) |
 | `data-hub-confirm="Texto"` | link, button, `<form>`, submit button | the hub's confirmation dialog before the action; optional `data-hub-confirm-title` (dialog title), `data-hub-confirm-label` (confirm button text, e.g. "Excluir") and `data-hub-confirm-danger` (red confirm button) |
 | `data-hub-modal="#tpl"` | button/link | opens `<template id="tpl">` in a hub modal; `data-hub-modal-labelledby` on the template gives the accessible title; `[data-hub-close]`, `.modal-close`, `.modal-cancel`, Esc and clicking outside close it |

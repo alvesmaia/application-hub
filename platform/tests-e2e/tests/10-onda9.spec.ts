@@ -94,9 +94,14 @@ test('inbox: aprovação do servicedesk de ponta a ponta (outbox → Inbox → d
   const item = ap.locator('.hub-inbox-item').filter({ hasText: proto! });
   await expect(item).toBeVisible();
   await expect(item.locator('a').first()).toHaveAttribute('href', /^\/approvals\/i:\d+$/); // the request's page in the hub
-  await item.locator('[data-decide-comment]').fill('Liberado pelo E2E');
-  await item.locator('button[data-decide="approve"]').click();
-  await expect(ap.locator('.hub-inbox-item').filter({ hasText: proto! }).locator('.hub-approval')).toHaveAttribute('data-status', 'approved');
+  await item.click(); // the row opens the side panel: comment and decision are there
+  const panel = ap.locator('.hub-req-panel');
+  await panel.locator('[data-decide-comment]').fill('Liberado pelo E2E');
+  await panel.locator('button[data-decide="approve"]').click();
+  await expect(panel.locator('.hub-approval')).toHaveAttribute('data-status', 'approved');
+  await ap.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(ap.locator('.hub-inbox-item').filter({ hasText: proto! })).toContainText('Aprovado'); // the list behind followed
   // The requester cannot decide their own request (API).
   const opApi = await apiAs('operador');
   const mine = (await inboxItems(opApi)).find((i) => i.title.includes(proto!));

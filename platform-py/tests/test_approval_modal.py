@@ -1,5 +1,5 @@
-"""The request opened as a modal over the app's own screen: `?hub-approval=<approval_id>` on any app page makes
-the shell load `/approvals/app/{app}/{id}/card` (the request's card: the hub decides, as on its page); with
+"""The request opened as a side panel over the app's own screen: `?hub-approval=<approval_id>` on any app page makes
+the shell load `/approvals/app/{app}/{id}/panel` (the request's panel: the hub decides, as on its page); with
 `open_in_app` the e-mail's button goes to the app's link with that parameter instead of the hub's page."""
 
 from __future__ import annotations
@@ -38,28 +38,27 @@ def request_item(c: TestClient, link: str = "/apps/servicedesk/requests?protocol
     return int(c.app.state.inbox.push(it))  # type: ignore[attr-defined]
 
 
-def test_the_card_is_a_partial_with_the_decision(hub: TestClient) -> None:
+def test_the_panel_is_a_partial_with_the_decision(hub: TestClient) -> None:
     n = request_item(hub)
-    r = hub.get("/approvals/app/servicedesk/sd-1/card")
+    r = hub.get("/approvals/app/servicedesk/sd-1/panel")
     assert r.status_code == 200 and "<html" not in r.text
     for bit in ("Comprar monitor", "Para o novo analista", "req@fora.com", f'data-item="i:{n}"'):
         assert bit in r.text, bit
     assert 'data-decide="approve"' in r.text and 'role="dialog"' in r.text
-    assert f'href="/approvals/i:{n}"' in r.text  # the full page, for the stages, history and files
 
 
-def test_the_card_only_for_participants(hub: TestClient) -> None:
+def test_the_panel_only_for_participants(hub: TestClient) -> None:
     request_item(hub)
     other = add_user(hub, "leitor", ["User"])
-    assert other.get("/approvals/app/servicedesk/sd-1/card").status_code == 404
-    assert hub.get("/approvals/app/servicedesk/nao-existe/card").status_code == 404
-    assert hub.get("/approvals/app/inventory/sd-1/card").status_code == 404
+    assert other.get("/approvals/app/servicedesk/sd-1/panel").status_code == 404
+    assert hub.get("/approvals/app/servicedesk/nao-existe/panel").status_code == 404
+    assert hub.get("/approvals/app/inventory/sd-1/panel").status_code == 404
 
 
 def test_a_decided_request_shows_its_status_without_buttons(hub: TestClient) -> None:
     n = request_item(hub)
     hub.app.state.inbox.items[n]["approval"]["status"] = "approved"  # type: ignore[attr-defined]
-    r = hub.get("/approvals/app/servicedesk/sd-1/card")
+    r = hub.get("/approvals/app/servicedesk/sd-1/panel")
     assert (
         r.status_code == 200 and 'data-decide="approve"' not in r.text and 'data-status="approved"' in r.text
     )
@@ -102,7 +101,7 @@ def test_open_in_app_comes_from_the_apps_request() -> None:
     assert plain is not None and "open_in_app" not in plain["approval"]
 
 
-def test_the_app_page_may_reach_only_its_own_requests_cards() -> None:
+def test_the_app_page_may_reach_only_its_own_requests() -> None:
     from hub.gateway.csp import csp_with
 
     csp = csp_with("http://h", "servicedesk", [])
@@ -111,7 +110,7 @@ def test_the_app_page_may_reach_only_its_own_requests_cards() -> None:
     assert "/api/" not in connect and "/approvals/app/inventory" not in connect
 
 
-def test_deciding_from_the_modal(hub: TestClient) -> None:
+def test_deciding_from_the_panel(hub: TestClient) -> None:
     n = request_item(hub)
     r = hub.post("/approvals/app/servicedesk/sd-1/decide", json={"decision": "reject", "comment": "não"})
     # no app behind the fake gateway: the hub keeps the decision as `error` (same as the Inbox)
