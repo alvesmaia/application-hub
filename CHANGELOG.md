@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.48.1] - 2026-12-28
+
 ### Fixed
 
 - Users: the buttons of the Actions column are centered in the row and aligned with the column's title, and the line

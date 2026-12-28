@@ -1,5 +1,32 @@
 [
  {
+  "version": "0.48.1",
+  "date": "2026-12-28",
+  "groups": [
+   {
+    "label": "Fix",
+    "items": [
+     {
+      "text": "Users: the buttons of the Actions column are centered in the row and aligned with the column's title, and the line between rows no longer has a step there.",
+      "commit": "1a752f7c36ef37087ce95ec5b2f5aa974ec8549f"
+     },
+     {
+      "text": "`hub pack` and `hub deploy` leave out what the project's `.dockerignore` excludes: local spreadsheets, notes and data no longer travel in the package.",
+      "commit": "1a752f7c36ef37087ce95ec5b2f5aa974ec8549f"
+     },
+     {
+      "text": "Installer on Windows (Git Bash): the diagnosis no longer reports network failures that do not exist.",
+      "commit": "1a752f7c36ef37087ce95ec5b2f5aa974ec8549f"
+     },
+     {
+      "text": "Service Desk: the notice of a decision reads \"aprovou/recusou o seu pedido\".",
+      "commit": "1a752f7c36ef37087ce95ec5b2f5aa974ec8549f"
+     }
+    ]
+   }
+  ]
+ },
+ {
   "version": "0.48.0",
   "date": "2026-12-28",
   "groups": [
