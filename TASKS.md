@@ -495,3 +495,4 @@
 - ✅ 273 · Users: botões da coluna Ações centralizados e sob o título da coluna
 - ✅ 274 · `hub pack` respeita o `.dockerignore`; diagnóstico do instalador no Git Bash; texto do aviso da Central de Serviços
 - ✅ 275 · Validação e release v0.48.1
+- ✅ 276 · Conferência do bug da página Users na versão implantada (concluída pelo dono)
