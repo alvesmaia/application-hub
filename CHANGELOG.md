@@ -7,6 +7,8 @@ Versions 0.x = pre-1.0: the API may change between minor versions.
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-28
+
 ### Added
 
 - Connections: a red dot beside the name of a connection whose last test failed.
